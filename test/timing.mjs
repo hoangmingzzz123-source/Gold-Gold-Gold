@@ -28,7 +28,17 @@ const points = (count, buy, sell = buy) =>
 const shares = (sell = false, adjust = {}, history = points(20, 50000)) =>
   evaluate(
     { ...fpt, sell },
-    { stock: { code: "FPT", price: 49000, time: "10:00", asOf: now, ...adjust }, history },
+    {
+      stock: {
+        code: "FPT",
+        price: 49000,
+        adjusted: adjust.price ?? 49000,
+        time: "10:00",
+        asOf: now,
+        ...adjust,
+      },
+      history,
+    },
     goal,
     30,
     now,

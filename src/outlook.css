@@ -1,0 +1,240 @@
+@layer components {
+  .outlook {
+    display: grid;
+    border: 1px solid #e4dcf5;
+    background: linear-gradient(115deg, #fff, #f5f1ff);
+    border-radius: 16px;
+    padding: 12px 15px;
+    gap: 9px;
+    text-align: left;
+    box-shadow: 0 2px 0 #eee9fd;
+    color: #443773;
+  }
+  .outlook > div {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 14px;
+  }
+  .outlook .lucide {
+    width: 19px;
+    height: 19px;
+    margin-top: 2px;
+    color: #7953bc;
+  }
+  .outlook .trendHead {
+    border-top: 1px dashed #dad3e9;
+    padding-top: 9px;
+  }
+  .outlook [data-trend="up"] .lucide {
+    color: #168578;
+  }
+  .outlook [data-trend="down"] .lucide {
+    color: #ba3465;
+  }
+  .outlook .reviewAt p {
+    color: #4e4666;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 2px 0 0;
+  }
+  .outlook small {
+    color: #60547c;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .quickResult .verdict {
+    padding: 14px 12px;
+    gap: 5px;
+  }
+  .quickResult .verdict > .lucide {
+    display: none;
+  }
+  .quickResult .verdict p {
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  .realm .chartAdvice {
+    border-top: 1px solid var(--line);
+    padding-top: 5px;
+  }
+  .chartForecast {
+    display: grid;
+    gap: 10px;
+    padding: 6px 0 13px;
+  }
+  .chartForecast > p {
+    margin: 0;
+  }
+  .chartForecast > b {
+    font-size: 16px;
+  }
+  .modelDetails .itemArt,
+  .chartAdvice .itemArt {
+    width: 23px;
+  }
+  .modelDetails summary,
+  .planExplain > summary,
+  .chartAdvice > summary {
+    min-height: 41px;
+    font-size: 14px;
+  }
+  .modelDetails,
+  .planExplain {
+    min-width: 0;
+  }
+  .explain .modelDetails {
+    padding: 2px 10px;
+    background: #f4efff;
+    border-radius: 12px;
+  }
+  .modelDetails .modelBody {
+    display: grid;
+    gap: 9px;
+    border-radius: 13px;
+    background: #fff;
+    padding: 13px;
+    border: 1px solid #e0d6f5;
+    color: #443773;
+    font-size: 14px;
+    margin-block: 3px 10px;
+    overflow-wrap: anywhere;
+  }
+  .modelBody .estimatePair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .estimatePair > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    background: #f4f2fa;
+    border-radius: 10px;
+    padding: 9px;
+    font-size: 12px;
+  }
+  .estimatePair > div + div {
+    background: #fff3d8;
+    color: #754707;
+  }
+  .estimatePair strong {
+    display: block;
+    font-size: 15px;
+  }
+  .modelBody .formula {
+    background: #f5f1ff;
+    font-size: 13px;
+    font-weight: 750;
+    padding: 11px;
+    border-radius: 10px;
+    line-height: 1.6;
+  }
+  .modelBody a,
+  .modelBody summary {
+    color: #6142a5;
+    font-size: 13px;
+  }
+  .modelBody .errorTable {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .modelBody .errorTable b {
+    grid-column: 1/-1;
+    white-space: normal;
+  }
+  .modelBody .errorTable strong {
+    text-align: right;
+  }
+  .modelBody small,
+  .modelBody p {
+    margin: 0;
+    color: #4f4865;
+  }
+  .realm .planExplain {
+    padding-top: 5px;
+    border-top: 1px solid #ffffff45;
+  }
+  .realm .planExplain > summary,
+  .realm .planExplain .modelDetails > summary {
+    color: #ffe6a5;
+  }
+  .realm .planExplain > p {
+    color: #fff;
+    margin: 5px 0;
+  }
+  .realm .plan .planLink {
+    margin-top: 0;
+  }
+  .realm .plan.card {
+    gap: 11px;
+  }
+  .realm .plan .tip p + p {
+    color: #ffdf98;
+  }
+  .quick:has(.quickResult) {
+    padding-block: 39px 25px;
+  }
+  .scene:has(.quickResult) .scrollCard {
+    padding-block: 33px 18px;
+  }
+  .quickResult .quoteTime {
+    font-size: 12px;
+  }
+  @media (max-width: 680px) {
+    .quick:has(.quickResult) {
+      padding-block: 8px calc(82px + env(safe-area-inset-bottom));
+    }
+    .scene:has(.quickResult) .fairy {
+      height: clamp(83px, 15svh, 158px);
+    }
+    .scene:has(.quickResult) .scrollCard {
+      padding-block: 21px 12px;
+    }
+    .scene:has(.quickResult) .quickResult {
+      gap: 9px;
+    }
+    .quickResult .verdict h2 {
+      font-size: 18px;
+    }
+    .quickResult .verdict {
+      padding: 10px;
+    }
+    .quickResult .verdict p {
+      font-size: 13px;
+    }
+    .outlook {
+      gap: 7px;
+      padding: 10px;
+    }
+    .outlook .trendHead {
+      padding-top: 7px;
+    }
+    .outlook > div {
+      font-size: 13px;
+      gap: 7px;
+    }
+    .outlook .reviewAt p {
+      font-size: 13px;
+    }
+    .modelDetails .modelBody {
+      padding: 10px;
+    }
+    .modelBody .estimatePair strong {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 680px) and (max-height: 640px) {
+    .quick:has(.quickResult) {
+      padding-top: 16px;
+    }
+    .scene:has(.quickResult) .fairy {
+      height: auto;
+    }
+    .scene:has(.quickResult) .scrollCard {
+      padding-top: 14px;
+    }
+  }
+}

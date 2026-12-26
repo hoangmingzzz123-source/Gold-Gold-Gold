@@ -13,6 +13,7 @@ import {
 import { fresh, getGold, getStocks, parseStocks, type StockQuote } from "./market.ts";
 import { catalog, offline, official, sample, series, stockSeries, storedBoard } from "./data.ts";
 
+import { forecast, type Projection } from "./forecast.ts";
 import { reference, atLevel, audit } from "./validation.ts";
 export type Order = { kind: "gold" | "stock"; code: string; sell: boolean; qty: number };
 export type Snapshot = {
@@ -22,8 +23,9 @@ export type Snapshot = {
   archive?: boolean;
   source?: string;
   historySource?: string;
+  checkingHistory?: boolean;
 };
-export type Suggestion = {
+type Decision = {
   title: string;
   next: string;
   details: string[];
@@ -83,13 +85,7 @@ export async function snapshot(order: Order, ttl: number): Promise<Snapshot> {
   };
 }
 
-export function evaluate(
-  o: Order,
-  data: Snapshot,
-  goal: Goal,
-  ttl: number,
-  now: number,
-): Suggestion {
+function decide(o: Order, data: Snapshot, goal: Goal, ttl: number, now: number): Decision {
   const { sell, qty, code } = o;
   const details: string[] = [];
   const gold = o.kind === "gold";
@@ -130,7 +126,7 @@ export function evaluate(
     (q
       ? isRecent(q, now, ttl) && (code === "PQ" ? q.check === "match" : q.check === "single")
       : !!stock?.time && dayVN(at) === dayVN(now) && fresh(at, Math.min(15, ttl), now));
-  const answer = (title: string, next: string, matched = false): Suggestion => ({
+  const answer = (title: string, next: string, matched = false): Decision => ({
     title,
     next,
     details,
@@ -310,22 +306,31 @@ export function evaluate(
         "Giá điều chỉnh có thể khác giá giao dịch do cổ tức hoặc quyền mua. Mốc trung bình có thể không trùng bước giá. Kiểm tra sổ lệnh và sự kiện doanh nghiệp.",
       );
   } else details.push("Chưa đủ lịch sử gần đây để so với trung bình " + period + ".");
-  const level = money(avg ?? 0) + (gold ? "/chỉ" : "/CP");
-  const condition = avg
-    ? "Kiểm tra lại khi " +
-      side +
-      (sell ? " bằng hoặc cao hơn " : " bằng hoặc thấp hơn ") +
-      "trung bình " +
-      period +
-      " (khoảng " +
-      level +
-      ")."
-    : "Kiểm tra " + side + " và chi phí thực tế trước khi giao dịch.";
+  // A historical adjusted average is not an executable order-book price.
+  const adjusted = stock?.adjusted;
+  const comparable = !stock || (Number.isSafeInteger(adjusted) && (adjusted ?? 0) > 0);
+  const rawLevel = avg && stock && comparable && adjusted ? (avg * stock.price) / adjusted : avg;
+  const level = money(rawLevel ?? 0) + (gold ? "/chỉ" : "/CP");
+  if (stock && avg && comparable && adjusted !== stock.price)
+    details.push(
+      "Mốc quy về giá giao dịch = trung bình điều chỉnh × giá phiên ÷ giá điều chỉnh của cùng phiên. Kiểm tra lại sau sự kiện doanh nghiệp.",
+    );
+  const condition =
+    avg && comparable
+      ? "Kiểm tra lại khi " +
+        side +
+        (sell ? " bằng hoặc cao hơn " : " bằng hoặc thấp hơn ") +
+        "trung bình " +
+        period +
+        " (khoảng " +
+        level +
+        ")."
+      : "Kiểm tra " + side + " và chi phí thực tế trước khi giao dịch.";
   if (q?.check === "board" && isRecent(q, now, ttl) && !data.archive)
     return answer("Đối chiếu tại cửa hàng", condition);
   if (!timely) return answer(gold ? "Chờ bảng giá mới" : "Chờ phiên có giá mới", condition);
   if (!avg) return answer("Chưa đủ lịch sử", condition);
-  if (stock?.adjusted === null) {
+  if (!comparable) {
     details.push(
       "Nguồn thiếu giá điều chỉnh tại mốc hiện tại. Không so trực tiếp giá gốc với lịch sử điều chỉnh.",
     );
@@ -362,4 +367,143 @@ export function evaluate(
       "). " +
       caution,
   );
+}
+
+export type Suggestion = Decision & { trend: Projection | null; timing: string; defer: boolean };
+
+// A scenario can prompt another check. It cannot approve a purchase, remove
+// a budget/holdings constraint, or turn a stale quote into an executable price.
+export function evaluate(
+  o: Order,
+  data: Snapshot,
+  goal: Goal,
+  ttl: number,
+  now: number,
+): Suggestion {
+  const base = decide(o, data, goal, ttl, now);
+  const stock = o.kind === "stock",
+    pq = !stock && o.code === "PQ",
+    sell = o.sell;
+  const trend =
+    base.value === undefined ||
+    data.archive ||
+    data.gold?.check === "archive" ||
+    data.gold?.check === "manual"
+      ? null
+      : forecast(data.history, dayVN(now), stock, sell);
+  const check = stock ? "khi có báo giá mới trong phiên" : "khi cửa hàng cập nhật giá";
+  const quote = stock ? data.stock?.adjusted : sell ? data.gold?.buy : data.gold?.sell;
+  if (data.checkingHistory && base.matched)
+    return {
+      ...base,
+      matched: false,
+      trend,
+      defer: false,
+      title: "Đang kiểm tra xu hướng",
+      next: sell ? "Giá mua lại đã bù vốn trước phí." : "Giá và ngân sách đã đạt ngưỡng cho 1 chỉ.",
+      timing: "Chờ đối chiếu thêm lịch sử giá trước khi cân nhắc.",
+    };
+  const betterLater = !!(
+    quote &&
+    trend &&
+    trend.mae !== null &&
+    (sell
+      ? trend.direction === "up" && trend.estimate - quote > trend.mae
+      : trend.direction === "down" && quote - trend.estimate > trend.mae)
+  );
+  const defer = !!base.matched && betterLater;
+  let timing: string;
+  if (data.archive || data.gold?.check === "archive" || data.gold?.check === "manual")
+    timing = "Chỉ tính thử. Tải giá niêm yết mới trước khi xét thời điểm.";
+  else if (base.value === undefined) timing = "Chưa thể xác định thời điểm. Thử lại " + check + ".";
+  else if (pq && !sell && goal.held !== null && goal.held >= goal.target)
+    timing = "Đã đủ mục tiêu. Không có lượt mua tiếp theo trong kế hoạch.";
+  else if (!base.fresh)
+    timing = stock
+      ? "Kiểm tra lại sổ lệnh khi có giá mới trong phiên giao dịch."
+      : pq
+        ? "Chờ hai bảng Phú Quý cùng giá, cùng giờ và còn hạn."
+        : "Xác nhận giá riêng của sản phẩm tại cửa hàng trước khi quyết định.";
+  else if (defer)
+    timing =
+      "Nếu chưa cần " +
+      (sell ? "bán" : "mua") +
+      " ngay, hãy so lại ở lần niêm yết kế tiếp. Kịch bản " +
+      (sell ? "tăng" : "giảm") +
+      " có thể cho mức giá tốt hơn.";
+  else if (base.matched && data.gold) {
+    const expires = Math.min(
+      data.gold.asOf + ttl * 60000,
+      Date.parse(dayVN(now) + "T00:00:00+07:00") + 86400000,
+    );
+    const deadline =
+      dayVN(expires) === dayVN(now)
+        ? new Intl.DateTimeFormat("vi-VN", {
+            timeZone: "Asia/Ho_Chi_Minh",
+            hourCycle: "h23",
+            hour: "2-digit",
+            minute: "2-digit",
+            second: "2-digit",
+          }).format(expires)
+        : "nửa đêm";
+    timing =
+      (sell
+        ? "Cân nhắc nếu tiền nhận sau phí đạt mục tiêu. "
+        : "Cân nhắc 1 chỉ nếu còn hàng và đủ tiền sau phí. ") +
+      "Kiểm tra lại giá trước " +
+      deadline +
+      " (giờ Việt Nam).";
+  } else if (pq) {
+    if (sell)
+      timing =
+        goal.held !== null && o.qty > goal.held
+          ? "Kiểm tra lại lượng đang giữ trước khi tính thời điểm bán."
+          : !goal.cost
+            ? "Nhập giá vốn để xác định khi nào bán hòa vốn."
+            : "Chờ lần niêm yết có giá mua lại đủ bù vốn và phí.";
+    else
+      timing =
+        o.qty !== 1
+          ? "Kiểm tra từng lượt 1 chỉ theo kế hoạch."
+          : goal.held === null || goal.budget === null
+            ? "Bổ sung số chỉ đã mua và ngân sách trước khi chọn lúc mua."
+            : goal.budget < (quote ?? 0)
+              ? "Chờ giá nằm trong ngân sách và thỏa các ngưỡng mua."
+              : "Đối chiếu lại cả giá bán và chênh lệch ở lần niêm yết kế tiếp.";
+  } else {
+    const threshold = reference(
+      data.history.filter((p) => p.date < dayVN(now)),
+      dayVN(now),
+      stock,
+      sell,
+    );
+    if (!threshold || !quote || !Number.isSafeInteger(quote) || quote < 1)
+      timing = "Đợi đủ giá cùng cơ sở so sánh rồi kiểm tra lại " + check + ".";
+    else if (!atLevel(quote, threshold, sell))
+      timing = stock
+        ? "Chờ mốc so sánh. Kiểm tra lại ở cuối phiên có giao dịch."
+        : "Chờ giá về mốc so sánh ở lần niêm yết kế tiếp.";
+    else if (betterLater)
+      timing =
+        "Giá đã chạm mốc nhưng có thể còn " + (sell ? "tăng" : "giảm") + ". So lại " + check + ".";
+    else
+      timing = stock
+        ? "Đối chiếu sổ lệnh trong phiên này. Chạm mốc chưa đủ để đặt lệnh."
+        : "Hỏi giá thực tế và phí ở lần niêm yết này trước khi quyết định.";
+  }
+  return {
+    ...base,
+    trend,
+    timing,
+    defer,
+    ...(defer
+      ? {
+          title: "Đạt ngưỡng, nên so lại",
+          matched: false,
+          next: sell
+            ? "Mức mua lại đã bù giá vốn trước phí."
+            : "Các điều kiện mua 1 chỉ đã đạt trước phí.",
+        }
+      : {}),
+  };
 }

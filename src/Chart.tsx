@@ -1,9 +1,23 @@
+import type { StockQuote } from "./market";
+import { evaluate } from "./timing";
+import { useRingHistory } from "./useRingHistory";
+import ModelDetails, { Outlook } from "./Outlook";
 import Audit from "./Audit";
 import { Item } from "./Guide";
 import { useId, useState, useEffect } from "react";
 import { ChevronDown, RefreshCw } from "lucide-react";
-import { fmt, indicators, money, replay, shortDate, type Point, type Goal } from "./finance";
-import { historyPQ, series, stockSeries, datesBefore } from "./data";
+import {
+  initial,
+  type Quote,
+  fmt,
+  indicators,
+  money,
+  replay,
+  shortDate,
+  type Point,
+  type Goal,
+} from "./finance";
+import { offline, historyPQ, series, stockSeries, datesBefore } from "./data";
 
 export function useHistory(id: string, today: string, days: number, stock = false) {
   const [retry, setRetry] = useState(0);
@@ -29,8 +43,7 @@ export function useHistory(id: string, today: string, days: number, stock = fals
         else {
           const history = await series(id, today, retry > 0);
           if (!ignore) origin(history.source);
-          const start = datesBefore(today, days)[0];
-          rows = history.data.filter((x) => x.date >= start);
+          rows = history.data;
         }
       } catch {
         rows = [];
@@ -212,18 +225,48 @@ export default function Chart({
   id,
   stock = false,
   goal,
+  quote,
+  stockQuote,
+  now,
+  ttl,
   today,
 }: {
   id: string;
   stock?: boolean;
   goal?: Goal;
+  quote?: Quote;
+  stockQuote?: StockQuote;
+  now: number;
+  ttl: number;
   today: string;
 }) {
+  const [explain, expand] = useState(false);
+  const [sell, side] = useState(false);
   const [days, setDays] = useState(stock ? 30 : 7);
   const { rows, busy, retry, source } = useHistory(id, today, stock ? 250 : days, stock);
-  const visible = rows.slice(-days);
-  const stats = indicators(rows.map((r) => r.sell));
-  const model = stock ? null : replay(rows);
+  const start = datesBefore(today, days)[0];
+  const visible = stock ? rows.slice(-days) : rows.filter((p) => p.date >= start);
+  const ring = useRingHistory(explain && !stock && id === "PQ" && !!quote, today);
+  const historySource = stock ? "VNDIRECT" : id === "PQ" ? "Phú Quý" : source;
+  const advice = explain
+    ? evaluate(
+        { kind: stock ? "stock" : "gold", code: id, sell, qty: 1 },
+        {
+          stock: stockQuote,
+          gold: quote,
+          history: !stock && id === "PQ" ? ring.rows : rows,
+          archive: offline,
+          source: historySource,
+          checkingHistory: ring.loading,
+        },
+        goal ?? initial,
+        ttl,
+        now,
+      )
+    : null;
+  const samples = stock ? rows : visible;
+  const stats = indicators(samples.map((r) => r.sell));
+  const model = stock ? null : replay(samples);
   const delta = visible.length > 1 ? visible[visible.length - 1].sell - visible[0].sell : null;
   const link = stock
     ? "https://www.vndirect.com.vn/"
@@ -307,7 +350,7 @@ export default function Chart({
               {money(Math.max(...visible.map((r) => r.sell)))}
             </p>
             <p>
-              {stock ? "Giá đóng cửa điều chỉnh" : "Giá bán theo ngày"} · {rows.length} mốc đến{" "}
+              {stock ? "Giá đóng cửa điều chỉnh" : "Giá bán theo ngày"} · {samples.length} mốc đến{" "}
               {shortDate(rows[rows.length - 1].date)}.{" "}
               {stock ? "" : "Biểu đồ ngắt ở ngày thiếu dữ liệu."}
             </p>
@@ -321,7 +364,7 @@ export default function Chart({
             </p>
             {!stock && (
               <p>
-                {model && rows.length === days && model.orders.length > 1
+                {model && visible.length === days && model.orders.length > 1
                   ? "Giả sử mua 1 chỉ mỗi 7 ngày từ đầu kỳ, tổng " +
                     model.orders.length +
                     " chỉ hết " +
@@ -336,8 +379,37 @@ export default function Chart({
             )}
             <p>Chỉ báo và kết quả quá khứ không dự báo lợi nhuận.</p>
           </details>
+          <details className="chartAdvice" onToggle={(e) => expand(e.currentTarget.open)}>
+            <summary>
+              <Item id={15} />
+              Thời điểm và xu hướng <ChevronDown />
+            </summary>
+            {advice && (
+              <div className="chartForecast">
+                <div className="segment wide">
+                  {["Mua", "Bán"].map((label, i) => (
+                    <button
+                      type="button"
+                      key={label}
+                      aria-pressed={sell === !!i}
+                      onClick={() => side(!!i)}
+                    >
+                      {label} 1 {stock ? "CP" : "chỉ"}
+                    </button>
+                  ))}
+                </div>
+                <b>{advice.title}</b>
+                <p>{advice.next}</p>
+                <Outlook tip={advice} sell={sell} loading={ring.loading} />
+                <small>
+                  {advice.source} · {advice.when || "Chưa rõ giờ niêm yết"}
+                </small>
+                <ModelDetails trend={advice.trend} source={historySource} loading={ring.loading} />
+              </div>
+            )}
+          </details>
           <Audit
-            rows={rows}
+            rows={samples}
             stock={stock}
             goal={goal}
             source={stock ? "VNDIRECT" : id === "PQ" ? "Phú Quý" : source}

@@ -1,8 +1,12 @@
+import { evaluate } from "./timing";
+import { useRingHistory } from "./useRingHistory";
+import ModelDetails from "./Outlook";
+import { percent, dateLabel } from "./forecast";
 import { Portrait, Item } from "./Guide";
 import { useState, type FormEvent } from "react";
 import { ArrowRight, ChevronDown, CircleHelp, SlidersHorizontal, Info } from "lucide-react";
 import {
-  advise,
+  dayVN,
   fmt,
   initial,
   isRecent,
@@ -60,7 +64,14 @@ export function PlanSummary({
   open?: () => void;
   edit: () => void;
 }) {
-  const tip = advise(q, goal, now, ttl, failed);
+  const ring = useRingHistory(!!q && !failed && q.check !== "manual", dayVN(now));
+  const tip = evaluate(
+    { kind: "gold", code: "PQ", qty: 1, sell: false },
+    { gold: failed ? undefined : q, history: ring.rows, checkingHistory: ring.loading },
+    goal,
+    ttl,
+    now,
+  );
   return (
     <section className="plan card">
       <div className="between">
@@ -82,16 +93,36 @@ export function PlanSummary({
       </div>
       <div className="tip">
         <Portrait
-          pose={tip.ok ? "buy" : !q || !isRecent(q, now, ttl) || failed ? "wait" : "stop"}
+          pose={tip.matched ? "buy" : !q || !isRecent(q, now, ttl) || failed ? "wait" : "stop"}
         />
         <div>
           <b>
-            <i className={tip.ok ? "verified" : ""} />
+            <i className={tip.matched ? "verified" : ""} />
             {tip.title}
           </b>
-          <p>{tip.detail}</p>
+          <p>{tip.timing}</p>
+          <p>
+            {tip.trend
+              ? tip.trend.label +
+                " · Drift " +
+                percent(tip.trend.percent) +
+                " sau 3 ngày từ " +
+                dateLabel(tip.trend.end) +
+                (tip.trend.direction === "uncertain" ? " · Chỉ minh họa" : "")
+              : ring.loading
+                ? "Đang tính xu hướng…"
+                : "Chưa đủ dữ liệu dự báo"}
+          </p>
         </div>
       </div>
+      <details className="planExplain">
+        <summary>
+          Vì sao có gợi ý này?
+          <ChevronDown />
+        </summary>
+        <p>{tip.next}</p>
+        <ModelDetails trend={tip.trend} source="Phú Quý" loading={ring.loading} />
+      </details>
       <button className="planLink" onClick={open ?? edit}>
         {!open ? "Chỉnh kế hoạch" : "Xem kế hoạch"} <ArrowRight />
       </button>

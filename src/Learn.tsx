@@ -1,3 +1,4 @@
+import { methodURL } from "./forecast";
 import Guide, { Item } from "./Guide";
 import { useState } from "react";
 import { ChevronDown, ExternalLink, Sparkles } from "lucide-react";
@@ -77,6 +78,14 @@ const lessons = [
     "Mô phỏng chỉ dùng giá trước mốc xét để tính trung bình và giả định giao dịch từ mốc kế tiếp. Dữ liệu lịch sử đã điều chỉnh có thể được cập nhật lại. Kết quả chưa trừ phí, thuế và trượt giá, không bảo đảm kết quả thực tế.",
     "Investor.gov · Đọc kết quả mô phỏng",
     "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-47",
+  ],
+  [
+    "Dự báo",
+    "Khi nào nên tin vào chiều dự báo?",
+    "Drift kéo dài mức thay đổi bình quân của giá. Ví dụ, 7 ngày có 6 khoảng. Nếu giá đi từ 13 lên 13,3 triệu đồng/chỉ, mức thay đổi là 50.000 ₫/ngày. Theo tốc độ này, sau 3 ngày giá ước tính là 13,45 triệu đồng/chỉ.",
+    "Để tự kiểm tra, ở mỗi ngày cũ chỉ dùng dữ liệu đã biết lúc đó. So sai số tuyệt đối trung bình (MAE) của Drift với cách lấy giá cuối làm dự báo. Ứng dụng dùng 7 ngày để ước tính trước 3 ngày với vàng, 20 phiên để ước tính trước 5 phiên với cổ phiếu. Các khoảng này là lựa chọn của ứng dụng. Sai số thấp hơn vẫn có thể đi kèm dự báo sai chiều.",
+    "Hyndman & Athanasopoulos · Forecasting: Principles and Practice",
+    methodURL,
   ],
 ];
 export function FX() {
@@ -181,9 +190,10 @@ export default function Learn({ ai }: { ai: AI }) {
       "Tôi muốn tích lũy",
       "Tôi đang đọc biểu đồ",
       "Tôi cần kiểm tra giá",
+      "Tôi muốn hiểu dự báo",
     ].indexOf(topic);
     if (!ai.key) {
-      select([0, 2, 4, 6][fallback]);
+      select([0, 2, 4, 6, 9][fallback]);
       say("Đã chọn bài theo chủ đề.");
       return;
     }
@@ -230,7 +240,7 @@ export default function Learn({ ai }: { ai: AI }) {
       select(index);
       say("AI đã chọn một bài có sẵn.");
     } catch {
-      select([0, 2, 4, 6][fallback]);
+      select([0, 2, 4, 6, 9][fallback]);
       say("AI không phản hồi hợp lệ. Đã chọn bài trên thiết bị.");
     } finally {
       run(false);
@@ -258,6 +268,7 @@ export default function Learn({ ai }: { ai: AI }) {
               "Tôi muốn tích lũy",
               "Tôi đang đọc biểu đồ",
               "Tôi cần kiểm tra giá",
+              "Tôi muốn hiểu dự báo",
             ].map((x) => (
               <option key={x}>{x}</option>
             ))}
@@ -275,7 +286,7 @@ export default function Learn({ ai }: { ai: AI }) {
               aria-expanded={selected === i}
               onClick={() => select(selected === i ? -1 : i)}
             >
-              <Item id={[1, 9, 5, 10, 13, 11, 6, 12, 8][i]} />
+              <Item id={[1, 9, 5, 10, 13, 11, 6, 12, 8, 15][i]} />
               <span>
                 <small>{tag}</small>
                 {title}

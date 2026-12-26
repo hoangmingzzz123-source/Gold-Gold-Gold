@@ -308,6 +308,13 @@ export default function App() {
                   <div className="dashboard">
                     <Chart
                       goal={actual === "PQ" ? goal : undefined}
+                      quote={
+                        problem || (pending && actual === "PQ") || (loading && actual !== "PQ")
+                          ? undefined
+                          : quote
+                      }
+                      now={now}
+                      ttl={ttl}
                       key={actual + retry}
                       id={actual}
                       today={today}
@@ -413,7 +420,7 @@ export default function App() {
               )}
             </>
           )}
-          {page === 2 && <Stocks today={today} initialCode={stockCode} />}
+          {page === 2 && <Stocks now={now} ttl={ttl} today={today} initialCode={stockCode} />}
           {page === 3 && <Learn ai={ai} />}
           <footer>
             <Info />{" "}

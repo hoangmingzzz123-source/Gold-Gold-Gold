@@ -1,3 +1,5 @@
+import ModelDetails, { Outlook } from "./Outlook";
+import { useRingHistory } from "./useRingHistory";
 import Audit from "./Audit";
 import Guide, { Portrait, Item, type Pose } from "./Guide";
 import { useEffect, useRef, useState } from "react";
@@ -20,7 +22,7 @@ import {
 } from "lucide-react";
 import { catalog, offline } from "./data";
 import { watchlist } from "./market";
-import { fmt, money, type Goal } from "./finance";
+import { dayVN, fmt, money, type Goal } from "./finance";
 import { evaluate, snapshot, validOrder, type Order, type Snapshot } from "./timing";
 import { Modal } from "./Dialogs";
 
@@ -61,8 +63,19 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
     const next = up ? (Math.floor(qty / step) + 1) * step : (Math.ceil(qty / step) - 1) * step;
     changeQty(String(Math.min(max, Math.max(min, next))).replace(".", ","));
   }
+  const isPlan = gold && product === "PQ";
+  const clock = Math.max(now, result?.at ?? 0);
+  const ring = useRingHistory(!!result?.data.gold && isPlan, dayVN(clock), result?.at);
   const suggest = result
-    ? evaluate(result.order, result.data, goal, ttl, Math.max(result.at, now))
+    ? evaluate(
+        result.order,
+        isPlan
+          ? { ...result.data, history: ring.rows, checkingHistory: ring.loading }
+          : result.data,
+        goal,
+        ttl,
+        clock,
+      )
     : null;
   const pose: Pose = suggest?.matched
     ? sell
@@ -73,7 +86,6 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
       : sell
         ? "stop"
         : "wait";
-  const isPlan = gold && product === "PQ";
   useEffect(
     () => () => {
       active.current++;
@@ -112,7 +124,15 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
       set({ order, data, at: Date.now() });
       requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
     } catch {
-      if (active.current === id) report("Chưa tải được báo giá. Kiểm tra kết nối và thử lại.");
+      if (active.current === id)
+        set({
+          order,
+          data: {
+            history: [],
+            source: gold ? "Không tải được bảng giá" : "Không tải được VNDIRECT",
+          },
+          at: Date.now(),
+        });
     } finally {
       if (active.current === id) setBusy(false);
     }
@@ -158,6 +178,7 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
                 <h2>{suggest.title}</h2>
                 <p>{suggest.next}</p>
               </div>
+              <Outlook tip={suggest} sell={sell} loading={ring.loading} />
               {suggest.value !== undefined && (
                 <div className="estimate">
                   <span>
@@ -342,14 +363,19 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
           <div className="explain">
             <Guide pose="explain">
               <b>{suggest.title}</b>
-              <p>{suggest.details[0]}</p>
+              <p>{suggest.timing}</p>
             </Guide>
             <b>{label}</b>
             <small>
               {suggest.source} · {suggest.when || "Chưa rõ thời điểm"}
             </small>
+            <ModelDetails
+              trend={suggest.trend}
+              source={isPlan ? "Phú Quý" : (result?.data.historySource ?? suggest.source)}
+              loading={ring.loading}
+            />
             <ul>
-              {suggest.details.slice(1).map((t) => (
+              {suggest.details.map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
@@ -367,7 +393,7 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
                 lịch sử.
               </small>
             )}
-            <small>Đây là điều kiện để kiểm tra lại giá, không dự báo đỉnh hoặc đáy.</small>
+            <small>Kịch bản giá chỉ để tham khảo. Hãy xác nhận báo giá và chi phí thực tế.</small>
             <div className="actions">
               {isPlan && (
                 <button

@@ -10,9 +10,13 @@ import { Cash } from "./Planner";
 export default function Stocks({
   today,
   initialCode = "",
+  now,
+  ttl,
 }: {
   today: string;
   initialCode?: string;
+  now: number;
+  ttl: number;
 }) {
   const [input, setInput] = useState(initialCode);
   const [query, search] = useState(initialCode);
@@ -162,7 +166,15 @@ export default function Stocks({
         </Guide>
       </section>
       <div className="dashboard">
-        <Chart key={symbol} id={symbol} stock today={today} />
+        <Chart
+          key={symbol + ":" + count}
+          id={symbol}
+          stock
+          today={today}
+          stockQuote={picked}
+          now={now}
+          ttl={ttl}
+        />
         <section className="card stack">
           <h2>
             <Item id={8} /> Tính thử · {symbol}

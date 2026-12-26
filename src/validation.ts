@@ -1,7 +1,7 @@
 import { isDay, type Point, type Goal } from "./finance.ts";
 import { pair } from "./market.ts";
 const age = (a: string, b: string) => (Date.parse(a) - Date.parse(b)) / 86400000;
-function clean(rows: Point[], stock: boolean) {
+export function clean(rows: Point[], stock: boolean) {
   return rows.every(
     (r, i) =>
       isDay(r.date) &&

@@ -11,6 +11,15 @@ Chọn Vàng hoặc Cổ phiếu, Mua hoặc Bán, loại vàng hoặc mã cổ 
 - Cổ phiếu dùng trung bình 20 giá đóng cửa điều chỉnh trước ngày hiện tại theo giờ Việt Nam. Chỉ sử dụng nếu đủ 20 phiên có dữ liệu trong 45 ngày và phiên cuối cách hôm nay tối đa 7 ngày. Báo giá phải cùng ngày và còn hạn theo cài đặt, tối đa 15 phút. Giá theo phiên không cho biết lệnh có khớp hay không.
 - Các khoảng trên là quy ước so sánh của ứng dụng. Mốc mua là mức bằng hoặc thấp hơn trung bình, mốc bán là mức bằng hoặc cao hơn. Mốc có thể không trùng bước giá thực tế. Kiểm tra giá chờ bán khi mua, giá chờ mua khi bán và thuế phí. Dữ liệu quá hạn chỉ dùng minh họa. Các mốc này không dự báo giá hoặc bảo đảm lợi nhuận.
 
+## Thời điểm và xu hướng
+
+Mở **Gợi ý → Xem chi tiết → Công thức và sai số** để xem các giá đầu vào, phép thế số và kết quả kiểm tra. Có thể đổi chiều mua hoặc bán ở **Thời điểm và xu hướng** dưới biểu đồ. Kế hoạch tích lũy dùng chung phép tính. Mốc kiểm tra lại phụ thuộc vào hạn báo giá, điều kiện giá, ngân sách và số lượng đã mua.
+
+- Theo [phương pháp Drift, Hyndman & Athanasopoulos](https://otexts.com/fpp3/toolbox.html), giá dự báo sau h kỳ bằng giá cuối cộng h × (giá cuối − giá đầu) ÷ (n − 1). Dùng n giá đã hoàn tất trước hôm nay theo giờ Việt Nam. Vàng dùng 7 ngày để ước tính 3 ngày sau mốc cuối, theo giá cửa hàng bán ra khi người dùng mua và mua vào khi người dùng bán. Cổ phiếu dùng 20 giá đóng cửa điều chỉnh để ước tính sau 5 phiên có dữ liệu. Mốc quy về giá giao dịch được tính bằng trung bình điều chỉnh nhân giá giao dịch chia giá điều chỉnh cùng phiên. Chỉ dùng khi có cả hai giá.
+- [Kiểm định cuốn chiếu](https://otexts.com/fpp3/tscv.html) tiến từng mốc, giữ nguyên n và h. Tính [MAE](https://otexts.com/fpp3/accuracy.html) bằng trung bình trị tuyệt đối của chênh lệch giữa dự báo và giá thực tế. So với giữ nguyên giá cuối trên cùng các kỳ. Không nối qua khoảng trống trên 1 ngày với vàng hoặc trên 7 ngày với cổ phiếu. Tỷ lệ đúng chiều chỉ tính những lần Drift dự báo thay đổi, giá thực tế đi ngang được tính là sai chiều. Các kỳ có thể chồng nhau, khác phép thử giao dịch bên dưới.
+- Ứng dụng chọn các khoảng thời gian và chỉ nêu chiều khi có ít nhất 10 lần kiểm tra cho vàng hoặc 30 cho cổ phiếu, MAE thấp hơn đối chứng và biên độ dự báo vượt MAE. Khi chưa đạt, giá theo Drift chỉ để minh họa. Chỉ đề nghị cân nhắc đợi giá tốt hơn khi chênh lệch với báo giá hiện tại cũng vượt MAE theo hướng có lợi. Mô hình không tự duyệt giao dịch, không bảo đảm tỷ lệ chính xác hay lợi nhuận.
+- Chạy `node scripts/check-forecast.mjs http://127.0.0.1:8443` khi máy chủ đang chạy để kiểm tra 8 mã mặc định. Có thể thêm ngày theo dạng `YYYY-MM-DD` để chỉ lấy các mốc trước ngày đó. Nguồn cung cấp tối đa 250 bản ghi gần đây và có thể điều chỉnh lại dữ liệu quá khứ.
+
 ## Khởi động
 
 Dùng Node 22.13+ hoặc Node 24 và pnpm 10.34.3.
