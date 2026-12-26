@@ -1,0 +1,384 @@
+import { useState, type FormEvent } from "react";
+import {
+  ArrowRight,
+  Calculator,
+  ChevronDown,
+  CircleHelp,
+  Target,
+  SlidersHorizontal,
+  Wallet,
+  Info,
+} from "lucide-react";
+import {
+  advise,
+  fmt,
+  initial,
+  isRecent,
+  money,
+  trade,
+  validGoal,
+  type Goal,
+  type Quote,
+} from "./finance";
+import { factors } from "./market";
+
+export function Cash({
+  label,
+  value,
+  onChange,
+  hint,
+  required = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  hint?: string;
+  required?: boolean;
+}) {
+  return (
+    <label>
+      {label}
+      <input
+        inputMode="numeric"
+        required={required}
+        placeholder={hint || "Chưa nhập"}
+        value={value === "" ? "" : fmt(+value, 0)}
+        onChange={(e) => {
+          const n = e.target.value.replace(/[.\s₫]/g, "");
+          if (/^\d{0,13}$/.test(n)) onChange(n);
+        }}
+      />
+    </label>
+  );
+}
+export function PlanSummary({
+  q,
+  goal,
+  now,
+  ttl,
+  failed,
+  open,
+  edit,
+}: {
+  q?: Quote;
+  goal: Goal;
+  now: number;
+  ttl: number;
+  failed: boolean;
+  open?: () => void;
+  edit: () => void;
+}) {
+  const tip = advise(q, goal, now, ttl, failed);
+  return (
+    <section className="plan card">
+      <div className="between">
+        <h2>
+          <Target /> Kế hoạch tích lũy
+        </h2>
+        <button className="iconBtn" aria-label="Chỉnh kế hoạch" onClick={edit}>
+          <SlidersHorizontal />
+        </button>
+      </div>
+      <p className="planLabel">Nhẫn Phú Quý · Mục tiêu {goal.target} chỉ</p>
+      <div className="planStats">
+        <div>
+          Giá bán dưới<b>{fmt(goal.limit)} ₫</b>
+        </div>
+        <div>
+          Chênh tối đa<b>{fmt(goal.gap)} ₫</b>
+        </div>
+      </div>
+      <div className="tip">
+        <b>
+          <i className={tip.ok ? "verified" : ""} />
+          {tip.title}
+        </b>
+        <p>{tip.detail}</p>
+      </div>
+      <button className="planLink" onClick={open ?? edit}>
+        {!open ? "Chỉnh kế hoạch" : "Xem kế hoạch"} <ArrowRight />
+      </button>
+    </section>
+  );
+}
+
+export function GoalEditor({
+  goal,
+  remember,
+  save,
+}: {
+  goal: Goal;
+  remember: boolean;
+  save: (g: Goal, r: boolean) => void;
+}) {
+  const [draft, set] = useState(goal);
+  const [persist, keep] = useState(remember);
+  const update = (p: Partial<Goal>) => set({ ...draft, ...p });
+  const [error, warn] = useState("");
+  function submit(e: FormEvent) {
+    e.preventDefault();
+    if (!validGoal(draft))
+      return warn(
+        "Kiểm tra số tiền. Mốc ưu tiên phải thấp hơn trần. Tổng vốn phải lớn hơn 0 nếu nhập.",
+      );
+    save(draft, persist);
+  }
+  return (
+    <form className="stack" onSubmit={submit}>
+      <p>
+        Nhẫn Phú Quý 999.9 · Số tiền tính bằng đồng. Để trống nếu chưa biết số chỉ đã mua hoặc ngân
+        sách.
+      </p>
+      <div className="fields">
+        <label>
+          Mục tiêu
+          <select
+            aria-label="Mục tiêu"
+            value={draft.target}
+            onChange={(e) => update({ target: +e.target.value })}
+          >
+            {[1, 2, 3].map((n) => (
+              <option key={n} value={n}>
+                {n} chỉ
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Đã mua
+          <select
+            aria-label="Đã mua"
+            value={draft.held ?? ""}
+            onChange={(e) =>
+              update({
+                held: e.target.value === "" ? null : +e.target.value,
+                cost: +e.target.value ? draft.cost : null,
+              })
+            }
+          >
+            <option value="">Chưa nhập</option>
+            {[0, 1, 2, 3].map((n) => (
+              <option key={n} value={n}>
+                {n} chỉ
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+      {(
+        ["budget", ...(draft.held ? ["cost" as const] : []), "limit", "priority", "gap"] as const
+      ).map((k) => (
+        <Cash
+          key={k}
+          label={
+            {
+              budget: "Ngân sách còn lại",
+              cost: "Tổng vốn đã mua, gồm phí",
+              limit: "Giá bán dưới (₫/chỉ)",
+              priority: "Ưu tiên từ mức này trở xuống (₫/chỉ)",
+              gap: "Chênh lệch tối đa (₫/chỉ)",
+            }[k]
+          }
+          value={String(draft[k] ?? "")}
+          required={k !== "budget" && k !== "cost"}
+          onChange={(v) => update({ [k]: v === "" ? null : Number(v) })}
+        />
+      ))}
+      <label className="check">
+        <input type="checkbox" checked={persist} onChange={(e) => keep(e.target.checked)} />
+        Lưu kế hoạch trên trình duyệt này
+      </label>
+      <small>
+        Nếu bật, người dùng chung thiết bị có thể xem dữ liệu. Bỏ chọn rồi lưu để xóa bản lưu.
+      </small>
+      {error && <p role="alert">{error}</p>}
+      <div className="between">
+        <button
+          type="button"
+          className="link"
+          onClick={() => {
+            set(initial);
+            keep(false);
+            warn("");
+          }}
+        >
+          Đặt lại
+        </button>
+        <button className="solid">Áp dụng</button>
+      </div>
+    </form>
+  );
+}
+export function Portfolio({
+  goal,
+  q,
+  edit,
+  now,
+  ttl,
+  failed,
+}: {
+  goal: Goal;
+  q?: Quote;
+  edit: () => void;
+  now: number;
+  ttl: number;
+  failed: boolean;
+}) {
+  const { held, cost, target, budget } = goal;
+  const usable = q && isRecent(q, now, ttl) && !failed && q.check === "match";
+  return (
+    <section className="card stack">
+      <h2>
+        <Wallet /> Sổ tích lũy
+      </h2>
+      <div className="between">
+        <span>Đã mua</span>
+        <strong>
+          {held ?? "—"} / {target} chỉ
+        </strong>
+      </div>
+      {held !== null && <progress max={target} value={Math.min(held, target)} />}
+      <div className="between">
+        <span>Ngân sách còn lại</span>
+        <b>{budget === null ? "Chưa nhập" : money(budget)}</b>
+      </div>
+      {!!held && cost !== null && (
+        <>
+          <div className="between">
+            <span>Giá vốn mỗi chỉ</span>
+            <b>{money(cost / held)}</b>
+          </div>
+          <div className="between">
+            <span>Lãi/lỗ ước tính trước phí bán</span>
+            <b>{usable ? money(q.buy * held - cost) : "Chờ giá mới"}</b>
+          </div>
+        </>
+      )}
+      <button className="solid" onClick={edit}>
+        Cập nhật số liệu
+      </button>
+      <small>Chỉ tính lượng vàng thuộc kế hoạch. Mô phỏng không tự ghi nhận giao dịch.</small>
+    </section>
+  );
+}
+export function CalculatorPanel({
+  q,
+  now,
+  ttl,
+  failed,
+  edit,
+}: {
+  q?: Quote;
+  now: number;
+  ttl: number;
+  failed: boolean;
+  edit: () => void;
+}) {
+  const [qty, setQty] = useState("1");
+  const [unit, setUnit] = useState<keyof typeof factors>("chi");
+  const [fees, setFees] = useState("");
+  const [forecast, setForecast] = useState("");
+  const [selling, sell] = useState(false);
+  const n = Number(qty.replace(",", "."));
+  const result = q && n > 0 && n <= 100000 ? trade(q, n, unit, +fees) : null;
+  const future = Number(forecast);
+  return (
+    <section className="card stack calculator">
+      <div className="between">
+        <h2>
+          <Calculator /> Tính giao dịch
+        </h2>
+        <button className="link" onClick={edit}>
+          Nhập giá
+        </button>
+      </div>
+      <div className="segment wide">
+        {["Tôi mua", "Tôi bán"].map((v, i) => (
+          <button key={i} aria-pressed={selling === !!i} onClick={() => sell(!!i)}>
+            {v}
+          </button>
+        ))}
+      </div>
+      <div className="fields">
+        <label>
+          Số lượng
+          <input
+            inputMode="decimal"
+            value={qty}
+            onChange={(e) => {
+              if (/^\d{0,6}([,.]\d{0,4})?$/.test(e.target.value)) setQty(e.target.value);
+            }}
+          />
+        </label>
+        <label>
+          Đơn vị
+          <select value={unit} onChange={(e) => setUnit(e.target.value as keyof typeof factors)}>
+            <option value="chi">Chỉ</option>
+            <option value="luong">Lượng</option>
+            <option value="oz">Oz troy</option>
+          </select>
+        </label>
+      </div>
+      {result && q ? (
+        <>
+          <div className="calcTotal">
+            <span>{selling ? "Nhận về" : "Cần thanh toán"} trước phí</span>
+            <strong>{money(selling ? result.receive : result.pay)}</strong>
+            <small>
+              {fmt(n * factors[unit], 5)} chỉ × {money(selling ? q.buy : q.sell)} ·{" "}
+              {selling ? "Giá mua vào" : "Giá bán ra"}
+            </small>
+          </div>
+          {(failed || !isRecent(q, now, ttl) || q.check !== "match") && (
+            <small className="warning">
+              <Info size={15} /> Ước tính theo{" "}
+              {q.check === "manual"
+                ? "giá nhập tay"
+                : q.check === "archive"
+                  ? "bản lưu"
+                  : !isRecent(q, now, ttl) || failed
+                    ? "giá cũ"
+                    : "giá chưa đối chiếu"}
+              .
+            </small>
+          )}
+          <details>
+            <summary>
+              <CircleHelp /> Chi phí & điểm hòa vốn <ChevronDown />
+            </summary>
+            <div className="stack">
+              <Cash label="Tổng phí cả mua và bán (₫)" value={fees} hint="0" onChange={setFees} />
+              <p>
+                Nếu mua rồi bán ngay, bạn mất <b>{money(result.loss)}</b>, tương đương{" "}
+                {fmt(result.lossPct)}% tiền mua trước phí. Giá mua lại cần tăng{" "}
+                {fmt(result.breakeven)}% để hòa vốn.
+              </p>
+              <Cash
+                label="Giá mua lại giả định (₫/chỉ)"
+                hint="Thử một mức giá"
+                value={forecast}
+                onChange={setForecast}
+              />
+              {future > 0 && (
+                <p>
+                  Lãi/lỗ giả định nếu mua bây giờ và bán sau ·{" "}
+                  <b>
+                    {Number.isSafeInteger(Math.round(future * n * factors[unit]))
+                      ? money(Math.round(future * n * factors[unit]) - result.pay - Number(fees))
+                      : "Ngoài phạm vi"}
+                  </b>
+                </p>
+              )}
+            </div>
+          </details>
+        </>
+      ) : (
+        <p>
+          {q
+            ? "Nhập số lượng lớn hơn 0 trong phạm vi tính."
+            : "Cần đủ giá mua và bán. Bạn có thể nhập tay."}
+        </p>
+      )}
+    </section>
+  );
+}

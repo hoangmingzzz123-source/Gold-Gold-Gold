@@ -1,10 +1,15 @@
 {
-  "description": "The app’s purpose and intended users are not specified, so its functionality and value cannot be accurately described.",
+  "description": "Theo dõi giá vàng, chênh lệch mua bán, kế hoạch tích lũy Phú Quý và giá cổ phiếu Việt Nam.",
   "robots": {
     "index": false
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
+  },
+  "language": "vi",
+  "title": "Sổ Vàng · Giá vàng và kế hoạch tích lũy",
+  "icons": {
+    "icon": "/mark.svg"
   }
 }

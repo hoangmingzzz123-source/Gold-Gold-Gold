@@ -1,39 +1,1190 @@
-@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap');
-@import 'tailwindcss';
+@import "@fontsource-variable/manrope";
+@import "tailwindcss" source(none);
+@source './*.tsx';
 
 @theme {
-  --font-sans: 'Be Vietnam Pro', system-ui, sans-serif;
-  --color-ink: #2a2334;
-  --color-muted: #615869;
-  --color-line: #eae4ed;
-  --color-blush: #f7eef5;
-  --color-roseink: #8e3264;
+  --font-sans: "Manrope Variable", Arial, sans-serif;
 }
-
 @layer base {
-  html {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+  :root {
+    --ink: #172d2c;
+    --muted: #596e6c;
+    --line: #e1e6e2;
+    --pine: #105a4e;
+    --gold: #b7740c;
+    --bg: #f6f7f4;
+    color: var(--ink);
+    background: var(--bg);
+    font:
+      500 15px/1.55 "Manrope Variable",
+      Arial,
+      sans-serif;
+    font-variant-numeric: tabular-nums;
   }
-
   body {
-    background: #faf8fb;
-    color: var(--color-ink);
+    min-width: 300px;
   }
-
-  :where(a, button, input, select, textarea, summary, [role='button'], [role='tab']):focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
+  button,
+  a,
+  summary,
+  select {
+    cursor: pointer;
+    transition:
+      background-color 0.18s,
+      color 0.18s;
   }
-
+  button:disabled {
+    opacity: 0.65;
+    cursor: progress;
+  }
+  button,
+  a {
+    touch-action: manipulation;
+  }
+  :focus-visible {
+    outline: 3px solid #df9c34;
+    outline-offset: 3px;
+  }
+  h1,
+  h2,
+  h3,
+  strong,
+  b {
+    font-weight: 800;
+  }
+  h1 {
+    font-size: clamp(24px, 2.25vw, 32px);
+    letter-spacing: -0.045em;
+    line-height: 1.25;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 19px;
+    line-height: 1.4;
+    letter-spacing: -0.035em;
+  }
+  h2 svg {
+    width: 21px;
+    height: 21px;
+    color: var(--pine);
+  }
+  p {
+    font-size: 14px;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  a {
+    color: var(--pine);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  svg.lucide {
+    display: inline-block;
+    flex-shrink: 0;
+    vertical-align: middle;
+    stroke-width: 1.9;
+  }
+  a svg.lucide {
+    width: 14px;
+    height: 14px;
+  }
+  small {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    display: block;
+  }
+  label {
+    font-size: 13px;
+    font-weight: 700;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  input,
+  select {
+    min-width: 0;
+    width: 100%;
+    border: 1px solid #d8e0dd;
+    padding: 10px 12px;
+    background: white;
+    border-radius: 11px;
+    min-height: 44px;
+    font-weight: 650;
+    font-size: 15px;
+    color: var(--ink);
+  }
+  input::placeholder {
+    font-weight: 500;
+    color: #758783;
+  }
+  label.check {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    accent-color: var(--pine);
+  }
+  input[type="datetime-local"] {
+    appearance: none;
+    max-width: 100%;
+  }
+  dialog {
+    width: min(460px, 94vw);
+    max-height: 90dvh;
+    border-radius: 22px;
+    margin: auto;
+    color: var(--ink);
+    overscroll-behavior: contain;
+  }
+  dialog::backdrop {
+    background: #091c1d70;
+    backdrop-filter: blur(4px);
+  }
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+  summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    font-weight: 700;
+    color: var(--pine);
+    font-size: 14px;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary svg {
+    width: 17px;
+  }
+  summary svg:last-child {
+    margin-left: auto;
+  }
+  details[open] summary svg:last-child,
+  .lesson[aria-expanded="true"] > svg {
+    transform: rotate(180deg);
+  }
+  details[open] summary {
+    margin-bottom: 10px;
+  }
+  details p {
+    margin: 6px 0;
+  }
+  progress {
+    display: block;
+    width: 100%;
+    height: 10px;
+    accent-color: var(--pine);
+  }
+  [role="alert"] {
+    color: #a03e2f;
+  }
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      scroll-behavior: auto !important;
-      transition-duration: 0.01ms !important;
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+@layer components {
+  .shell {
+    width: min(1140px, 92%);
+    margin: auto;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .row,
+  .between {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .between {
+    justify-content: space-between;
+  }
+  .wrap {
+    flex-wrap: wrap;
+  }
+  header {
+    background: white;
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 76px;
+  }
+  .brand {
+    font-weight: 800;
+    letter-spacing: -0.055em;
+    font-size: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .brand span {
+    border-radius: 13px;
+    width: 40px;
+    height: 40px;
+    display: grid;
+    place-items: center;
+    background: #133f36;
+    color: #ffd17b;
+  }
+  .brand svg {
+    width: 26px;
+    height: 26px;
+  }
+  nav {
+    display: flex;
+    gap: 6px;
+  }
+  nav button,
+  .iconBtn,
+  .borderBtn,
+  .solid,
+  .link,
+  .planLink {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    font-weight: 750;
+    font-size: 14px;
+    min-height: 42px;
+    border-radius: 12px;
+    padding: 0 16px;
+  }
+  nav button {
+    color: var(--muted);
+  }
+  nav button:hover,
+  .iconBtn:hover,
+  .borderBtn:hover,
+  .segment button:hover,
+  .priceRow:hover {
+    background: #f3f6f4;
+  }
+  nav button[aria-current],
+  nav button[aria-current]:hover {
+    background: #e6f1eb;
+    color: #134f41;
+  }
+  .iconBtn {
+    width: 42px;
+    padding: 0;
+  }
+  .bar .iconBtn,
+  .borderBtn {
+    border: 1px solid #dbe1de;
+    background: white;
+    box-shadow: 0 2px 4px #163d3005;
+  }
+  .bar .iconBtn:hover {
+    background: var(--bg);
+  }
+  .solid {
+    background: var(--pine);
+    color: white;
+    padding: 0 18px;
+  }
+  .solid:hover {
+    background: #123f36;
+  }
+  .link {
+    color: var(--pine);
+    font-size: 13px;
+    padding: 0;
+    min-height: 30px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .link:hover {
+    color: var(--gold);
+  }
+  button svg.lucide {
+    width: 18px;
+    height: 18px;
+  }
+  .iconBtn svg.lucide {
+    width: 21px;
+    height: 21px;
+  }
+  main.shell {
+    padding: 30px 0 16px;
+    gap: 20px;
+  }
+  .caption {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .title .caption {
+    margin-top: 6px;
+    gap: 6px;
+  }
+  .caption svg {
+    width: 15px;
+    height: 15px;
+  }
+  .dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(345px, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .dashboard.top {
+    align-items: stretch;
+  }
+  .card {
+    border-radius: 22px;
+    background: white;
+    border: 1px solid var(--line);
+    box-shadow:
+      0 3px 10px #133b3004,
+      0 1px 2px #133b3005;
+    padding: 24px;
+    min-width: 0;
+  }
+  .hero {
+    background:
+      radial-gradient(ellipse at 100% 100%, #f9dfa4, transparent 56%),
+      linear-gradient(114deg, #fffdf8, #fff3d8);
+    border-color: #efe0be;
+    isolation: isolate;
+    position: relative;
+    padding: 26px 30px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: start;
+    gap: 8px;
+  }
+  .hero:before,
+  .plan:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+  }
+  .hero:before {
+    background: repeating-radial-gradient(
+      ellipse 45% 90% at 101% 20%,
+      transparent 0 21px,
+      #d9a74b35 22px,
+      transparent 23px 40px
+    );
+    mask-image: linear-gradient(90deg, transparent 29%, #000);
+  }
+  .hero img {
+    position: absolute;
+    z-index: -1;
+    right: 3%;
+    top: 50%;
+    transform: translateY(-50%) rotate(-5deg);
+    width: 42%;
+    filter: drop-shadow(0 20px 12px #8c521429);
+  }
+  .heroTop {
+    max-width: 100%;
+  }
+  .selectProduct {
+    position: relative;
+    display: flex;
+    align-items: center;
+    max-width: 100%;
+  }
+  .selectProduct select {
+    field-sizing: content;
+    width: auto;
+    max-width: 100%;
+    border: 0;
+    padding: 0 25px 0 0;
+    font-size: 21px;
+    letter-spacing: -0.035em;
+    appearance: none;
+    background: none;
+    font-weight: 800;
+    min-height: 34px;
+  }
+  .selectProduct svg {
+    position: absolute;
+    right: 0;
+    width: 18px;
+    pointer-events: none;
+  }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #fce9bf;
+    color: #82530e;
+    font-size: 12px;
+    font-weight: 800;
+    border-radius: 20px;
+    padding: 4px 10px;
+  }
+  .badge i,
+  .tip i,
+  .legend i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+    display: inline-block;
+  }
+  .badge.good {
+    background: #e0f1dc;
+    color: #1f6244;
+  }
+  .time,
+  .heroFoot,
+  .planLabel {
+    font-size: 12px;
+    color: #685c48;
+  }
+  .mainPrice {
+    margin: 14px 0 8px;
+    line-height: 1.24;
+  }
+  .mainPrice span,
+  .subPrices div,
+  .planStats div {
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .mainPrice strong {
+    display: block;
+    font-size: clamp(40px, 4vw, 54px);
+    letter-spacing: -0.055em;
+    margin-top: 3px;
+  }
+  .subPrices,
+  .planStats {
+    display: flex;
+    gap: 20px;
+    line-height: 1.45;
+  }
+  .subPrices div {
+    color: #615b4e;
+    font-size: 13px;
+  }
+  .subPrices div + div,
+  .planStats div + div {
+    padding-left: 20px;
+    border-left: 1px solid #d9c699;
+  }
+  .subPrices b,
+  .planStats b {
+    display: block;
+    font-size: 18px;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin-top: 3px;
+  }
+  .heroFoot {
+    margin-top: 10px;
+    gap: 5px;
+  }
+  .heroFoot a {
+    text-decoration: none;
+    color: #64573c;
+  }
+  .heroFoot a:hover {
+    text-decoration: underline;
+  }
+  .plan {
+    background: linear-gradient(125deg, #153f37, #092f2d);
+    color: #fff;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    border: 0;
+    padding: 22px 25px 17px;
+  }
+  .plan:before {
+    background: repeating-radial-gradient(
+      ellipse 80% 130% at 132% 162%,
+      transparent 0 6px,
+      #8ad9c944 7px,
+      transparent 8px 14px
+    );
+    mask-image: linear-gradient(-37deg, black, transparent 53%);
+  }
+  .plan h2 svg {
+    color: #f7cf80;
+  }
+  .plan .iconBtn {
+    background: #ffffff14;
+    color: white;
+    width: 36px;
+    min-height: 36px;
+  }
+  .plan .iconBtn:hover {
+    background: #ffffff24;
+  }
+  .planLabel {
+    color: #c2d7cc;
+    margin-top: -11px;
+    font-size: 13px;
+  }
+  .planStats div {
+    font-size: 12px;
+    color: #c2d7cc;
+    flex: 1;
+  }
+  .planStats div + div {
+    border-color: #ffffff32;
+  }
+  .planStats b {
+    color: white;
+  }
+  .tip {
+    background: #ffffff0e;
+    border: 1px solid #ffffff18;
+    border-radius: 13px;
+    padding: 11px 14px;
+  }
+  .tip b {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tip i {
+    color: #f7c46c;
+  }
+  .tip .verified {
+    color: #88e9ac;
+  }
+  .tip p {
+    color: #d0e3dd;
+    font-size: 13px;
+    margin-top: 3px;
+    line-height: 1.5;
+  }
+  .planLink {
+    padding: 0;
+    min-height: 36px;
+    justify-content: space-between;
+    color: #ffda92;
+    margin-top: auto;
+  }
+  .planLink:hover {
+    color: white;
+  }
+  .segment {
+    display: flex;
+    padding: 4px;
+    border-radius: 12px;
+    background: #f1f4f2;
+    gap: 2px;
+  }
+  .segment button {
+    flex: 1 0 auto;
+    min-height: 32px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #566963;
+    border-radius: 9px;
+    padding: 0 11px;
+  }
+  .segment button[aria-pressed="true"] {
+    background: white;
+    box-shadow: 0 1px 4px #112f2b1c;
+    color: #104d40;
+  }
+  .wide button {
+    min-height: 36px;
+    font-size: 14px;
+  }
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .calcTotal {
+    border-radius: 15px;
+    background: #eff7f2;
+    padding: 16px 18px;
+    color: #134f41;
+    font-size: 13px;
+  }
+  .calcTotal strong {
+    font-size: 28px;
+    display: block;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
+  }
+  .warning {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #845404;
+    margin-top: -9px;
+  }
+  .calculator {
+    gap: 15px;
+  }
+  .calculator details {
+    border-top: 1px solid var(--line);
+    padding-top: 8px;
+  }
+  .chart {
+    width: 100%;
+    align-self: stretch;
+  }
+  .legend {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+  .legend i {
+    color: #de920b;
+    width: 9px;
+    height: 9px;
+    margin-right: 6px;
+  }
+  .legend i.green {
+    color: #168578;
+  }
+  .plotWrap {
+    padding: 26px 20px 41px 59px;
+  }
+  .plot,
+  .empty {
+    height: 182px;
+    position: relative;
+    touch-action: pan-y;
+  }
+  .plot svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+  }
+  .gridLine {
+    width: 100%;
+    position: absolute;
+    left: 0;
+    border-top: 1px dashed #dce4de;
+  }
+  .gridLine span,
+  .xLabel {
+    color: var(--muted);
+    font-size: 11px;
+    position: absolute;
+  }
+  .gridLine span {
+    right: calc(100% + 10px);
+    transform: translateY(-50%);
+  }
+  .xLabel {
+    top: calc(100% + 13px);
+    transform: translateX(-50%);
+  }
+  .dot {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #d88809;
+    transform: translate(-50%, -50%);
+  }
+  .dot.buy {
+    background: #168578;
+  }
+  .dot.active {
+    width: 11px;
+    height: 11px;
+    border: 2px solid white;
+    box-shadow: 0 1px 5px #0002;
+  }
+  .hair {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    border-left: 1px dashed #315649;
+  }
+  .tooltip {
+    position: absolute;
+    top: -20px;
+    border-radius: 12px;
+    padding: 10px;
+    font-size: 12px;
+    background: #142d2aee;
+    color: white;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .empty {
+    display: grid;
+    place-content: center;
+    text-align: center;
+    background: #f6f9f6;
+    border-radius: 16px;
+    margin: 24px auto;
+    color: var(--muted);
+  }
+  .chartInfo {
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .chartInfo b {
+    white-space: nowrap;
+  }
+  .chartInfo details {
+    margin-top: 6px;
+  }
+  .positive {
+    color: #14765e;
+  }
+  .negative {
+    color: #b03432;
+  }
+  .board {
+    gap: 10px;
+  }
+  .priceRow {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1.5fr 1fr 1fr 0.95fr 1.4fr 18px;
+    gap: 10px;
+    text-align: right;
+    align-items: center;
+    padding: 13px 10px;
+    border-top: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .priceRow span:first-child {
+    text-align: left;
+    font-weight: 750;
+  }
+  .priceRow span:nth-child(5) {
+    font-size: 12px;
+  }
+  .priceRow b:nth-child(3) {
+    color: #935c0d;
+  }
+  .tableHead {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: #f6f8f5;
+    border: 0;
+    border-radius: 10px;
+  }
+  .rowFlag {
+    grid-column: 1/-1;
+    text-align: left;
+    margin-top: -7px;
+    color: #905b14;
+  }
+  .mobileOnly {
+    display: none;
+  }
+  .stocks {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+  }
+  .stocks button {
+    text-align: left;
+    padding: 14px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .stocks button[aria-pressed="true"] {
+    background: #eef8f2;
+    border-color: #1d7f66;
+  }
+  .stocks strong {
+    font-size: 20px;
+    display: block;
+    padding: 6px 0;
+  }
+  .stocks .between {
+    font-size: 13px;
+    flex-wrap: wrap;
+  }
+  .stocks b {
+    font-size: 16px;
+  }
+  .lesson {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    text-align: left;
+    font-weight: 800;
+    border-top: 1px solid var(--line);
+    padding-top: 15px;
+  }
+  .lesson small {
+    color: var(--pine);
+    margin-bottom: 4px;
+  }
+  .prose {
+    padding: 14px 0 0;
+    display: grid;
+    gap: 12px;
+    font-size: 14px;
+  }
+  .condition {
+    font-size: 14px;
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  .condition b {
+    white-space: nowrap;
+  }
+  .alert {
+    background: #fff2d6;
+    border-radius: 12px;
+    padding: 12px 18px;
+    font-size: 14px;
+    color: #774d0f;
+  }
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 6px 0 10px;
+  }
+  footer svg {
+    width: 15px;
+  }
+  .spin {
+    animation: spin 1.5s linear infinite;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @media (max-width: 1050px) {
+    .shell {
+      width: 94%;
+    }
+    .dashboard {
+      gap: 15px;
+      grid-template-columns: minmax(0, 1.5fr) minmax(315px, 1fr);
+    }
+    .card {
+      padding: 20px;
+    }
+    .hero img {
+      width: 37%;
+      right: 2%;
+    }
+    .subPrices,
+    .planStats {
+      gap: 12px;
+    }
+    .subPrices div + div,
+    .planStats div + div {
+      padding-left: 12px;
+    }
+    .subPrices b,
+    .planStats b {
+      font-size: 16px;
+    }
+    nav button {
+      padding: 0 10px;
+    }
+    .segment button {
+      padding: 0 8px;
+    }
+  }
+  @media (max-width: 840px) {
+    .dashboard {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hero img {
+      width: 40%;
+      max-width: 265px;
+      right: 5%;
+    }
+    .shell {
+      max-width: 680px;
+    }
+    nav button {
+      font-size: 13px;
+      gap: 4px;
+      padding: 0 7px;
+    }
+    nav button svg.lucide {
+      display: none;
+    }
+    .priceRow {
+      grid-template-columns: 1.5fr 1fr 1fr 0.9fr 14px;
+      font-size: 13px;
+      padding: 10px 4px;
+    }
+    .priceRow span:nth-child(5) {
+      display: none;
+    }
+    .mobileOnly {
+      display: block;
+      font-weight: 500;
+    }
+    .stocks {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (max-width: 680px) {
+    .bar {
+      min-height: 60px;
+    }
+    .shell {
+      width: calc(100% - 28px);
+    }
+    .brand {
+      font-size: 21px;
+    }
+    .brand span {
+      width: 35px;
+      height: 35px;
+    }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      z-index: 10;
+      border-top: 1px solid var(--line);
+      background: white;
+      gap: 3px;
+    }
+    nav button {
+      flex: 1;
+      flex-direction: column;
+      gap: 3px;
+      font-size: 11px;
+      min-height: 53px;
+      padding: 0;
+      white-space: nowrap;
+    }
+    nav button svg.lucide {
+      display: block;
+      width: 20px;
+      height: 20px;
+    }
+    main.shell {
+      padding: 20px 0 calc(85px + env(safe-area-inset-bottom));
+      gap: 14px;
+    }
+    .title .caption {
+      font-size: 11px;
+      gap: 4px;
+    }
+    .title .borderBtn {
+      font-size: 12px;
+      padding: 0 10px;
+      gap: 5px;
+    }
+    .card {
+      border-radius: 18px;
+      padding: 17px;
+    }
+    .stack {
+      gap: 14px;
+    }
+    h2 {
+      font-size: 17px;
+      gap: 7px;
+    }
+    .time,
+    .badge {
+      font-size: 11px;
+    }
+    .selectProduct select {
+      font-size: 18px;
+    }
+    .hero {
+      gap: 6px;
+      min-height: 249px;
+    }
+    .hero img {
+      width: 37%;
+      right: 3%;
+      top: 52%;
+    }
+    .mainPrice {
+      margin: 9px 0;
+    }
+    .mainPrice strong {
+      font-size: clamp(30px, 8.5vw, 40px);
+    }
+    .mainPrice span,
+    .subPrices div {
+      font-size: 12px;
+    }
+    .subPrices b {
+      font-size: 15px;
+    }
+    .heroFoot {
+      margin-top: 6px;
+      font-size: 11px;
+    }
+    .plan {
+      padding: 15px 18px;
+      gap: 11px;
+    }
+    .planLabel {
+      margin-top: -8px;
+    }
+    .tip {
+      padding: 9px 11px;
+    }
+    .planLink {
+      min-height: 32px;
+    }
+    .planStats b {
+      font-size: 17px;
+    }
+    .planStats div + div {
+      padding-left: 18px;
+    }
+    .plotWrap {
+      padding-left: 49px;
+      padding-right: 16px;
+    }
+    .plot,
+    .empty {
+      height: 148px;
+    }
+    .caption {
+      font-size: 12px;
+    }
+    .chartInfo {
+      font-size: 12px;
+    }
+    .segment:not(.wide) {
+      width: 100%;
+    }
+    .segment button {
+      padding: 0 6px;
+      min-height: 34px;
+    }
+    .priceRow {
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px 4px;
+      font-size: 12px;
+      padding: 12px 2px;
+    }
+    .priceRow span:nth-child(4),
+    .priceRow svg.lucide {
+      display: none;
+    }
+    .priceRow:not(.tableHead) span:first-child {
+      grid-column: 1/-1;
+    }
+    .priceRow:not(.tableHead) {
+      grid-template-columns: 1fr 1fr 1fr;
+      text-align: left;
+    }
+    .priceRow:not(.tableHead) span:nth-child(4) {
+      display: block;
+      text-align: right;
+    }
+    .priceRow b:nth-child(3) {
+      text-align: center;
+    }
+    .priceRow:not(.tableHead) span:first-child {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px;
+      font-size: 13px;
+    }
+    .tableHead {
+      grid-template-columns: repeat(3, 1fr);
+      text-align: left;
+      padding: 8px 3px;
+    }
+    .tableHead span:first-child {
+      display: none;
+    }
+    .tableHead span:nth-child(4) {
+      display: block;
+      text-align: right;
+    }
+    .tableHead span:nth-child(3) {
+      text-align: center;
+    }
+    .rowFlag {
+      margin-top: 0;
+    }
+    .stocks button {
+      padding: 10px;
+    }
+    .stocks strong {
+      font-size: 17px;
+    }
+    input,
+    select {
+      font-size: 16px;
+    }
+    footer {
+      align-items: start;
+    }
+  }
+  @media (max-width: 380px) {
+    .hero img {
+      width: 33%;
+      top: 48%;
+    }
+    .title .caption {
+      font-size: 10px;
+    }
+    .title .caption svg {
+      display: none;
+    }
+    .planStats b {
+      font-size: 15px;
+    }
+    .priceRow {
+      font-size: 11px;
+    }
+    .heroFoot {
+      font-size: 10px;
+    }
+    .title h1 {
+      font-size: 21px;
+    }
+    .stack {
+      gap: 12px;
     }
   }
 }
