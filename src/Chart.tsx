@@ -1,6 +1,8 @@
+import Audit from "./Audit";
+import { Item } from "./Guide";
 import { useId, useState, useEffect } from "react";
-import { ChartNoAxesCombined, ChevronDown, RefreshCw } from "lucide-react";
-import { fmt, indicators, money, replay, shortDate, type Point } from "./finance";
+import { ChevronDown, RefreshCw } from "lucide-react";
+import { fmt, indicators, money, replay, shortDate, type Point, type Goal } from "./finance";
 import { historyPQ, series, stockSeries, datesBefore } from "./data";
 
 export function useHistory(id: string, today: string, days: number, stock = false) {
@@ -191,7 +193,7 @@ export function Plot({ rows, stock = false }: { rows: Point[]; stock?: boolean }
             >
               {point.date.split("-").reverse().join("/")}
               <br />
-              {stock ? "Đóng cửa" : "Bán ra"} · {money(point.sell)}
+              {stock ? "Đóng cửa điều chỉnh" : "Bán ra"} · {money(point.sell)}
               {!stock && (
                 <>
                   <br />
@@ -209,10 +211,12 @@ export function Plot({ rows, stock = false }: { rows: Point[]; stock?: boolean }
 export default function Chart({
   id,
   stock = false,
+  goal,
   today,
 }: {
   id: string;
   stock?: boolean;
+  goal?: Goal;
   today: string;
 }) {
   const [days, setDays] = useState(stock ? 30 : 7);
@@ -232,7 +236,7 @@ export default function Chart({
     <section className="card chart">
       <div className="between wrap">
         <h2>
-          <ChartNoAxesCombined /> {stock ? "Giá điều chỉnh · " + id : "Diễn biến giá"}
+          <Item id={6} /> {stock ? "Giá điều chỉnh · " + id : "Diễn biến giá"}
         </h2>
         <div className="segment">
           {(stock ? [15, 30, 90] : [7, 14, 30]).map((n) => (
@@ -245,7 +249,7 @@ export default function Chart({
       <div className="legend">
         <span>
           <i />
-          {stock ? "Đóng cửa" : "Bán ra"}
+          {stock ? "Đóng cửa điều chỉnh" : "Bán ra"}
         </span>
         {!stock && (
           <span>
@@ -332,6 +336,12 @@ export default function Chart({
             )}
             <p>Chỉ báo và kết quả quá khứ không dự báo lợi nhuận.</p>
           </details>
+          <Audit
+            rows={rows}
+            stock={stock}
+            goal={goal}
+            source={stock ? "VNDIRECT" : id === "PQ" ? "Phú Quý" : source}
+          />
         </div>
       )}
     </section>

@@ -1,6 +1,7 @@
+import Guide, { Item } from "./Guide";
 import { useState } from "react";
-import { BookOpen, ChevronDown, ExternalLink, Globe2, Sparkles } from "lucide-react";
-import { money, stamp } from "./finance";
+import { ChevronDown, ExternalLink, Sparkles } from "lucide-react";
+import { money, stamp, convertGold } from "./finance";
 import { offline, sample } from "./data";
 import { getJson, timestamp } from "./market";
 
@@ -41,14 +42,14 @@ const lessons = [
     "Động lượng",
     "RSI(14) có phải tín hiệu đảo chiều?",
     "RSI nằm trong khoảng 0–100. Mốc 70 và 30 thường dùng để nhận diện động lượng mạnh ở hai chiều. Giá vẫn có thể tiếp tục xu hướng dù RSI đã vượt ngưỡng.",
-    "Ứng dụng lấy 14 biến động đầu để khởi tạo trung bình tăng và giảm, sau đó làm mượt theo Wilder. Cần ít nhất 15 giá, kết quả có thể khác giữa các khoảng lịch sử.",
+    "Ứng dụng lấy 14 biến động đầu để khởi tạo trung bình tăng và giảm, sau đó làm mượt theo Wilder. RSI = 100 × tăng bình quân ÷ (tăng bình quân + giảm bình quân), với mức giảm lấy trị tuyệt đối. Cần ít nhất 15 giá. Khi cả hai bằng 0, RSI không xác định.",
     "Fidelity · RSI",
     "https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/rsi",
   ],
   [
     "Xu hướng",
     "Khi nào có thể tính SMA200?",
-    "SMA200 là trung bình cộng 200 giá cuối cùng trong cùng chuỗi. Đường này phản ứng chậm với thay đổi mới. Giá nằm phía trên đường trung bình không bảo đảm sẽ tăng tiếp.",
+    "SMA là tổng giá của N mốc chia N. SMA200 dùng 200 giá cuối. Tab Gợi ý so với 20 phiên cổ phiếu hoặc 7 ngày vàng khác Phú Quý, bỏ hôm nay. Đường này phản ứng chậm với thay đổi mới. Giá nằm phía trên đường trung bình không bảo đảm sẽ tăng tiếp.",
     "Vàng dùng giá bán theo ngày, tối đa 30 ngày trong biểu đồ này nên không có SMA200. Cổ phiếu dùng giá đóng cửa điều chỉnh theo phiên, có thể khác giá giao dịch hiển thị.",
     "Fidelity · SMA",
     "https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/sma",
@@ -60,6 +61,22 @@ const lessons = [
     "Hai bảng của cùng Phú Quý chỉ giúp kiểm tra tính nhất quán. Không xem chúng là hai nguồn độc lập. Giá ở Vàng Today có thể chỉ có giờ chung của bảng và không thay thế giá Phú Quý.",
     "Vàng Today · API",
     "https://www.vang.today/en/api",
+  ],
+  [
+    "Cổ phiếu",
+    "Mua cổ phiếu thì xem giá nào?",
+    "Giá chờ bán thấp nhất là mức người bán đang chào. Khi cần bán, xem giá chờ mua cao nhất. Kiểm tra khối lượng ở từng mức vì lệnh lớn có thể khớp ở nhiều giá.",
+    "Tiền bán ròng = số cổ phiếu × giá khớp bình quân − tổng thuế và phí bán. Lãi/lỗ = tiền bán ròng − tổng vốn đã gồm phí mua. Ví dụ bán 100 CP ở 51.000 ₫, vốn 50.000 ₫/CP, chi phí bán 15.000 ₫ thì lãi 85.000 ₫.",
+    "Investor.gov · Bid và ask",
+    "https://www.investor.gov/introduction-investing/investing-basics/glossary/ask-price",
+  ],
+  [
+    "Kiểm chứng",
+    "Tỷ lệ thuận lợi có phải xác suất sinh lời?",
+    "Giả sử 8 trong 10 lần thuận lợi, tỷ lệ quan sát là 80%. Chỉ một lần đổi kết quả đã làm tỷ lệ giảm còn 70%. Cần nhìn cả số mẫu, biên độ lãi lỗ và kết quả khi không dùng bộ lọc.",
+    "Mô phỏng chỉ dùng giá trước mốc xét để tính trung bình và giả định giao dịch từ mốc kế tiếp. Dữ liệu lịch sử đã điều chỉnh có thể được cập nhật lại. Kết quả chưa trừ phí, thuế và trượt giá, không bảo đảm kết quả thực tế.",
+    "Investor.gov · Đọc kết quả mô phỏng",
+    "https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-47",
   ],
 ];
 export function FX() {
@@ -82,16 +99,17 @@ export function FX() {
       set(String(d.rates.VND));
       msg("Tỷ giá tham khảo ngày " + stamp(t));
     } catch {
+      set("");
       msg("Không lấy được tỷ giá trong 48 giờ qua. Kiểm tra lại ô tỷ giá.");
     } finally {
       run(false);
     }
   }
-  const result = (+rate * Number(ounce.replace(",", ".")) * 3.75) / 31.1034768;
+  const result = convertGold(Number(ounce.replace(",", ".")), +rate);
   return (
     <section className="card stack">
       <h2>
-        <Globe2 /> Vàng thế giới
+        <Item id={10} /> Vàng thế giới
       </h2>
       <label>
         Giá thế giới (USD/oz troy)
@@ -128,7 +146,7 @@ export function FX() {
           ExchangeRate-API
         </a>
       </small>
-      {result > 0 && Number.isSafeInteger(Math.round(result)) && (
+      {result !== null && (
         <div className="calcTotal">
           <small>Quy đổi theo khối lượng</small>
           <strong>{money(result)}/chỉ</strong>
@@ -222,7 +240,7 @@ export default function Learn({ ai }: { ai: AI }) {
     <div className="dashboard">
       <section className="card stack">
         <h2>
-          <BookOpen /> Hiểu trước khi mua
+          <Item id={7} /> Hiểu trước khi mua
         </h2>
         <div className="between wrap">
           <select
@@ -257,6 +275,7 @@ export default function Learn({ ai }: { ai: AI }) {
               aria-expanded={selected === i}
               onClick={() => select(selected === i ? -1 : i)}
             >
+              <Item id={[1, 9, 5, 10, 13, 11, 6, 12, 8][i]} />
               <span>
                 <small>{tag}</small>
                 {title}
@@ -265,7 +284,21 @@ export default function Learn({ ai }: { ai: AI }) {
             </button>
             {selected === i && (
               <div className="prose">
-                <p>{text}</p>
+                <Guide
+                  pose={
+                    i === 0
+                      ? "market"
+                      : i === 2
+                        ? "vault"
+                        : i === 4 || i === 5 || i === 7
+                          ? "tower"
+                          : i === 6
+                            ? "wait"
+                            : "library"
+                  }
+                >
+                  <p>{text}</p>
+                </Guide>
                 <p>{how}</p>
                 <a href={url} target="_blank" rel="noreferrer">
                   {source} <ExternalLink />

@@ -1,20 +1,9 @@
+import { Portrait, Item } from "./Guide";
 import Quick from "./Quick";
 import { Hero, Board } from "./GoldBoard";
 import { Modal, Manual, Config } from "./Dialogs";
 import { useEffect, useState } from "react";
-import {
-  BookOpen,
-  ChartCandlestick,
-  Clock3,
-  Info,
-  Sparkles,
-  Gem,
-  RefreshCw,
-  Settings2,
-  Target,
-  Coins,
-  ExternalLink,
-} from "lucide-react";
+import { Clock3, Info, Gem, RefreshCw, Settings2, ExternalLink } from "lucide-react";
 import { CalculatorPanel, PlanSummary, Portfolio, GoalEditor } from "./Planner";
 import { getGold, type GoldFeed } from "./market";
 import { dayVN, initial, isRecent, money, validGoal, type Goal, type Quote } from "./finance";
@@ -24,11 +13,11 @@ import Stocks from "./Stocks";
 import Chart from "./Chart";
 
 const nav = [
-  ["Giá vàng", Coins],
-  ["Tích lũy", Target],
-  ["Cổ phiếu", ChartCandlestick],
-  ["Kiến thức", BookOpen],
-  ["Gợi ý", Sparkles],
+  ["Giá vàng", 1],
+  ["Tích lũy", 5],
+  ["Cổ phiếu", 11],
+  ["Kiến thức", 7],
+  ["Gợi ý", 15],
 ] as const;
 const goalKey = "landosol-goal-v2";
 function saved() {
@@ -202,7 +191,7 @@ export default function App() {
           </button>
           <nav>
             {[4, 0, 1, 2, 3].map((i) => {
-              const [title, Icon] = nav[i];
+              const [title, art] = nav[i];
               return (
                 <button
                   key={i}
@@ -212,7 +201,7 @@ export default function App() {
                     jump(i);
                   }}
                 >
-                  <Icon />
+                  <Item id={art} />
                   {title}
                 </button>
               );
@@ -240,8 +229,13 @@ export default function App() {
           }}
         />
       ) : (
-        <main className="shell stack">
+        <main
+          className="shell stack realm"
+          key={page}
+          data-scene={["market", "vault", "tower", "library"][page]}
+        >
           <div className="between title">
+            <Portrait pose={(["market", "vault", "tower", "library"] as const)[page]} />
             <div>
               <h1>
                 {
@@ -312,10 +306,16 @@ export default function App() {
               {page === 0 ? (
                 <>
                   <div className="dashboard">
-                    <Chart key={actual + retry} id={actual} today={today} />
+                    <Chart
+                      goal={actual === "PQ" ? goal : undefined}
+                      key={actual + retry}
+                      id={actual}
+                      today={today}
+                    />
                     {calc}
                   </div>
                   <Board
+                    selected={actual}
                     rows={rows}
                     ttl={ttl}
                     now={now}
@@ -332,7 +332,7 @@ export default function App() {
                   <div className="stack">
                     <section className="card stack">
                       <h2>
-                        <Target /> Điều kiện cho 1 chỉ
+                        <Item id={9} /> Điều kiện cho 1 chỉ
                       </h2>
                       {quote &&
                         !error &&
@@ -373,9 +373,12 @@ export default function App() {
                             goal.held !== null ? goal.held < goal.target : undefined,
                           ],
                         ] as const
-                      ).map(([name, ok]) => (
+                      ).map(([name, ok], index) => (
                         <div key={name} className="between condition">
-                          {name}
+                          <span>
+                            <Item id={[0, 3, 9, 4, 5][index]} />
+                            {name}
+                          </span>
                           <b>
                             {ok === undefined ||
                             !quote ||

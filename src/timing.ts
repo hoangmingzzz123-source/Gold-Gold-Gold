@@ -2,7 +2,6 @@ import {
   advise,
   dayVN,
   fmt,
-  isDay,
   isRecent,
   money,
   stamp,
@@ -12,17 +11,9 @@ import {
   type Quote,
 } from "./finance.ts";
 import { fresh, getGold, getStocks, parseStocks, type StockQuote } from "./market.ts";
-import {
-  catalog,
-  datesBefore,
-  offline,
-  official,
-  sample,
-  series,
-  stockSeries,
-  storedBoard,
-} from "./data.ts";
+import { catalog, offline, official, sample, series, stockSeries, storedBoard } from "./data.ts";
 
+import { reference, atLevel, audit } from "./validation.ts";
 export type Order = { kind: "gold" | "stock"; code: string; sell: boolean; qty: number };
 export type Snapshot = {
   gold?: Quote;
@@ -294,25 +285,7 @@ export function evaluate(
   const count = gold ? 7 : 20;
   const today = dayVN(now);
   const history = data.history.filter((p) => p.date < today).slice(-count);
-  const days = gold ? datesBefore(today, count) : [];
-  const complete =
-    history.length === count &&
-    history.every(
-      (p, i) =>
-        isDay(p.date) &&
-        Number.isSafeInteger(p.buy) &&
-        p.buy > 0 &&
-        Number.isSafeInteger(p.sell) &&
-        p.sell >= p.buy &&
-        (!i || p.date > history[i - 1].date),
-    );
-  const coherent =
-    complete &&
-    (gold
-      ? history.every((p, i) => p.date === days[i])
-      : Date.parse(today) - Date.parse(history[count - 1].date) <= 7 * 86400000 &&
-        Date.parse(today) - Date.parse(history[0].date) <= 45 * 86400000);
-  const avg = coherent ? history.reduce((sum, p) => sum + (sell ? p.buy : p.sell), 0) / count : 0;
+  const avg = reference(history, today, !gold, sell);
   const side = gold ? (sell ? "giá mua vào" : "giá bán ra") : sell ? "giá chờ mua" : "giá chờ bán";
   const period = gold ? "7 ngày" : "20 phiên";
   const localDate = (d: string) => d.split("-").reverse().join("/");
@@ -337,7 +310,7 @@ export function evaluate(
         "Giá điều chỉnh có thể khác giá giao dịch do cổ tức hoặc quyền mua. Mốc trung bình có thể không trùng bước giá. Kiểm tra sổ lệnh và sự kiện doanh nghiệp.",
       );
   } else details.push("Chưa đủ lịch sử gần đây để so với trung bình " + period + ".");
-  const level = money(avg) + (gold ? "/chỉ" : "/CP");
+  const level = money(avg ?? 0) + (gold ? "/chỉ" : "/CP");
   const condition = avg
     ? "Kiểm tra lại khi " +
       side +
@@ -352,24 +325,41 @@ export function evaluate(
     return answer("Đối chiếu tại cửa hàng", condition);
   if (!timely) return answer(gold ? "Chờ bảng giá mới" : "Chờ phiên có giá mới", condition);
   if (!avg) return answer("Chưa đủ lịch sử", condition);
-  const meets = sell ? price >= avg : price <= avg;
+  if (stock?.adjusted === null) {
+    details.push(
+      "Nguồn thiếu giá điều chỉnh tại mốc hiện tại. Không so trực tiếp giá gốc với lịch sử điều chỉnh.",
+    );
+    return answer("Cần giá điều chỉnh", "Chờ nguồn bổ sung giá điều chỉnh và đối chiếu sổ lệnh.");
+  }
+  const comparison = stock?.adjusted ?? price;
+  const meets = atLevel(comparison, avg, sell);
   details.push(
-    "Giá trên bảng " +
-      (price >= avg ? "cao hơn hoặc bằng" : "thấp hơn") +
+    (gold ? "Giá trên bảng " : "Giá điều chỉnh " + money(comparison) + "/CP ") +
+      (comparison === avg ? "bằng" : comparison > avg ? "cao hơn" : "thấp hơn") +
       " mức trung bình. Mức lệch " +
-      fmt((price / avg - 1) * 100) +
+      fmt((comparison / avg - 1) * 100) +
       "%.",
   );
-  return meets
-    ? answer(
-        "Giá bảng đã đạt mốc",
-        "Đối chiếu " +
-          side +
-          " thực tế với trung bình " +
-          period +
-          " (khoảng " +
-          level +
-          "). Kiểm tra phí trước khi quyết định.",
-      )
-    : answer("Chờ mức giá phù hợp", condition);
+  if (!meets) return answer("Chờ mức giá phù hợp", condition);
+  const evidence = audit(
+    data.history.filter((p) => p.date < today),
+    gold ? "gold" : "stock",
+    sell,
+  );
+  const caution = !evidence?.enough
+    ? "Còn ít mẫu để đánh giá."
+    : evidence.caution
+      ? "Kiểm tra lịch sử chưa cho thấy lợi thế rõ."
+      : "Kiểm tra phí và rủi ro trước khi quyết định.";
+  return answer(
+    "Giá bảng đã đạt mốc",
+    "Đối chiếu " +
+      side +
+      " thực tế với trung bình " +
+      period +
+      " (khoảng " +
+      level +
+      "). " +
+      caution,
+  );
 }

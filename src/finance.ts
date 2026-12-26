@@ -1,4 +1,4 @@
-import { fresh, pair, total, type factors } from "./market.ts";
+import { fresh, pair, total, factors } from "./market.ts";
 
 export const dayVN = (ms: number) => new Date(ms + 25200000).toISOString().slice(0, 10);
 export const fmt = (v: number, places = 2) =>
@@ -133,7 +133,15 @@ export function trade(
     receive = total(q.buy, qty, unit);
   if (!pay || !receive || !Number.isSafeInteger(pay + fees)) return null;
   const loss = pay - receive + fees;
-  return { pay, receive, loss, lossPct: (loss / pay) * 100, breakeven: (loss / receive) * 100 };
+  const breakPrice = Math.ceil((pay + fees) / (qty * factors[unit]));
+  return {
+    pay,
+    receive,
+    loss,
+    breakPrice,
+    lossPct: (loss / pay) * 100,
+    breakeven: (loss / receive) * 100,
+  };
 }
 export function indicators(values: number[]) {
   if (!values.every((n) => Number.isFinite(n) && n > 0)) return { sma: null, rsi: null };
@@ -172,4 +180,30 @@ export function replay(series: Point[], step = 7) {
   const spent = orders.reduce((sum, p) => sum + p.sell, 0);
   const value = orders.length * series[series.length - 1].buy;
   return { orders, spent, value, pnl: value - spent };
+}
+
+export function stockTrade(shares: number, price: number, cost: number, fees: number) {
+  if (
+    ![shares, price, cost, fees].every((v) => Number.isSafeInteger(v) && v >= 0) ||
+    shares === 0 ||
+    price === 0
+  )
+    return null;
+  const gross = price * shares,
+    basis = cost * shares;
+  if (![gross, basis, basis + fees].every(Number.isSafeInteger)) return null;
+  const net = gross - fees;
+  return {
+    gross,
+    net,
+    pnl: cost ? net - basis : null,
+    breakPrice: cost ? Math.ceil((basis + fees) / shares) : null,
+  };
+}
+
+export function convertGold(usd: number, fx: number) {
+  const amount = (usd * fx) / factors.oz;
+  return usd > 0 && fx > 0 && Number.isSafeInteger(Math.round(amount)) && amount >= 0.5
+    ? amount
+    : null;
 }

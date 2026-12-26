@@ -1,0 +1,732 @@
+@layer components {
+  body:has(.realm) {
+    --ink: #34335e;
+    --pine: #6048a2;
+    --line: #e6e0f2;
+    --muted: #63617e;
+    background:
+      linear-gradient(#ddecff90, #f4f2ff 690px, #fff7f1),
+      url("/sky.webp") center top / 100% auto no-repeat;
+    min-height: 100vh;
+  }
+  .portrait {
+    display: block;
+    pointer-events: none;
+    flex: none;
+    width: 84px;
+    aspect-ratio: 1;
+    background: url("/poses.webp") no-repeat;
+    background-size: 300% 300%;
+    filter: drop-shadow(0 4px 4px #563e7626);
+  }
+  .itemArt {
+    display: inline-block;
+    width: 30px;
+    aspect-ratio: 1;
+    flex: none;
+    vertical-align: middle;
+    background: url("/items.webp") no-repeat;
+    background-size: 400% 400%;
+    filter: drop-shadow(0 2px 1px #44286121);
+    transition: transform 0.22s;
+  }
+  .bar nav .itemArt,
+  .quick .assetPick .itemArt {
+    width: 25px;
+  }
+  .realm .card h2 .itemArt {
+    width: 35px;
+  }
+  .realm .lesson .itemArt {
+    width: 46px;
+    margin-right: 13px;
+  }
+  .realm .lesson span {
+    flex: 1;
+  }
+  .realm .lesson svg {
+    flex: none;
+    width: 18px;
+  }
+  .realm .stocks .itemArt {
+    width: 24px;
+    margin-right: 6px;
+  }
+  .realm .priceRow .itemArt {
+    width: 34px;
+    margin-right: 9px;
+    float: left;
+  }
+  .realm .priceRow > span:first-child {
+    line-height: 1.4;
+  }
+  .audit .itemArt {
+    width: 23px;
+  }
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  @keyframes glint {
+    0%,
+    100% {
+      opacity: 0.32;
+      scale: 0.7;
+    }
+    50% {
+      opacity: 1;
+      scale: 1.1;
+    }
+  }
+  @keyframes traceLine {
+    from {
+      clip-path: inset(0 100% 0 0);
+    }
+    to {
+      clip-path: inset(0);
+    }
+  }
+  @keyframes popItem {
+    0% {
+      transform: scale(0.82);
+    }
+    55% {
+      transform: scale(1.12) rotate(-6deg);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .realm .title,
+  .realm .card,
+  .realm .prose,
+  .guideChat,
+  .quickResult,
+  .quickFields,
+  .auditInner,
+  dialog[open],
+  .realm details[open] > p {
+    animation: reveal 0.29s ease-out both;
+  }
+  .realm .title > .portrait,
+  .fairy.reacting .portrait {
+    animation: floatUp 5s ease-in-out infinite;
+  }
+  .fairy.reacting .portrait {
+    width: 100%;
+    filter: drop-shadow(0 10px 8px #573d6233);
+  }
+  .realm .plot svg {
+    animation: traceLine 0.55s ease-out;
+  }
+  .bar nav [aria-current] .itemArt,
+  button[aria-pressed="true"] .itemArt,
+  .realm .lesson[aria-expanded="true"] .itemArt,
+  .realm .priceRow .itemArt,
+  .guideChat .portrait,
+  .realm .tip .portrait {
+    animation: popItem 0.38s ease-out;
+  }
+  .realm .title:after,
+  .scrollCard .jewel:after {
+    position: absolute;
+    pointer-events: none;
+    content: "✦";
+    color: white;
+    text-shadow:
+      0 1px 4px #ffb74c,
+      0 0 9px #ffce64;
+    animation: glint 2.6s ease-in-out infinite;
+    font-size: 24px;
+    right: 19%;
+    top: 10%;
+  }
+  .scrollCard .jewel:after {
+    font-size: 15px;
+    right: -12px;
+    top: 5px;
+  }
+  .realm[data-scene="market"] {
+    --backdrop: url("/market.webp");
+  }
+  .realm[data-scene="vault"] {
+    --backdrop: url("/vault.webp");
+  }
+  .realm[data-scene="tower"] {
+    --backdrop: url("/tower.webp");
+  }
+  .realm[data-scene="library"] {
+    --backdrop: url("/library.webp");
+  }
+  main.realm.shell {
+    padding-top: 21px;
+  }
+  .realm .title {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    min-height: 152px;
+    justify-content: flex-start;
+    gap: 24px;
+    border: 3px solid #fffffa;
+    border-radius: 23px;
+    padding: 18px 32px;
+    box-shadow:
+      0 0 0 1px #e3b677,
+      0 6px 18px #40367918;
+    background:
+      linear-gradient(100deg, #fffdf6 6%, #fff8f1f2 32%, #fffeff10 68%, transparent 90%),
+      var(--backdrop) center 55% / cover;
+  }
+  .realm .title .portrait {
+    width: 151px;
+    position: absolute;
+    bottom: -8px;
+    right: 4%;
+    filter: drop-shadow(0 0 3px white) drop-shadow(0 7px 8px #392d60a1);
+    z-index: -1;
+  }
+  .realm .title h1 {
+    font-weight: 800;
+    text-shadow: 0 2px 0 white;
+  }
+  .realm .title .caption {
+    color: #51486f;
+    font-weight: 700;
+  }
+  .realm .card {
+    background: linear-gradient(145deg, #fff, #fefcff);
+    border: 1px solid #eadff7;
+    box-shadow:
+      0 3px 0 #ded6f1,
+      0 9px 22px #4537750c;
+  }
+  .realm .card.hero {
+    background: linear-gradient(128deg, #fffcf4, #ffeed4);
+    border-color: #eec98a;
+    box-shadow:
+      0 3px 0 #eed1a5,
+      0 9px 20px #8d5e3210;
+  }
+  .realm .hero::before {
+    background: none;
+  }
+  .marketArt {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url("/market.webp") right center/auto 100% no-repeat;
+    mask-image: linear-gradient(102deg, transparent 44%, #0003 55%, #000 93%);
+  }
+  .realm .heroFoot {
+    max-width: 66%;
+  }
+  .realm .card.plan {
+    color: #fff;
+    background:
+      radial-gradient(ellipse at 100% 100%, #6c52a6, transparent 78%),
+      linear-gradient(130deg, #373665, #493876);
+    border-color: #8b71c7;
+    box-shadow:
+      0 3px 0 #453571,
+      0 9px 20px #6e42bd1a;
+  }
+  .realm .planStats div,
+  .realm .planLabel,
+  .realm .tip p {
+    color: #eee9ff;
+  }
+  .realm .tip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-color: #ffffff42;
+    background: #241b572e;
+  }
+  .realm .tip .portrait {
+    width: 64px;
+  }
+  .realm .segment {
+    background: #f0edfa;
+    border: 1px solid #eae3f8;
+  }
+  .realm .segment button {
+    color: #666183;
+  }
+  .realm .segment button[aria-pressed="true"] {
+    color: #574199;
+    box-shadow: 0 2px 5px #40268c20;
+  }
+  .realm :focus-visible,
+  dialog :focus-visible {
+    outline-color: #a176db;
+  }
+  .realm .calcTotal {
+    background: linear-gradient(115deg, #f1ecff, #f9f6ff);
+    border: 1px solid #ded4fb;
+    color: #533b8d;
+  }
+  .realm .calcTotal p,
+  .realm .calcTotal small {
+    color: #5f537e;
+    overflow-wrap: anywhere;
+  }
+  .realm .solid,
+  dialog .solid {
+    background: linear-gradient(#8770db, #6146ae);
+    border: 1px solid #6a54a7;
+    box-shadow: 0 2px 0 #4c3b8a;
+    color: #fff;
+  }
+  .realm .borderBtn,
+  dialog .borderBtn {
+    color: #584c8b;
+    border-color: #ddd4f0;
+    box-shadow: 0 2px 1px #50399119;
+  }
+  .realm input,
+  .realm select,
+  dialog input,
+  dialog select {
+    border-color: #dad4eb;
+  }
+  .realm .board .priceRow {
+    padding-inline: 12px;
+  }
+  .realm .board .tableHead {
+    background: linear-gradient(115deg, #5b4995, #7560b2);
+    color: #fff8da;
+    box-shadow: inset 0 -2px 0 #49367850;
+  }
+  .realm .board button.priceRow {
+    border-color: #e8e1f6;
+  }
+  .realm .board button.priceRow:nth-child(odd) {
+    background-color: #faf7ff;
+  }
+  .realm .board button.priceRow:hover {
+    background-color: #fff4d8;
+  }
+  .realm .priceRow b:nth-child(2) {
+    color: #116e62;
+  }
+  .realm .priceRow b:nth-child(3) {
+    color: #975514;
+  }
+  .realm .priceRow svg {
+    color: #9472c8;
+  }
+  .realm .stocks button {
+    background: linear-gradient(135deg, #fcfbff, #f3f1fd);
+    border-color: #e0dafa;
+    box-shadow: 0 2px 0 #e4dcf5;
+  }
+  .realm .stocks button[aria-pressed="true"] {
+    border-color: #7c5bc7;
+    background: linear-gradient(135deg, #fff7d7, #fffdf8);
+    box-shadow: 0 2px 0 #8d72c9;
+  }
+  .realm .stocks b {
+    color: #5b4097;
+  }
+  .realm .stocks strong {
+    overflow-wrap: anywhere;
+  }
+  .realm .lesson[aria-expanded="true"] {
+    color: #6142aa;
+  }
+  .realm .lesson[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+  .realm progress::-webkit-progress-bar {
+    background: #ebe6fc;
+  }
+  .realm progress::-webkit-progress-value {
+    background: linear-gradient(90deg, #8b70dc, #d68cb2, #f4bc4e);
+  }
+  .realm .empty {
+    background: #f8f6ff;
+  }
+  .realm .card .between b {
+    overflow-wrap: anywhere;
+  }
+  .realm button,
+  .bar nav button,
+  .quick button {
+    transition:
+      filter 0.18s,
+      background-color 0.2s,
+      translate 0.2s,
+      box-shadow 0.2s;
+  }
+  @media (hover: hover) {
+    button:hover .itemArt {
+      transform: translateY(-2px) rotate(-6deg);
+    }
+    .realm .stocks button:hover,
+    .bar nav button:hover {
+      translate: 0 -2px;
+      filter: brightness(1.02);
+    }
+  }
+  .guideChat {
+    display: flex;
+    gap: 13px;
+    align-items: center;
+    min-width: 0;
+    color: #3f3568;
+  }
+  .guideChat .bubble {
+    position: relative;
+    min-width: 0;
+    flex: 1;
+    border: 1px solid #dacff1;
+    border-radius: 16px;
+    background: linear-gradient(122deg, #fff, #f6f3ff);
+    padding: 11px 15px;
+    box-shadow: 0 2px 0 #e5ddf5;
+  }
+  .guideChat .bubble::before {
+    position: absolute;
+    content: "";
+    background: #fff;
+    left: -7px;
+    top: calc(50% - 6px);
+    width: 12px;
+    height: 12px;
+    transform: rotate(45deg);
+    border: 1px solid #dacff1;
+    border-width: 0 0 1px 1px;
+  }
+  .guideChat .bubble p {
+    color: #504a6d;
+    font-size: 14px;
+    line-height: 1.55;
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+  .guideChat .bubble b {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 15px;
+  }
+  dialog[open] {
+    border: 2px solid #fffbef;
+    box-shadow:
+      0 0 0 2px #daa155,
+      0 17px 54px #170f4944;
+    background: linear-gradient(#fffcf6, #fff, #f9f6ff);
+    --pine: #6245a7;
+    --ink: #393560;
+    --muted: #625779;
+    color: var(--ink);
+  }
+  dialog:has(.explain) {
+    width: min(570px, 94vw);
+  }
+  dialog .explain {
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  dialog .actions {
+    gap: 10px;
+  }
+  .quickResult[data-side="sell"] .verdict.matched {
+    background: #fff0f5;
+    color: #963d5a;
+    border-color: #e8c2cf;
+  }
+  .audit {
+    min-width: 0;
+    max-width: 100%;
+    font-size: 13px;
+    padding-top: 4px;
+    border-top: 1px solid #e6dff2;
+  }
+  .auditInner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+    padding-top: 7px;
+    overflow-wrap: anywhere;
+    color: #514874;
+  }
+  .audit .auditInner b {
+    white-space: normal;
+  }
+  .historyGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 12px;
+  }
+  .historyGrid > div {
+    padding: 10px;
+    background: #f1ebff;
+    border-radius: 11px;
+  }
+  .historyGrid strong {
+    display: block;
+    color: #48347f;
+    font-size: 16px;
+  }
+  .historyGrid > div + div {
+    background: #f1f2f9;
+  }
+  .audit .sampleNote {
+    font-size: 13px;
+    color: #7f4f10;
+    background: #fff3d9;
+    padding: 8px 11px;
+    border-radius: 11px;
+    margin: 0;
+  }
+  .audit .cases {
+    overflow-x: auto;
+  }
+  .audit table {
+    font-size: 12px;
+    text-align: left;
+    width: 100%;
+    white-space: nowrap;
+  }
+  .audit table td,
+  .audit table th {
+    padding: 5px 5px 5px 0;
+    border-bottom: 1px solid #e9e4f2;
+  }
+  @media (max-width: 950px) {
+    .realm .title {
+      min-height: 131px;
+      padding-inline: 21px;
+      gap: 15px;
+    }
+    .realm .title .portrait {
+      width: 129px;
+      right: 3%;
+    }
+    .realm .heroFoot {
+      max-width: 80%;
+    }
+    .bar nav .itemArt {
+      width: 21px;
+    }
+  }
+  @media (max-width: 790px) and (min-width: 681px) {
+    .bar nav .itemArt {
+      display: none;
+    }
+  }
+  @media (max-width: 680px) {
+    main.realm.shell {
+      padding-top: 15px;
+    }
+    .realm .title {
+      min-height: 121px;
+      padding: 11px 13px;
+      flex-direction: column;
+      gap: 7px;
+      align-items: flex-start;
+      justify-content: center;
+      border-radius: 18px;
+      background-position:
+        0,
+        68% center;
+      background-image:
+        linear-gradient(103deg, #fffcf5fa 15%, #fff9f1ef 43%, #fffeff30 70%, transparent 90%),
+        var(--backdrop);
+    }
+    .realm .title .portrait {
+      width: min(33vw, 120px);
+      right: 1%;
+      bottom: -4px;
+    }
+    .realm .title .caption {
+      max-width: 59vw;
+      font-size: 11px;
+      gap: 3px;
+      margin-top: 2px;
+      flex-wrap: wrap;
+    }
+    .realm .title h1 {
+      font-size: clamp(17px, 5vw, 22px);
+    }
+    .realm .title .borderBtn {
+      min-height: 34px;
+      padding-inline: 11px;
+      font-size: 12px;
+    }
+    .realm .title:after {
+      right: 31%;
+    }
+    .realm .board .priceRow {
+      padding-inline: 5px;
+    }
+    .realm .board button.priceRow {
+      border-radius: 10px;
+    }
+    .realm .tip .portrait {
+      width: 54px;
+    }
+    .realm .heroFoot {
+      max-width: 76%;
+    }
+    .realm .hero .marketArt {
+      mask-image: linear-gradient(105deg, transparent 53%, #0002 64%, #000 98%);
+      background-position: 95% center;
+    }
+    .realm .hero .selectProduct {
+      background: #fff9ebd9;
+      border-radius: 7px;
+    }
+    .realm .title .caption svg {
+      display: none;
+    }
+    .guideChat {
+      gap: 9px;
+    }
+    .guideChat .portrait {
+      width: clamp(54px, 17vw, 76px);
+    }
+    .guideChat .bubble {
+      padding: 10px;
+      border-radius: 13px;
+    }
+    .guideChat .bubble p {
+      font-size: 13px;
+    }
+    dialog[open] > .stack {
+      padding: 16px;
+      gap: 13px;
+    }
+    dialog .explain .actions > * {
+      flex-grow: 1;
+    }
+    .fairy.reacting .portrait {
+      width: auto;
+      height: 105%;
+      animation: reveal 0.24s ease-out;
+    }
+    .realm .card .stocks strong {
+      font-size: clamp(14px, 4.5vw, 18px);
+    }
+    .realm .board .priceRow:not(.tableHead) span:first-child {
+      justify-content: flex-start;
+      align-items: center;
+    }
+    .realm .priceRow .itemArt {
+      width: 28px;
+      margin-right: 6px;
+    }
+    .realm .priceRow .mobileOnly {
+      width: 100%;
+      font-size: 11px;
+    }
+    .realm .card h2 .itemArt {
+      width: 30px;
+    }
+    .realm .lesson .itemArt {
+      width: 35px;
+      margin-right: 8px;
+    }
+    .bar nav .itemArt {
+      width: 26px;
+    }
+    .realm .card h2 {
+      font-size: 17px;
+    }
+  }
+  @media (max-width: 680px) and (max-height: 640px) {
+    .fairy.reacting .portrait {
+      width: 100%;
+      height: auto;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    button:hover .itemArt,
+    .realm .stocks button:hover,
+    .bar nav button:hover,
+    .quick button:hover,
+    .quick button:active {
+      translate: none;
+      transform: none;
+    }
+  }
+}
+@layer components {
+  .realm {
+    color: var(--ink);
+  }
+  .realm .board button.priceRow[aria-pressed="true"] {
+    background: linear-gradient(90deg, #fff4d4, #fffdf0);
+    box-shadow: inset 3px 0 0 #ecb44b;
+    border-radius: 10px;
+  }
+  .condition .itemArt,
+  .tradeLabel .itemArt {
+    width: 26px;
+    margin-right: 7px;
+  }
+  .realm .condition span {
+    display: flex;
+    align-items: center;
+  }
+  .realm .card .condition b {
+    white-space: nowrap;
+  }
+  .realm .heroFoot {
+    background: #fff5dcce;
+    padding: 3px 6px;
+    border-radius: 7px;
+  }
+  .realm .lesson[aria-expanded="true"] .itemArt,
+  .realm .stocks button[aria-pressed="true"] .itemArt,
+  .realm .priceRow[aria-pressed="true"] .itemArt {
+    filter: drop-shadow(0 0 5px #e5ad5877);
+  }
+  .realm .card .priceRow,
+  .realm .lesson,
+  .realm .stocks button {
+    transition:
+      background-color 0.22s,
+      box-shadow 0.22s,
+      filter 0.22s;
+  }
+  .realm .audit th {
+    background: #f0edfa;
+    color: var(--pine);
+  }
+  .audit .cases tbody tr:nth-child(even) {
+    background: #f8f6ff;
+  }
+  .audit .cases tbody tr:hover {
+    background: #fff2cd;
+  }
+  .realm .stocks button:active,
+  .realm .priceRow:active,
+  .realm .lesson:active,
+  .quick .direction button:active,
+  .bar nav button:active {
+    filter: brightness(0.95);
+  }
+  @media (max-width: 380px) {
+    .realm .condition .itemArt {
+      width: 20px;
+    }
+    .realm .condition {
+      font-size: 12px;
+    }
+    .realm .tip .portrait {
+      width: 47px;
+    }
+    .realm .tip {
+      gap: 8px;
+    }
+  }
+}

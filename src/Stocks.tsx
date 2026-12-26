@@ -1,7 +1,8 @@
+import Guide, { Item } from "./Guide";
 import { useEffect, useState } from "react";
-import { ChartCandlestick, Search, RefreshCw, Calculator } from "lucide-react";
+import { Search, RefreshCw } from "lucide-react";
 import Chart from "./Chart";
-import { fmt, money } from "./finance";
+import { fmt, money, stockTrade } from "./finance";
 import { getStocks, watchlist, type StockQuote, parseStocks } from "./market";
 import { offline, sample } from "./data";
 import { Cash } from "./Planner";
@@ -50,7 +51,7 @@ export default function Stocks({
   }, [query, count]);
   const picked = rows.find((r) => r.code === symbol);
   const price = manual !== "" ? Number(manual) : picked?.price || 0;
-  const amount = Number(shares) * price;
+  const sale = stockTrade(+shares, price, +cost, +fees);
   function reset(code: string) {
     type("");
     base("");
@@ -62,7 +63,7 @@ export default function Stocks({
       <section className="card stack">
         <div className="between wrap">
           <h2>
-            <ChartCandlestick /> Giá theo phiên
+            <Item id={11} /> Giá theo phiên
           </h2>
           <button
             className="borderBtn"
@@ -113,7 +114,12 @@ export default function Stocks({
           {rows.map((r) => (
             <button key={r.code} aria-pressed={symbol === r.code} onClick={() => reset(r.code)}>
               <div className="between">
-                <b>{r.code}</b>
+                <b>
+                  <Item
+                    id={12 + ((r.code.charCodeAt(0) + r.code.charCodeAt(r.code.length - 1)) % 4)}
+                  />
+                  {r.code}
+                </b>
                 <small>{r.floor}</small>
               </div>
               <strong>{money(r.price)}</strong>
@@ -131,7 +137,9 @@ export default function Stocks({
                 >
                   {r.change === null ? "—" : (r.change > 0 ? "+" : "") + fmt(r.change) + "%"}
                 </span>
-                <small>{r.date}</small>
+                <small>
+                  {r.time} {r.date}
+                </small>
               </div>
             </button>
           ))}
@@ -144,17 +152,20 @@ export default function Stocks({
             để tính thử.
           </p>
         ) : null}
-        <small>
-          VNDIRECT · Giá theo phiên (₫/CP), thay đổi so với tham chiếu. Giá trong phiên có thể chưa
-          chốt. Kiểm tra ngày trên từng mã.
-          {!busy && !query && rows.length < watchlist.length ? " Danh sách thiếu một số mã." : ""}
-        </small>
+        <Guide pose="explain">
+          <b>{picked ? symbol + " · " + money(picked.price) + "/CP" : "Cách đọc bảng giá"}</b>
+          <p>
+            VNDIRECT · % thay đổi so với tham chiếu. Giá trong phiên có thể chưa chốt. Kiểm tra ngày
+            trên từng mã và giá chờ mua, chờ bán.
+            {!busy && !query && rows.length < watchlist.length ? " Danh sách thiếu một số mã." : ""}
+          </p>
+        </Guide>
       </section>
       <div className="dashboard">
         <Chart key={symbol} id={symbol} stock today={today} />
         <section className="card stack">
           <h2>
-            <Calculator /> Tính thử · {symbol}
+            <Item id={8} /> Tính thử · {symbol}
           </h2>
           <label>
             Số cổ phiếu
@@ -174,16 +185,19 @@ export default function Stocks({
           />
           <Cash label="Giá vốn (₫/CP, gồm phí mua)" value={cost} onChange={base} />
           <Cash label="Tổng thuế và phí bán (₫)" hint="0" value={fees} onChange={fee} />
-          {amount > 0 &&
-          Number.isSafeInteger(amount) &&
-          Number.isSafeInteger(+shares * +cost) &&
-          +manual <= 1e12 ? (
+          {sale && +manual <= 1e12 ? (
             <div className="calcTotal">
               <small>Thu về sau chi phí đã nhập</small>
-              <strong>{money(amount - Number(fees))}</strong>
-              {Number(cost) > 0 && (
-                <p>Lãi/lỗ · {money(amount - Number(fees) - Number(cost) * Number(shares))}</p>
+              <strong>{money(sale.net)}</strong>
+              {sale.pnl !== null && sale.breakPrice !== null && (
+                <>
+                  <p>Lãi/lỗ · {money(sale.pnl)}</p>
+                  <p>Hòa vốn từ {money(sale.breakPrice)}/CP với tổng phí, thuế đã nhập.</p>
+                </>
               )}
+              <small>
+                {fmt(+shares)} CP × {money(price)} − {money(+fees)} chi phí bán
+              </small>
               <small>{manual ? "Giá nhập tay" : "Giá theo phiên " + picked?.date}</small>
             </div>
           ) : (

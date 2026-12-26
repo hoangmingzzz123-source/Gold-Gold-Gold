@@ -1,12 +1,12 @@
+import Audit from "./Audit";
+import Guide, { Portrait, Item, type Pose } from "./Guide";
 import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
-  ChartNoAxesCombined,
   Check,
   ChevronDown,
   ChevronRight,
-  Coins,
   Clock3,
   LoaderCircle,
   Minus,
@@ -64,6 +64,15 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
   const suggest = result
     ? evaluate(result.order, result.data, goal, ttl, Math.max(result.at, now))
     : null;
+  const pose: Pose = suggest?.matched
+    ? sell
+      ? "sell"
+      : "buy"
+    : !suggest?.fresh
+      ? "wait"
+      : sell
+        ? "stop"
+        : "wait";
   const isPlan = gold && product === "PQ";
   useEffect(
     () => () => {
@@ -116,14 +125,18 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
   return (
     <main className="quick" aria-label="Gợi ý mua bán">
       <div className="scene">
-        <div className="fairy" aria-hidden="true">
-          <img
-            alt=""
-            fetchPriority="high"
-            width={930}
-            height={1162}
-            src={import.meta.env.BASE_URL + "guide.webp"}
-          />
+        <div className={"fairy" + (suggest || busy ? " reacting" : "")} aria-hidden="true">
+          {suggest || busy ? (
+            <Portrait pose={busy ? "wait" : pose} />
+          ) : (
+            <img
+              alt=""
+              fetchPriority="high"
+              width={930}
+              height={1162}
+              src={import.meta.env.BASE_URL + "guide.webp"}
+            />
+          )}
         </div>
         <section className="scrollCard">
           <div className="jewel" aria-hidden="true">
@@ -135,8 +148,11 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
             <span aria-hidden="true">✦</span>
           </h1>
           {suggest ? (
-            <div className="quickResult">
-              <p className="tradeLabel">{label}</p>
+            <div className="quickResult" data-side={sell ? "sell" : "buy"}>
+              <p className="tradeLabel">
+                <Item id={sell ? 4 : 5} />
+                {label}
+              </p>
               <div className={"verdict" + (suggest.matched ? " matched" : "")} role="status">
                 {suggest.matched ? <Check /> : <Clock3 />}
                 <h2>{suggest.title}</h2>
@@ -178,10 +194,10 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
               <fieldset disabled={busy} className="quickFields" aria-busy={busy}>
                 <div className="assetPick" role="group" aria-label="Loại tài sản">
                   <button type="button" aria-pressed={gold} onClick={() => switchKind("gold")}>
-                    <Coins /> Vàng
+                    <Item id={1} /> Vàng
                   </button>
                   <button type="button" aria-pressed={!gold} onClick={() => switchKind("stock")}>
-                    <ChartNoAxesCombined /> Cổ phiếu
+                    <Item id={11} /> Cổ phiếu
                   </button>
                 </div>
                 <div className="direction" role="group" aria-label="Chiều giao dịch">
@@ -324,15 +340,33 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
       {detail && suggest && (
         <Modal title="Vì sao có gợi ý này?" close={() => show(false)}>
           <div className="explain">
+            <Guide pose="explain">
+              <b>{suggest.title}</b>
+              <p>{suggest.details[0]}</p>
+            </Guide>
             <b>{label}</b>
             <small>
               {suggest.source} · {suggest.when || "Chưa rõ thời điểm"}
             </small>
             <ul>
-              {suggest.details.map((t) => (
+              {suggest.details.slice(1).map((t) => (
                 <li key={t}>{t}</li>
               ))}
             </ul>
+            {result && !isPlan && (
+              <Audit
+                rows={result.data.history}
+                stock={!gold}
+                direction={sell}
+                source={result.data.historySource ?? suggest.source}
+              />
+            )}
+            {isPlan && !sell && (
+              <small>
+                Để kiểm tra hai ngưỡng giá trong quá khứ, mở bảng giá và chọn 30 ngày → Kiểm tra
+                lịch sử.
+              </small>
+            )}
             <small>Đây là điều kiện để kiểm tra lại giá, không dự báo đỉnh hoặc đáy.</small>
             <div className="actions">
               {isPlan && (

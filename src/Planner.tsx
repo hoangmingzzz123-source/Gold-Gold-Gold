@@ -1,14 +1,6 @@
+import { Portrait, Item } from "./Guide";
 import { useState, type FormEvent } from "react";
-import {
-  ArrowRight,
-  Calculator,
-  ChevronDown,
-  CircleHelp,
-  Target,
-  SlidersHorizontal,
-  Wallet,
-  Info,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, CircleHelp, SlidersHorizontal, Info } from "lucide-react";
 import {
   advise,
   fmt,
@@ -73,7 +65,7 @@ export function PlanSummary({
     <section className="plan card">
       <div className="between">
         <h2>
-          <Target /> Kế hoạch tích lũy
+          <Item id={4} /> Kế hoạch tích lũy
         </h2>
         <button className="iconBtn" aria-label="Chỉnh kế hoạch" onClick={edit}>
           <SlidersHorizontal />
@@ -89,11 +81,16 @@ export function PlanSummary({
         </div>
       </div>
       <div className="tip">
-        <b>
-          <i className={tip.ok ? "verified" : ""} />
-          {tip.title}
-        </b>
-        <p>{tip.detail}</p>
+        <Portrait
+          pose={tip.ok ? "buy" : !q || !isRecent(q, now, ttl) || failed ? "wait" : "stop"}
+        />
+        <div>
+          <b>
+            <i className={tip.ok ? "verified" : ""} />
+            {tip.title}
+          </b>
+          <p>{tip.detail}</p>
+        </div>
       </div>
       <button className="planLink" onClick={open ?? edit}>
         {!open ? "Chỉnh kế hoạch" : "Xem kế hoạch"} <ArrowRight />
@@ -229,7 +226,7 @@ export function Portfolio({
   return (
     <section className="card stack">
       <h2>
-        <Wallet /> Sổ tích lũy
+        <Item id={5} /> Sổ tích lũy
       </h2>
       <div className="between">
         <span>Đã mua</span>
@@ -286,7 +283,7 @@ export function CalculatorPanel({
     <section className="card stack calculator">
       <div className="between">
         <h2>
-          <Calculator /> Tính giao dịch
+          <Item id={8} /> Tính giao dịch
         </h2>
         <button className="link" onClick={edit}>
           Nhập giá
@@ -351,7 +348,8 @@ export function CalculatorPanel({
               <p>
                 Nếu mua rồi bán ngay, bạn mất <b>{money(result.loss)}</b>, tương đương{" "}
                 {fmt(result.lossPct)}% tiền mua trước phí. Giá mua lại cần tăng{" "}
-                {fmt(result.breakeven)}% để hòa vốn.
+                {fmt(result.breakeven)}% để hòa vốn. Giá cần đạt khoảng{" "}
+                <b>{money(result.breakPrice)}/chỉ</b>, tính theo tổng phí cố định đã nhập.
               </p>
               <Cash
                 label="Giá mua lại giả định (₫/chỉ)"

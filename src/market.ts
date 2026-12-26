@@ -13,6 +13,7 @@ export type StockQuote = {
   code: string;
   floor: string;
   price: number;
+  adjusted: number | null;
   change: number | null;
   date: string;
   time: string;
@@ -159,6 +160,7 @@ type StockInput = {
   type: string;
   date: string;
   close: number;
+  adClose?: number;
   time: string;
   pctChange: number;
 };
@@ -186,6 +188,12 @@ export function parseStocks(data: { data: StockInput[] }, symbols: string[]) {
       code: row.code,
       floor: row.floor === "UPCOM" ? "UPCoM" : String(row.floor ?? "—"),
       price: Math.round(row.close * 1000),
+      adjusted:
+        isPrice(row.adClose) &&
+        row.adClose * 1000 >= 1 &&
+        Number.isSafeInteger(Math.round(row.adClose * 1000))
+          ? Math.round(row.adClose * 1000)
+          : null,
       change:
         typeof row.pctChange === "number" && Number.isFinite(row.pctChange) ? row.pctChange : null,
       date: row.date.split("-").reverse().join("/"),

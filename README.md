@@ -60,3 +60,18 @@ Tùy chọn lưu kế hoạch mặc định tắt. Nếu bật, trình duyệt l
 ## Kiểm tra
 
 Các kiểm thử Node dùng dữ liệu giả lập, không cần mạng. Xác minh thực tế bằng cách đổi sản phẩm, ngày, kiểm tra hai cột giá với bảng gốc, thử giá thủ công, mất mạng, sửa kế hoạch và bỏ lưu. Cần thử lại các nguồn từ môi trường triển khai vì giới hạn truy cập theo vùng có thể khác nhau.
+
+## Kiểm tra lịch sử
+
+Mở **Xem chi tiết → Kiểm tra lịch sử** ở kết quả cổ phiếu hoặc vàng ngoài Phú Quý. Phần dưới biểu đồ cũng có lựa chọn này, riêng nhẫn Phú Quý chọn 14 hoặc 30 ngày để kiểm tra hai ngưỡng giá mua. Khi bán nhẫn Phú Quý, ứng dụng so với giá vốn cá nhân, không gán xác suất lãi.
+
+- Cổ phiếu dùng dữ liệu đóng cửa điều chỉnh, kể cả giá so với trung bình trong phiên khi nguồn cung cấp. Tổng tiền ước tính dùng giá giao dịch chưa điều chỉnh. Không so lẫn hai loại giá. Kiểm tra lịch sử dùng toàn bộ tối đa 250 bản ghi, độc lập với khoảng nhìn của biểu đồ. Vàng khác dùng hai chiều giá trong cùng sản phẩm.
+- Xét lần đầu sau 20 phiên cổ phiếu hoặc 7 ngày vàng. Ngưỡng Phú Quý cố định nên có thể xét từ ngày đầu. Trung bình không chứa ngày xét. Giả định thực hiện ở mốc kế tiếp, đối chiếu sau 5 phiên hoặc 7 ngày. Lần xét kế tiếp cách lần trước 6 phiên hoặc 8 ngày. Bỏ kỳ thiếu ngày vàng, ngày trùng, kỳ có khoảng trống trên 7 ngày giữa các phiên cổ phiếu hoặc chưa có giá kết thúc. Không thể loại hết phiên thiếu nếu nguồn bỏ ngày giao dịch.
+- Mua thuận lợi khi giá bán lại cao hơn giá đã mua. Bán thuận lợi khi bán sớm được nhiều tiền hơn chờ. Với vàng, dùng giá cửa hàng bán ra để mua và mua vào để thanh lý. Khi xét bán sớm, cả hai thời điểm đều dùng giá cửa hàng mua vào. Tính chênh lệch tương đối trên giá lúc thực hiện. Hòa không tính là thuận lợi. Chưa trừ thuế, phí, trượt giá. Mô phỏng không xác nhận được thanh khoản, ngân sách, xác minh nguồn trong quá khứ hoặc trạng thái giao dịch thực tế.
+- Mẫu đối chứng gồm mọi kỳ hợp lệ trên cùng lịch. Chỉ hiện phần trăm khi có từ 20 lần đạt mốc, đây là quy ước hiển thị. Kết quả quá khứ không phải xác suất sinh lời. Các mã cùng thị trường có thể biến động cùng chiều. Xem thêm [Investor.gov](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-47).
+
+Để kiểm tra 8 mã mặc định, chạy `pnpm dev` rồi `node --experimental-strip-types scripts/check-history.mjs` trong cửa sổ khác. Có thể truyền địa chỉ trang đang chạy làm đối số đầu. Kết quả thay đổi khi nguồn cập nhật.
+
+## Hình minh họa và chuyển động
+
+Bốn cảnh chợ vàng, kho tích lũy, đài quan sát và thư viện dùng ảnh WebP riêng. Hai tệp poses.webp và items.webp chứa 9 biểu cảm cùng 16 vật phẩm. Guide hiển thị lời thoại động bằng chữ. Mỗi thẻ cổ phiếu có đá quý trang trí theo mã. Xem dấu và số phần trăm để biết chiều biến động. Giao diện tuân theo cài đặt giảm chuyển động của thiết bị.

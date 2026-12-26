@@ -1,5 +1,6 @@
+import Guide, { Item } from "./Guide";
 import { useState } from "react";
-import { ArrowUpRight, ChevronDown, ChevronRight, Landmark } from "lucide-react";
+import { ArrowUpRight, ChevronDown, ChevronRight } from "lucide-react";
 import { catalog } from "./data";
 import { isRecent, stamp, fmt, money, type Quote } from "./finance";
 export function Hero({
@@ -44,7 +45,7 @@ export function Hero({
   const source = q?.source || (id === "PQ" ? "phuquygroup.vn" : "www.vang.today");
   return (
     <section className="hero card">
-      <img src={import.meta.env.BASE_URL + "bullion.webp"} alt="" />
+      <div className="marketArt" aria-hidden="true" />
       <div className="row heroTop">
         <div className="selectProduct">
           <select aria-label="Sản phẩm vàng" value={id} onChange={(e) => select(e.target.value)}>
@@ -98,6 +99,7 @@ export function Hero({
   );
 }
 export function Board({
+  selected,
   rows,
   choose,
   ttl,
@@ -105,6 +107,7 @@ export function Board({
   failed,
   pqFailed,
 }: {
+  selected: string;
   pqFailed: boolean;
   rows: Quote[];
   choose: (id: string) => void;
@@ -126,7 +129,7 @@ export function Board({
     <section className="card board stack">
       <div className="between wrap">
         <h2>
-          <Landmark /> Bảng giá vàng
+          <Item id={3} /> Bảng giá vàng
         </h2>
         <div className="segment">
           {["Tất cả", "Vàng nhẫn", "Vàng miếng"].map((f) => (
@@ -136,9 +139,13 @@ export function Board({
           ))}
         </div>
       </div>
-      <div className="between">
-        <small>Đồng/chỉ · Chọn sản phẩm để xem chi tiết</small>
-      </div>
+      <Guide pose="market">
+        <b>Bạn định mua hay bán?</b>
+        <p>
+          Khi mua, xem cột Bán ra. Khi bán, xem cột Mua vào. Chọn một dòng để xem chi tiết theo
+          đồng/chỉ.
+        </p>
+      </Guide>
       <div>
         <div className="priceRow tableHead">
           <span>Sản phẩm</span>
@@ -148,8 +155,24 @@ export function Board({
           <span>Nguồn · Giờ VN</span>
         </div>
         {list.map((q) => (
-          <button className="priceRow" key={q.id} onClick={() => choose(q.id)}>
+          <button
+            className="priceRow"
+            aria-pressed={selected === q.id}
+            key={q.id}
+            onClick={() => choose(q.id)}
+          >
             <span>
+              <Item
+                id={
+                  ["PQ", "SJ9999"].includes(q.id)
+                    ? 0
+                    : q.id === "DOJINHTV"
+                      ? 2
+                      : ["PQHN24NTT", "BT9999NTT"].includes(q.id)
+                        ? 3
+                        : 1
+                }
+              />
               {q.name}
               <small className="mobileOnly">
                 {stamp(q.asOf)} · {q.source}
@@ -168,7 +191,7 @@ export function Board({
             </span>
             <ChevronRight />
             {(!isRecent(q, now, ttl) ||
-              q.check === "conflict" ||
+              (q.id === "PQ" && q.check !== "match") ||
               q.check === "archive" ||
               (q.id === "PQ" ? pqFailed : failed)) && (
               <small className="rowFlag">
