@@ -1,0 +1,814 @@
+/* Soft navy, rose and gold tie the dashboard navigation to the guild artwork. */
+@layer components {
+  :root {
+    --violet: #594e95;
+    --navy: #353863;
+  }
+  body header {
+    position: relative;
+    z-index: 3;
+    background: linear-gradient(white, #fffaf5);
+    box-shadow: 0 3px 20px #3e3d9221;
+    border-bottom: 2px solid #f4dfb3;
+  }
+  .bar .brand {
+    color: var(--navy);
+    letter-spacing: -0.045em;
+  }
+  .bar .brand span {
+    color: #fff3a6;
+    background: linear-gradient(150deg, #9584e7, #5450a1);
+    box-shadow:
+      inset 0 0 0 2px #fff8c5,
+      0 0 0 1px #e8c476,
+      0 3px 6px #42378329;
+    border-radius: 14px;
+    transform: rotate(-7deg);
+  }
+  .bar .brand span svg {
+    width: 24px;
+    height: 24px;
+    stroke-width: 2;
+    fill: #ffffff24;
+  }
+  .bar nav button {
+    color: #626380;
+    font-weight: 800;
+  }
+  .bar nav button[aria-current="page"],
+  .bar nav button[aria-current="page"]:hover {
+    background: linear-gradient(#f1ebff, #e8e2ff);
+    color: #59419c;
+    box-shadow: inset 0 0 0 1px #dfd6ff;
+  }
+  .bar nav button:hover,
+  .bar .iconBtn:hover {
+    background: #f6f2ff;
+    color: #59419c;
+  }
+  .bar .iconBtn {
+    border-color: #e6deee;
+    color: var(--violet);
+    border-radius: 50%;
+  }
+  .quick {
+    color: var(--navy);
+    --ink: #353863;
+    --muted: #656686;
+    --pine: #604ca0;
+    --line: #e4dcf4;
+    min-height: calc(100svh - 78px);
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    position: relative;
+    background: #bfe5ff url("/sky.webp") center center/cover no-repeat;
+    overflow: clip;
+    padding: 52px 18px 50px;
+  }
+  .quick::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 58% 52% at 47% 47%, #ffffff73, transparent 90%),
+      linear-gradient(0deg, #6464bf31, transparent 26%);
+  }
+  .scene {
+    display: flex;
+    width: min(960px, 96%);
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    gap: 3%;
+  }
+  .fairy {
+    width: 46%;
+    position: relative;
+    z-index: 1;
+    pointer-events: none;
+  }
+  .fairy img {
+    width: 100%;
+    height: auto;
+    filter: drop-shadow(2px 12px 11px #5b386e38);
+    animation: floatUp 5s ease-in-out infinite;
+  }
+  .fairy:before {
+    content: "";
+    position: absolute;
+    bottom: -2%;
+    left: 16%;
+    width: 65%;
+    height: 4%;
+    border-radius: 100%;
+    filter: blur(10px);
+    background: #6153963b;
+  }
+  @keyframes floatUp {
+    0%,
+    100% {
+      transform: translateY(2px) rotate(-1deg);
+    }
+    50% {
+      transform: translateY(-8px) rotate(1deg);
+    }
+  }
+  .scrollCard {
+    position: relative;
+    flex: 0 0 460px;
+    max-width: 100%;
+    padding: 40px 35px 22px;
+    background: linear-gradient(156deg, #fff8f2 0%, #fffdfd 40%, #f8f5ff 100%);
+    border: 3px solid #fffdf2;
+    border-radius: 32px;
+    box-shadow:
+      0 0 0 2px #ddad65,
+      0 0 0 6px #ffffffe0,
+      0 19px 42px #47377740;
+    isolation: isolate;
+  }
+  .scrollCard::before {
+    content: "";
+    position: absolute;
+    inset: 5px;
+    z-index: -1;
+    border: 1px solid #edd9b5;
+    border-radius: 25px;
+    pointer-events: none;
+  }
+  .jewel {
+    position: absolute;
+    left: 50%;
+    top: -22px;
+    margin-left: -21px;
+    transform: rotate(45deg);
+    width: 42px;
+    height: 42px;
+    isolation: isolate;
+    border-radius: 12px;
+    display: grid;
+    place-items: center;
+    background: linear-gradient(120deg, #f5a450, #ffe597 32%, #e59731);
+    border: 2px solid white;
+    box-shadow:
+      0 0 0 2px #d9a052,
+      4px 6px 12px #b2744526;
+  }
+  .jewel svg.lucide {
+    transform: rotate(-45deg);
+    color: white;
+    width: 25px;
+    height: 25px;
+    stroke-width: 1.4;
+    filter: drop-shadow(1px 2px 1px #c48437);
+  }
+  .scrollCard h1 {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    align-items: center;
+    text-align: center;
+    font-size: 29px;
+    letter-spacing: -0.04em;
+    margin-bottom: 22px;
+    font-weight: 800;
+    outline: 0;
+  }
+  .scrollCard h1 span {
+    font-size: 18px;
+    color: #e6ab45;
+  }
+  .quickFields,
+  .quickResult {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+  .quickFields label {
+    font-size: 14px;
+    color: #47476e;
+    font-weight: 800;
+    gap: 7px;
+  }
+  .quickFields input,
+  .quickFields select {
+    border: 1.5px solid #dcd9ed;
+    color: #35385e;
+    min-height: 50px;
+    padding: 10px 15px;
+    background: white;
+    border-radius: 14px;
+    font-size: 16px;
+    font-weight: 750;
+    box-shadow: inset 0 2px 4px #51468809;
+  }
+  .customSelect {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+  .customSelect select {
+    appearance: none;
+    padding-right: 35px;
+    text-overflow: ellipsis;
+  }
+  .customSelect svg {
+    position: absolute;
+    right: 13px;
+    pointer-events: none;
+    color: #8171a1;
+    width: 19px;
+  }
+  .assetPick,
+  .direction {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .assetPick {
+    padding: 5px;
+    border-radius: 16px;
+    background: #f0edf9;
+    box-shadow: inset 0 1px 4px #3e366613;
+  }
+  .assetPick button,
+  .direction button,
+  .ask,
+  .subAct,
+  .stepper button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    font-weight: 800;
+    position: relative;
+    min-height: 44px;
+  }
+  .assetPick button {
+    border-radius: 12px;
+    color: #6c688b;
+    font-size: 15px;
+  }
+  .assetPick button[aria-pressed="true"] {
+    background: white;
+    color: #534594;
+    box-shadow: 0 2px 6px #51467526;
+  }
+  .assetPick button[aria-pressed="true"] svg {
+    color: #bc7302;
+  }
+  .assetPick button:nth-child(2)[aria-pressed="true"] svg {
+    color: #694ab7;
+  }
+  .direction {
+    gap: 12px;
+  }
+  .direction button {
+    font-size: 18px;
+    border-radius: 15px;
+    border: 1.5px solid #d8d4e4;
+    background: white;
+    color: #7b728e;
+    min-height: 54px;
+    box-shadow: 0 2px 0 #e6e0ef;
+  }
+  .direction svg.lucide {
+    width: 22px;
+    height: 22px;
+    stroke-width: 2.5;
+  }
+  .direction button:first-child {
+    color: #147268;
+  }
+  .direction button:last-child {
+    color: #b33d62;
+  }
+  .direction button:first-child[aria-pressed="true"] {
+    border-color: #3bb9a0;
+    background: linear-gradient(#e2fcf6, #ccf5e8);
+    box-shadow: 0 2px 0 #39ad98;
+  }
+  .direction button:last-child[aria-pressed="true"] {
+    border-color: #ed829f;
+    background: linear-gradient(#fff0f5, #ffdae5);
+    box-shadow: 0 2px 0 #df668a;
+  }
+  .direction .selectedTick.lucide {
+    position: absolute;
+    right: 10px;
+    top: 8px;
+    width: 16px;
+    height: 16px;
+    stroke-width: 3;
+    border-radius: 50%;
+    background: #159280;
+    color: white;
+    padding: 2px;
+  }
+  .direction button:last-child .selectedTick {
+    background: #d25278;
+  }
+  .quantity > label {
+    display: block;
+    margin-bottom: 7px;
+  }
+  .stepper {
+    border: 1.5px solid #dcd9ed;
+    padding: 5px;
+    background: #fff;
+    display: grid;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    border-radius: 16px;
+  }
+  .stepper button {
+    background: #efebff;
+    color: #63559e;
+    border-radius: 11px;
+  }
+  .stepper button:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .stepper svg.lucide {
+    stroke-width: 2.6;
+  }
+  .stepper label.amountEdit {
+    cursor: text;
+    font-size: 15px;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    color: #6e648b;
+    min-width: 0;
+    font-weight: 700;
+  }
+  .stepper input {
+    max-width: 9ch;
+    min-width: 1.4ch;
+    box-shadow: none;
+    border: 0;
+    min-height: 40px;
+    font-size: 22px;
+    font-weight: 800;
+    padding: 0;
+    text-align: right;
+    border-radius: 4px;
+  }
+  .ask {
+    border-radius: 16px;
+    border: 1px solid #5741b7;
+    background: linear-gradient(#937af5, #7153cd 65%, #6846c4);
+    color: white;
+    min-height: 56px;
+    margin: 3px 0 4px;
+    box-shadow:
+      inset 0 2px 0 #e9dbff8c,
+      0 4px 0 #563eaa,
+      0 9px 19px #6a4ebe38;
+    text-shadow: 0 1px 2px #36247ba6;
+    font-size: 18px;
+    transition:
+      transform 0.15s,
+      filter 0.15s;
+  }
+  .ask svg.lucide:first-child {
+    width: 21px;
+    height: 21px;
+    color: #fff3aa;
+    fill: #fff6c84d;
+  }
+  .ask svg.lucide:last-child {
+    position: absolute;
+    right: 20px;
+    width: 21px;
+    height: 21px;
+  }
+  .ask:hover {
+    filter: brightness(1.04);
+    transform: translateY(-1px);
+  }
+  .ask:active {
+    transform: translateY(3px);
+  }
+  .safeNote {
+    font-size: 12px;
+    font-weight: 650;
+    text-align: center;
+    color: #746c8b;
+    margin-top: 16px;
+  }
+  .symbols {
+    display: flex;
+    gap: 7px;
+    margin-top: 7px;
+  }
+  .symbols button {
+    flex: 1;
+    min-height: 33px;
+    border: 1px solid #e3dff1;
+    background: #fff;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 750;
+  }
+  .symbols button[aria-pressed="true"],
+  .symbols button:hover,
+  .stepper button:hover {
+    color: #544094;
+    background: #e7dfff;
+  }
+  .quickResult {
+    gap: 14px;
+  }
+  .tradeLabel {
+    text-align: center;
+    font-size: 15px;
+    margin-top: -10px;
+    color: #66568b;
+    font-weight: 750;
+  }
+  .verdict {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 19px 15px;
+    border-radius: 18px;
+    background: linear-gradient(140deg, #fff7db, #fff0e5);
+    border: 1px solid #f6dba1;
+    color: #834b1b;
+    text-align: center;
+  }
+  .verdict.matched {
+    background: #e2f9f1;
+    color: #146854;
+    border-color: #b3e6d4;
+  }
+  .verdict h2 {
+    font-size: 21px;
+  }
+  .verdict p {
+    color: inherit;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .estimate,
+  .actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 14px;
+  }
+  .estimate strong {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+  }
+  .quoteTime {
+    text-align: center;
+  }
+  .subAct {
+    color: #5c508c;
+    font-size: 13px;
+    gap: 5px;
+  }
+  .subAct svg.lucide {
+    width: 16px;
+    height: 16px;
+  }
+  .subAct:hover {
+    text-decoration: underline;
+  }
+  .cancel {
+    display: flex;
+    margin: 8px auto 0;
+  }
+  .explain {
+    display: grid;
+    gap: 10px;
+  }
+  .explain ul {
+    padding-left: 1.2em;
+    list-style: disc;
+    color: #494667;
+    font-size: 14px;
+  }
+  .explain li {
+    padding: 4px 0;
+  }
+  .explain li::marker {
+    color: #9a75e4;
+  }
+  .explain .solid {
+    background: #6753b5;
+  }
+  .explain .actions {
+    margin-top: 5px;
+  }
+  .quick button:focus-visible,
+  .quick input:focus-visible,
+  .quick select:focus-visible {
+    outline-color: #7864d8;
+  }
+  @media (max-width: 950px) and (min-width: 681px) {
+    .scene {
+      width: 95%;
+      gap: 0;
+    }
+    .fairy {
+      margin-right: -5%;
+      width: 45%;
+    }
+    .scrollCard {
+      flex: 0 0 min(62%, 440px);
+      padding: 36px 26px 19px;
+    }
+    .bar.shell {
+      width: 96%;
+      max-width: none;
+    }
+    .bar nav {
+      gap: 0;
+    }
+    .bar nav button {
+      font-size: 13px;
+      padding: 0 9px;
+    }
+    .bar nav button svg.lucide {
+      display: none;
+    }
+  }
+  @media (max-width: 680px) {
+    .bar nav {
+      background: #fffdfbfa;
+      border-color: #e3d6f1;
+      box-shadow: 0 -3px 12px #342c5c10;
+    }
+    .bar nav button {
+      font-size: clamp(9px, 2.65vw, 12px);
+    }
+    .quick {
+      min-height: calc(100svh - 62px);
+      padding: 12px 17px calc(85px + env(safe-area-inset-bottom));
+      background-position: 32% center;
+    }
+    .scene {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .fairy {
+      height: clamp(120px, 22svh, 210px);
+      width: 100%;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      margin-bottom: -7px;
+      z-index: -1;
+    }
+    .fairy img {
+      width: auto;
+      height: 165%;
+      max-width: 100%;
+      animation: none;
+      filter: drop-shadow(0 4px 10px #80447629);
+    }
+    .fairy:before {
+      display: none;
+    }
+    .scrollCard {
+      flex: auto;
+      width: min(100%, 420px);
+      padding: 23px 19px 14px;
+      border-radius: 24px;
+      box-shadow:
+        0 0 0 1px #ddad65,
+        0 0 0 4px #ffffffe0,
+        0 13px 30px #47377740;
+    }
+    .scrollCard:before {
+      border-radius: 18px;
+      inset: 3px;
+    }
+    .jewel {
+      width: 29px;
+      height: 29px;
+      top: -15px;
+      margin-left: -15px;
+      border-radius: 9px;
+    }
+    .jewel svg.lucide {
+      width: 18px;
+      height: 18px;
+    }
+    .scrollCard h1 {
+      font-size: 23px;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .scrollCard h1 span {
+      font-size: 14px;
+    }
+    .quickFields,
+    .quickResult {
+      gap: 12px;
+    }
+    .direction button {
+      min-height: 46px;
+      font-size: 16px;
+    }
+    .direction svg.lucide {
+      width: 18px;
+      height: 18px;
+    }
+    .direction .selectedTick.lucide {
+      right: 5px;
+      top: 5px;
+      width: 13px;
+      height: 13px;
+    }
+    .assetPick button {
+      font-size: 14px;
+      min-height: 39px;
+      gap: 6px;
+    }
+    .quickFields label {
+      gap: 4px;
+      font-size: 13px;
+    }
+    .quickFields select,
+    .quickFields input {
+      min-height: 44px;
+    }
+    .stepper input {
+      min-height: 37px;
+      font-size: 19px;
+    }
+    .stepper {
+      padding: 3px;
+    }
+    .quantity > label {
+      margin-bottom: 4px;
+    }
+    .stepper button {
+      min-height: 40px;
+    }
+    .ask {
+      min-height: 48px;
+      font-size: 16px;
+    }
+    .safeNote {
+      margin-top: 12px;
+      font-size: 11px;
+    }
+    .tradeLabel {
+      font-size: 13px;
+      margin-top: 0;
+    }
+    .verdict {
+      padding: 14px 10px;
+    }
+    .verdict p {
+      font-size: 14px;
+    }
+    .estimate strong {
+      font-size: 16px;
+    }
+    .estimate {
+      font-size: 13px;
+    }
+    .quickResult .between {
+      flex-wrap: wrap;
+    }
+  }
+  @media (max-height: 740px) and (max-width: 680px) {
+    .fairy {
+      height: 100px;
+    }
+    .quickFields {
+      gap: 8px;
+    }
+    .scrollCard h1 {
+      margin-bottom: 9px;
+    }
+    .safeNote {
+      margin-top: 9px;
+    }
+    .scrollCard {
+      padding-bottom: 10px;
+    }
+    .quick {
+      padding-top: 5px;
+      padding-bottom: calc(78px + env(safe-area-inset-bottom));
+    }
+    .scrollCard {
+      padding-top: 20px;
+    }
+    .scene:has(.symbols) .fairy {
+      height: 68px;
+    }
+  }
+  @media (max-width: 360px) {
+    .scrollCard {
+      padding-inline: 13px;
+    }
+    .scrollCard h1 {
+      font-size: 20px;
+    }
+    .subAct {
+      font-size: 12px;
+    }
+    .quickFields select {
+      padding-left: 10px;
+    }
+    .direction button {
+      gap: 5px;
+    }
+  }
+
+  @media (max-height: 640px) and (max-width: 680px) {
+    .quick {
+      padding-top: 17px;
+    }
+    .scene {
+      position: relative;
+    }
+    .scene .fairy,
+    .scene:has(.symbols) .fairy {
+      position: absolute;
+      z-index: 1;
+      margin: 0;
+      top: -9px;
+      left: calc(50% - min(49%, 206px));
+      width: 50px;
+      height: auto;
+      overflow: visible;
+      transform: rotate(-10deg);
+    }
+    .fairy img {
+      height: auto;
+      width: 100%;
+    }
+    .jewel {
+      display: none;
+    }
+    .scrollCard {
+      padding-top: 15px;
+    }
+    .scrollCard h1 {
+      padding-left: 25px;
+      font-size: 19px;
+      margin-bottom: 15px;
+    }
+    .scrollCard h1 span {
+      display: none;
+    }
+    .quickFields {
+      gap: 7px;
+    }
+    .symbols {
+      margin-top: 4px;
+    }
+    .symbols button {
+      min-height: 30px;
+    }
+    .quickFields label {
+      gap: 2px;
+    }
+    .ask {
+      margin-top: 0;
+      min-height: 44px;
+    }
+    .direction button {
+      min-height: 42px;
+    }
+    .assetPick {
+      padding: 3px;
+    }
+  }
+  @media (min-width: 681px) and (max-height: 780px) {
+    .quick {
+      padding-block: 33px 19px;
+    }
+    .quickFields {
+      gap: 13px;
+    }
+    .scrollCard {
+      padding-block: 30px 18px;
+    }
+    .scrollCard h1 {
+      margin-bottom: 14px;
+    }
+    .fairy {
+      max-width: 401px;
+    }
+  }
+}

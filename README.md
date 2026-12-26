@@ -2,6 +2,15 @@
 
 Bảng giá vàng, sổ tích lũy nhẫn Phú Quý, công cụ tính chi phí và theo dõi cổ phiếu Việt Nam. React 19, TypeScript, Vite, Tailwind CSS 4. Font chữ và hình minh họa được phục vụ trong ứng dụng.
 
+## Tab Gợi ý
+
+Chọn Vàng hoặc Cổ phiếu, Mua hoặc Bán, loại vàng hoặc mã cổ phiếu và số lượng. Bấm **Xem gợi ý** để tải báo giá cho lựa chọn này. **Xem chi tiết** mở nguồn, thời điểm, phép tính và lý do. Có thể chỉnh kế hoạch Phú Quý hoặc chuyển sang bảng giá đã chọn. Dùng **Kiểm tra lại** để tải giá mới. Ứng dụng không đặt lệnh.
+
+- Nhẫn tròn Phú Quý dùng kế hoạch bên dưới. Khi bán, so sánh giá cửa hàng mua lại với tổng vốn đã nhập chia số chỉ đang giữ. Chưa trừ phí bán. Chỉ xem là đạt khi có đủ số lượng và hai bảng cùng hãng khớp giá và giờ trong hạn.
+- Vàng khác so sánh giá cùng chiều với trung bình 7 ngày liền trước. Giờ chung của bảng không xác nhận riêng sản phẩm.
+- Cổ phiếu dùng trung bình 20 giá đóng cửa điều chỉnh trước ngày hiện tại theo giờ Việt Nam. Chỉ sử dụng nếu đủ 20 phiên có dữ liệu trong 45 ngày và phiên cuối cách hôm nay tối đa 7 ngày. Báo giá phải cùng ngày và còn hạn theo cài đặt, tối đa 15 phút. Giá theo phiên không cho biết lệnh có khớp hay không.
+- Các khoảng trên là quy ước so sánh của ứng dụng. Mốc mua là mức bằng hoặc thấp hơn trung bình, mốc bán là mức bằng hoặc cao hơn. Mốc có thể không trùng bước giá thực tế. Kiểm tra giá chờ bán khi mua, giá chờ mua khi bán và thuế phí. Dữ liệu quá hạn chỉ dùng minh họa. Các mốc này không dự báo giá hoặc bảo đảm lợi nhuận.
+
 ## Khởi động
 
 Dùng Node 22.13+ hoặc Node 24 và pnpm 10.34.3.

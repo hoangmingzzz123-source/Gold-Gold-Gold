@@ -1,3 +1,4 @@
+import Quick from "./Quick";
 import { Hero, Board } from "./GoldBoard";
 import { Modal, Manual, Config } from "./Dialogs";
 import { useEffect, useState } from "react";
@@ -6,7 +7,8 @@ import {
   ChartCandlestick,
   Clock3,
   Info,
-  LayoutDashboard,
+  Sparkles,
+  Gem,
   RefreshCw,
   Settings2,
   Target,
@@ -22,10 +24,11 @@ import Stocks from "./Stocks";
 import Chart from "./Chart";
 
 const nav = [
-  ["Tổng quan", LayoutDashboard],
+  ["Giá vàng", Coins],
   ["Tích lũy", Target],
   ["Cổ phiếu", ChartCandlestick],
   ["Kiến thức", BookOpen],
+  ["Gợi ý", Sparkles],
 ] as const;
 const goalKey = "landosol-goal-v2";
 function saved() {
@@ -37,7 +40,9 @@ function saved() {
   }
 }
 export default function App() {
-  const [page, go] = useState(0);
+  const [page, go] = useState(4);
+  const [stockCode, setStockCode] = useState("");
+  const showBoard = page === 0 || page === 1;
   const [id, pick] = useState("PQ");
   const [now, tick] = useState(Date.now);
   const [modal, show] = useState<"" | "goal" | "config" | "manual">("");
@@ -82,6 +87,7 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
+    if (!showBoard) return;
     let stop = false;
     const run = () => {
       wait(true);
@@ -124,7 +130,7 @@ export default function App() {
       clearInterval(timer);
       clearTimeout(start);
     };
-  }, [retry, ttl, today]);
+  }, [retry, ttl, today, showBoard]);
   const rows: Quote[] = [
     ...(pq ? [pq] : []),
     ...(board?.rows ?? []).map((r) => ({
@@ -188,201 +194,238 @@ export default function App() {
     <>
       <header>
         <div className="shell bar">
-          <button className="brand" onClick={() => jump(0)}>
+          <button className="brand" onClick={() => jump(4)}>
             <span>
-              <Coins />
+              <Gem />
             </span>
             Sổ Vàng
           </button>
           <nav>
-            {nav.map(([title, Icon], i) => (
-              <button
-                key={i}
-                aria-current={i === page ? "page" : undefined}
-                onClick={() => jump(i)}
-              >
-                <Icon />
-                {title}
-              </button>
-            ))}
+            {[4, 0, 1, 2, 3].map((i) => {
+              const [title, Icon] = nav[i];
+              return (
+                <button
+                  key={i}
+                  aria-current={i === page ? "page" : undefined}
+                  onClick={() => {
+                    if (i === 2 && page !== 2) setStockCode("");
+                    jump(i);
+                  }}
+                >
+                  <Icon />
+                  {title}
+                </button>
+              );
+            })}
           </nav>
           <button className="iconBtn" aria-label="Cài đặt" onClick={() => show("config")}>
             <Settings2 />
           </button>
         </div>
       </header>
-      <main className="shell stack">
-        <div className="between title">
-          <div>
-            <h1>
-              {
-                ["Thị trường vàng", "Kế hoạch tích lũy", "Thị trường cổ phiếu", "Góc kiến thức"][
-                  page
-                ]
-              }
-            </h1>
-            <div className="row caption">
-              <Clock3 />{" "}
-              {offline
-                ? "Bản lưu · " + today.split("-").reverse().join("/")
-                : new Intl.DateTimeFormat("vi-VN", {
-                    dateStyle: "full",
-                    timeZone: "Asia/Ho_Chi_Minh",
-                  }).format(now)}{" "}
-              · Giờ VN
-            </div>
-          </div>
-          {page <= 1 && (
-            <button className="borderBtn" disabled={pending || loading || offline} onClick={reload}>
-              <RefreshCw className={pending || loading ? "spin" : ""} />
-              {offline ? "Bản lưu" : pending || loading ? "Đang tải" : "Làm mới"}
-            </button>
-          )}
-        </div>
-        {offline && (
-          <p className="alert">
-            Bản xem thử với dữ liệu lưu ngày 26/12/2026. Không dùng để giao dịch.
-          </p>
-        )}
-        {notice && (
-          <p className="alert" role="status">
-            {notice}
-          </p>
-        )}
-        {page <= 1 && (
-          <>
-            {(error || boardError) && (
-              <div className="alert" role="status">
-                Chưa tải được {error ? "Phú Quý" : ""}
-                {error && boardError ? " và " : ""}
-                {boardError ? "Vàng Today" : ""}. Giá cũ nếu có chỉ để tham khảo.{" "}
-                <button className="link" onClick={() => show("manual")}>
-                  Nhập giá
-                </button>
+      {page === 4 ? (
+        <Quick
+          goal={goal}
+          ttl={ttl}
+          now={now}
+          edit={edit}
+          view={(kind, code) => {
+            if (kind === "gold") {
+              pick(code);
+              jump(0);
+            } else {
+              setStockCode(code);
+              jump(2);
+            }
+          }}
+        />
+      ) : (
+        <main className="shell stack">
+          <div className="between title">
+            <div>
+              <h1>
+                {
+                  ["Thị trường vàng", "Kế hoạch tích lũy", "Thị trường cổ phiếu", "Góc kiến thức"][
+                    page
+                  ]
+                }
+              </h1>
+              <div className="row caption">
+                <Clock3 />{" "}
+                {offline
+                  ? "Bản lưu · " + today.split("-").reverse().join("/")
+                  : new Intl.DateTimeFormat("vi-VN", {
+                      dateStyle: "full",
+                      timeZone: "Asia/Ho_Chi_Minh",
+                    }).format(now)}{" "}
+                · Giờ VN
               </div>
-            )}
-            <div className="dashboard top">
-              {hero}
-              {page === 0 ? (
-                summary
-              ) : (
-                <Portfolio
-                  q={manual.PQ ?? pq}
-                  goal={goal}
-                  edit={edit}
-                  failed={error || pending}
-                  ttl={ttl}
-                  now={now}
-                />
-              )}
             </div>
-            {page === 0 ? (
-              <>
+            {page <= 1 && (
+              <button
+                className="borderBtn"
+                disabled={pending || loading || offline}
+                onClick={reload}
+              >
+                <RefreshCw className={pending || loading ? "spin" : ""} />
+                {offline ? "Bản lưu" : pending || loading ? "Đang tải" : "Làm mới"}
+              </button>
+            )}
+          </div>
+          {offline && (
+            <p className="alert">
+              Bản xem thử với dữ liệu lưu ngày 26/12/2026. Không dùng để giao dịch.
+            </p>
+          )}
+          {notice && (
+            <p className="alert" role="status">
+              {notice}
+            </p>
+          )}
+          {page <= 1 && (
+            <>
+              {(error || boardError) && (
+                <div className="alert" role="status">
+                  Chưa tải được {error ? "Phú Quý" : ""}
+                  {error && boardError ? " và " : ""}
+                  {boardError ? "Vàng Today" : ""}. Giá cũ nếu có chỉ để tham khảo.{" "}
+                  <button className="link" onClick={() => show("manual")}>
+                    Nhập giá
+                  </button>
+                </div>
+              )}
+              <div className="dashboard top">
+                {hero}
+                {page === 0 ? (
+                  summary
+                ) : (
+                  <Portfolio
+                    q={manual.PQ ?? pq}
+                    goal={goal}
+                    edit={edit}
+                    failed={error || pending}
+                    ttl={ttl}
+                    now={now}
+                  />
+                )}
+              </div>
+              {page === 0 ? (
+                <>
+                  <div className="dashboard">
+                    <Chart key={actual + retry} id={actual} today={today} />
+                    {calc}
+                  </div>
+                  <Board
+                    rows={rows}
+                    ttl={ttl}
+                    now={now}
+                    failed={boardError}
+                    pqFailed={error}
+                    choose={(v) => {
+                      pick(v);
+                      jump(0);
+                    }}
+                  />
+                </>
+              ) : (
                 <div className="dashboard">
-                  <Chart key={actual + retry} id={actual} today={today} />
+                  <div className="stack">
+                    <section className="card stack">
+                      <h2>
+                        <Target /> Điều kiện cho 1 chỉ
+                      </h2>
+                      {quote &&
+                        !error &&
+                        !pending &&
+                        isRecent(quote, now, ttl) &&
+                        quote.check === "match" && (
+                          <p>
+                            Giá bán{" "}
+                            {quote.sell === goal.priority
+                              ? "bằng"
+                              : quote.sell < goal.priority
+                                ? "thấp hơn"
+                                : "cao hơn"}{" "}
+                            mốc ưu tiên{" "}
+                            {quote.sell === goal.priority
+                              ? ""
+                              : money(Math.abs(quote.sell - goal.priority))}
+                            . Chênh lệch hiện tại {money(quote.sell - quote.buy)}/chỉ.
+                          </p>
+                        )}
+                      {(
+                        [
+                          ["Giá bán dưới " + money(goal.limit), quote && quote.sell < goal.limit],
+                          [
+                            "Ưu tiên ≤ " + money(goal.priority),
+                            quote && quote.sell <= goal.priority,
+                          ],
+                          [
+                            "Chênh lệch ≤ " + money(goal.gap),
+                            quote && quote.sell - quote.buy <= goal.gap,
+                          ],
+                          [
+                            "Ngân sách đủ 1 chỉ trước phí",
+                            quote && goal.budget !== null ? goal.budget >= quote.sell : undefined,
+                          ],
+                          [
+                            "Chưa đủ " + goal.target + " chỉ",
+                            goal.held !== null ? goal.held < goal.target : undefined,
+                          ],
+                        ] as const
+                      ).map(([name, ok]) => (
+                        <div key={name} className="between condition">
+                          {name}
+                          <b>
+                            {ok === undefined ||
+                            !quote ||
+                            error ||
+                            pending ||
+                            !isRecent(quote, now, ttl) ||
+                            quote.check !== "match"
+                              ? "Chưa xét"
+                              : ok
+                                ? "Đạt"
+                                : "Chưa đạt"}
+                          </b>
+                        </div>
+                      ))}
+                      <small>
+                        Mốc ưu tiên là tùy chọn. Chỉ đối chiếu giá nhẫn Phú Quý cùng ngày, trong{" "}
+                        {ttl} phút và khớp hai bảng niêm yết của hãng. Đây là hai trang cùng nguồn.
+                      </small>
+                      <div className="row wrap">
+                        <a href="https://phuquygroup.vn/" target="_blank" rel="noreferrer">
+                          Bảng chính <ExternalLink />
+                        </a>
+                        <a href="https://banggia.phuquygroup.vn/" target="_blank" rel="noreferrer">
+                          Bảng bán lẻ <ExternalLink />
+                        </a>
+                      </div>
+                    </section>
+                    {summary}
+                  </div>
                   {calc}
                 </div>
-                <Board
-                  rows={rows}
-                  ttl={ttl}
-                  now={now}
-                  failed={boardError}
-                  pqFailed={error}
-                  choose={(v) => {
-                    pick(v);
-                    jump(0);
-                  }}
-                />
-              </>
-            ) : (
-              <div className="dashboard">
-                <div className="stack">
-                  <section className="card stack">
-                    <h2>
-                      <Target /> Điều kiện cho 1 chỉ
-                    </h2>
-                    {quote &&
-                      !error &&
-                      !pending &&
-                      isRecent(quote, now, ttl) &&
-                      quote.check === "match" && (
-                        <p>
-                          Giá bán{" "}
-                          {quote.sell === goal.priority
-                            ? "bằng"
-                            : quote.sell < goal.priority
-                              ? "thấp hơn"
-                              : "cao hơn"}{" "}
-                          mốc ưu tiên{" "}
-                          {quote.sell === goal.priority
-                            ? ""
-                            : money(Math.abs(quote.sell - goal.priority))}
-                          . Chênh lệch hiện tại {money(quote.sell - quote.buy)}/chỉ.
-                        </p>
-                      )}
-                    {(
-                      [
-                        ["Giá bán dưới " + money(goal.limit), quote && quote.sell < goal.limit],
-                        ["Ưu tiên ≤ " + money(goal.priority), quote && quote.sell <= goal.priority],
-                        [
-                          "Chênh lệch ≤ " + money(goal.gap),
-                          quote && quote.sell - quote.buy <= goal.gap,
-                        ],
-                        [
-                          "Ngân sách đủ 1 chỉ trước phí",
-                          quote && goal.budget !== null ? goal.budget >= quote.sell : undefined,
-                        ],
-                        [
-                          "Chưa đủ " + goal.target + " chỉ",
-                          goal.held !== null ? goal.held < goal.target : undefined,
-                        ],
-                      ] as const
-                    ).map(([name, ok]) => (
-                      <div key={name} className="between condition">
-                        {name}
-                        <b>
-                          {ok === undefined ||
-                          !quote ||
-                          error ||
-                          pending ||
-                          !isRecent(quote, now, ttl) ||
-                          quote.check !== "match"
-                            ? "Chưa xét"
-                            : ok
-                              ? "Đạt"
-                              : "Chưa đạt"}
-                        </b>
-                      </div>
-                    ))}
-                    <small>
-                      Mốc ưu tiên là tùy chọn. Chỉ đối chiếu giá nhẫn Phú Quý cùng ngày, trong {ttl}{" "}
-                      phút và khớp hai bảng niêm yết của hãng. Đây là hai trang cùng nguồn.
-                    </small>
-                    <div className="row wrap">
-                      <a href="https://phuquygroup.vn/" target="_blank" rel="noreferrer">
-                        Bảng chính <ExternalLink />
-                      </a>
-                      <a href="https://banggia.phuquygroup.vn/" target="_blank" rel="noreferrer">
-                        Bảng bán lẻ <ExternalLink />
-                      </a>
-                    </div>
-                  </section>
-                  {summary}
-                </div>
-                {calc}
-              </div>
-            )}
-          </>
-        )}
-        {page === 2 && <Stocks today={today} />}
-        {page === 3 && <Learn ai={ai} />}
-        <footer>
-          <Info />{" "}
-          <span>
-            Dữ liệu chỉ để tham khảo. Hãy xác nhận giá, phí và điều kiện mua lại tại nơi giao dịch.
-          </span>
-        </footer>
-      </main>
+              )}
+            </>
+          )}
+          {page === 2 && <Stocks today={today} initialCode={stockCode} />}
+          {page === 3 && <Learn ai={ai} />}
+          <footer>
+            <Info />{" "}
+            <span>
+              Dữ liệu chỉ để tham khảo. Hãy xác nhận giá, phí và điều kiện mua lại tại nơi giao
+              dịch.
+            </span>
+          </footer>
+        </main>
+      )}
+      {page === 4 && notice && (
+        <p role="status" className="alert">
+          {notice}
+        </p>
+      )}
       {modal && (
         <Modal
           title={{ goal: "Chỉnh kế hoạch", manual: "Nhập giá thủ công", config: "Cài đặt" }[modal]}

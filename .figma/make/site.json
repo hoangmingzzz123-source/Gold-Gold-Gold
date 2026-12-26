@@ -1,5 +1,5 @@
 {
-  "description": "Theo dõi giá vàng, chênh lệch mua bán, kế hoạch tích lũy Phú Quý và giá cổ phiếu Việt Nam.",
+  "description": "Chọn mua hoặc bán để xem mốc giá tham khảo, chi phí dự kiến và lý do cho từng loại vàng hoặc mã cổ phiếu Việt Nam.",
   "robots": {
     "index": false
   },
@@ -8,7 +8,7 @@
     "ignoreReducedMotion": false
   },
   "language": "vi",
-  "title": "Sổ Vàng · Giá vàng và kế hoạch tích lũy",
+  "title": "Sổ Vàng · Gợi ý mua bán vàng và cổ phiếu",
   "icons": {
     "icon": "/mark.svg"
   }

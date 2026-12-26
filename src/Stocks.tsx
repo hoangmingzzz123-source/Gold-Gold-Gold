@@ -6,13 +6,19 @@ import { getStocks, watchlist, type StockQuote, parseStocks } from "./market";
 import { offline, sample } from "./data";
 import { Cash } from "./Planner";
 
-export default function Stocks({ today }: { today: string }) {
-  const [input, setInput] = useState("");
-  const [query, search] = useState("");
+export default function Stocks({
+  today,
+  initialCode = "",
+}: {
+  today: string;
+  initialCode?: string;
+}) {
+  const [input, setInput] = useState(initialCode);
+  const [query, search] = useState(initialCode);
   const [count, reload] = useState(0);
   const [rows, set] = useState<StockQuote[]>([]);
   const [busy, loading] = useState(true);
-  const [symbol, choose] = useState("FPT");
+  const [symbol, choose] = useState(initialCode || "FPT");
   const [manual, type] = useState("");
   const [shares, qty] = useState("100");
   const [cost, base] = useState("");

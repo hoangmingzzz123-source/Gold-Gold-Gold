@@ -1,0 +1,364 @@
+import { useEffect, useRef, useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ChartNoAxesCombined,
+  Check,
+  ChevronDown,
+  ChevronRight,
+  Coins,
+  Clock3,
+  LoaderCircle,
+  Minus,
+  Plus,
+  RefreshCw,
+  ScrollText,
+  Sparkles,
+  TrendingDown,
+  TrendingUp,
+  Star,
+} from "lucide-react";
+import { catalog, offline } from "./data";
+import { watchlist } from "./market";
+import { fmt, money, type Goal } from "./finance";
+import { evaluate, snapshot, validOrder, type Order, type Snapshot } from "./timing";
+import { Modal } from "./Dialogs";
+
+interface Props {
+  goal: Goal;
+  ttl: number;
+  now: number;
+  edit: () => void;
+  view: (kind: Order["kind"], code: string) => void;
+}
+
+export default function Quick({ goal, ttl, now, edit, view }: Props) {
+  const [kind, choose] = useState<Order["kind"]>("gold");
+  const [sell, side] = useState(false);
+  const [product, pick] = useState("PQ");
+  const [ticker, setTicker] = useState("FPT");
+  const [units, change] = useState({ gold: "1", stock: "100" });
+  const [busy, setBusy] = useState(false);
+  const [result, set] = useState<{ order: Order; data: Snapshot; at: number } | null>(null);
+  const [detail, show] = useState(false);
+  const [error, report] = useState("");
+  const active = useRef(0);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const gold = kind === "gold";
+  const unit = gold ? "chỉ" : "CP";
+  const qty = Number(units[kind].replace(",", ".")) || 0;
+  const code = gold ? product : ticker;
+  const name = gold ? catalog.find((q) => q.id === product)!.name : ticker;
+  const min = gold ? 0.5 : 1,
+    max = gold ? 10000 : 1000000;
+  const step = gold ? 1 : 100;
+  const changeQty = (v: string) => {
+    change({ ...units, [kind]: v });
+    report("");
+  };
+  function modify(up: boolean) {
+    const next = up ? (Math.floor(qty / step) + 1) * step : (Math.ceil(qty / step) - 1) * step;
+    changeQty(String(Math.min(max, Math.max(min, next))).replace(".", ","));
+  }
+  const suggest = result
+    ? evaluate(result.order, result.data, goal, ttl, Math.max(result.at, now))
+    : null;
+  const isPlan = gold && product === "PQ";
+  useEffect(
+    () => () => {
+      active.current++;
+    },
+    [],
+  );
+  function reset() {
+    active.current++;
+    setBusy(false);
+    set(null);
+    show(false);
+    report("");
+    requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+  }
+  async function submit() {
+    const order = { kind, sell, code, qty };
+    if (!validOrder(order)) {
+      if (!gold && !ticker) report("Nhập mã cổ phiếu, ví dụ FPT.");
+      else {
+        report(
+          gold
+            ? "Nhập từ 0,5 đến 10.000 chỉ, theo bước 0,5."
+            : "Nhập số cổ phiếu nguyên từ 1 đến 1.000.000.",
+        );
+        input.current?.focus();
+      }
+      return;
+    }
+    const id = ++active.current;
+    report("");
+    set(null);
+    setBusy(true);
+    try {
+      const data = await snapshot(order, ttl);
+      if (active.current !== id) return;
+      set({ order, data, at: Date.now() });
+      requestAnimationFrame(() => heading.current?.focus({ preventScroll: true }));
+    } catch {
+      if (active.current === id) report("Chưa tải được báo giá. Kiểm tra kết nối và thử lại.");
+    } finally {
+      if (active.current === id) setBusy(false);
+    }
+  }
+  const switchKind = (next: Order["kind"]) => {
+    choose(next);
+    report("");
+  };
+  const label = (sell ? "Bán " : "Mua ") + fmt(qty) + " " + unit + " · " + name;
+  return (
+    <main className="quick" aria-label="Gợi ý mua bán">
+      <div className="scene">
+        <div className="fairy" aria-hidden="true">
+          <img
+            alt=""
+            fetchPriority="high"
+            width={930}
+            height={1162}
+            src={import.meta.env.BASE_URL + "guide.webp"}
+          />
+        </div>
+        <section className="scrollCard">
+          <div className="jewel" aria-hidden="true">
+            <Star fill="currentColor" />
+          </div>
+          <h1 ref={heading} tabIndex={-1}>
+            <span aria-hidden="true">✦</span>
+            {suggest ? "Gợi ý của bạn" : "Gợi ý giao dịch"}
+            <span aria-hidden="true">✦</span>
+          </h1>
+          {suggest ? (
+            <div className="quickResult">
+              <p className="tradeLabel">{label}</p>
+              <div className={"verdict" + (suggest.matched ? " matched" : "")} role="status">
+                {suggest.matched ? <Check /> : <Clock3 />}
+                <h2>{suggest.title}</h2>
+                <p>{suggest.next}</p>
+              </div>
+              {suggest.value !== undefined && (
+                <div className="estimate">
+                  <span>
+                    {suggest.fresh ? (sell ? "Ước nhận" : "Ước chi") : "Minh họa"} trước phí
+                  </span>
+                  <strong>{money(suggest.value)}</strong>
+                </div>
+              )}
+              <small className="quoteTime">
+                {suggest.source}
+                {suggest.when ? " · " + suggest.when + " (VN)" : ""}
+              </small>
+              <button type="button" className="ask" onClick={() => show(true)}>
+                <ScrollText /> Xem chi tiết <ChevronRight />
+              </button>
+              <div className="between">
+                <button className="subAct" onClick={reset}>
+                  <ArrowLeft />
+                  Chỉnh lựa chọn
+                </button>
+                <button className="subAct" onClick={() => void submit()}>
+                  <RefreshCw />
+                  Kiểm tra lại
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void submit();
+              }}
+            >
+              <fieldset disabled={busy} className="quickFields" aria-busy={busy}>
+                <div className="assetPick" role="group" aria-label="Loại tài sản">
+                  <button type="button" aria-pressed={gold} onClick={() => switchKind("gold")}>
+                    <Coins /> Vàng
+                  </button>
+                  <button type="button" aria-pressed={!gold} onClick={() => switchKind("stock")}>
+                    <ChartNoAxesCombined /> Cổ phiếu
+                  </button>
+                </div>
+                <div className="direction" role="group" aria-label="Chiều giao dịch">
+                  {["Mua", "Bán"].map((action, i) => (
+                    <button
+                      key={action}
+                      type="button"
+                      aria-pressed={sell === !!i}
+                      onClick={() => side(!!i)}
+                    >
+                      {i ? <TrendingDown /> : <TrendingUp />}
+                      {action}
+                      {sell === !!i && <Check className="selectedTick" />}
+                    </button>
+                  ))}
+                </div>
+                {gold ? (
+                  <label>
+                    Loại vàng
+                    <span className="customSelect">
+                      <select
+                        aria-label="Loại vàng"
+                        value={product}
+                        onChange={(e) => {
+                          pick(e.target.value);
+                          report("");
+                        }}
+                      >
+                        {catalog.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.name}
+                          </option>
+                        ))}
+                      </select>
+                      <ChevronDown />
+                    </span>
+                  </label>
+                ) : (
+                  <div>
+                    <label>
+                      Mã cổ phiếu
+                      <input
+                        aria-label="Mã cổ phiếu"
+                        type="text"
+                        value={ticker}
+                        onFocus={(e) => e.target.select()}
+                        placeholder="Ví dụ FPT"
+                        spellCheck={false}
+                        maxLength={10}
+                        autoComplete="off"
+                        autoCapitalize="characters"
+                        onChange={(e) => {
+                          setTicker(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+                          report("");
+                        }}
+                      />
+                    </label>
+                    <div className="symbols">
+                      {watchlist.slice(0, 4).map((s) => (
+                        <button
+                          key={s}
+                          type="button"
+                          aria-pressed={ticker === s}
+                          onClick={() => {
+                            setTicker(s);
+                            report("");
+                          }}
+                        >
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                <div className="quantity">
+                  <label htmlFor="quickQty">Số lượng</label>
+                  <div className="stepper">
+                    <button
+                      type="button"
+                      aria-label="Giảm số lượng"
+                      disabled={qty <= min}
+                      onClick={() => modify(false)}
+                    >
+                      <Minus />
+                    </button>
+                    <label className="amountEdit">
+                      <input
+                        id="quickQty"
+                        aria-label="Số lượng"
+                        ref={input}
+                        style={{ width: Math.max(units[kind].length + 0.3, 1.4) + "ch" }}
+                        value={units[kind]}
+                        placeholder="0"
+                        autoComplete="off"
+                        inputMode={gold ? "decimal" : "numeric"}
+                        onFocus={(e) => e.target.select()}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          if ((gold ? /^\d{0,5}([,.]\d?)?$/ : /^\d{0,7}$/).test(v)) changeQty(v);
+                        }}
+                      />
+                      <span>{unit}</span>
+                    </label>
+                    <button
+                      type="button"
+                      aria-label="Tăng số lượng"
+                      disabled={qty >= max}
+                      onClick={() => modify(true)}
+                    >
+                      <Plus />
+                    </button>
+                  </div>
+                </div>
+                {error && <p role="alert">{error}</p>}
+                <button className="ask" type="submit">
+                  {busy ? (
+                    <>
+                      <LoaderCircle className="spin" />{" "}
+                      <span role="status">Đang đối chiếu giá…</span>
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles /> Xem gợi ý <ArrowRight />
+                    </>
+                  )}
+                </button>
+              </fieldset>
+              {busy && (
+                <button className="subAct cancel" type="button" onClick={reset}>
+                  Hủy
+                </button>
+              )}
+            </form>
+          )}
+          <div className="safeNote">
+            {offline ? "Bản lưu · Không dùng để giao dịch" : "Chỉ tham khảo · Không đặt lệnh"}
+          </div>
+        </section>
+      </div>
+      {detail && suggest && (
+        <Modal title="Vì sao có gợi ý này?" close={() => show(false)}>
+          <div className="explain">
+            <b>{label}</b>
+            <small>
+              {suggest.source} · {suggest.when || "Chưa rõ thời điểm"}
+            </small>
+            <ul>
+              {suggest.details.map((t) => (
+                <li key={t}>{t}</li>
+              ))}
+            </ul>
+            <small>Đây là điều kiện để kiểm tra lại giá, không dự báo đỉnh hoặc đáy.</small>
+            <div className="actions">
+              {isPlan && (
+                <button
+                  className="solid"
+                  onClick={() => {
+                    show(false);
+                    edit();
+                  }}
+                >
+                  Chỉnh kế hoạch
+                </button>
+              )}
+              <button
+                className="borderBtn"
+                onClick={() => {
+                  show(false);
+                  view(kind, code);
+                }}
+              >
+                Mở bảng giá <ChevronRight />
+              </button>
+            </div>
+          </div>
+        </Modal>
+      )}
+    </main>
+  );
+}
