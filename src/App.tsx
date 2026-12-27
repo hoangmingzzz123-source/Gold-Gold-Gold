@@ -2,8 +2,8 @@ import { Portrait, Item } from "./Guide";
 import Quick from "./Quick";
 import { Hero, Board } from "./GoldBoard";
 import { Modal, Manual, Config } from "./Dialogs";
-import { useEffect, useState } from "react";
-import { Clock3, Info, Gem, RefreshCw, Settings2, ExternalLink } from "lucide-react";
+import { lazy, Suspense, useEffect, useState } from "react";
+import { Clock3, Info, Crown, Gem, RefreshCw, Settings2, ExternalLink } from "lucide-react";
 import { CalculatorPanel, PlanSummary, Portfolio, GoalEditor } from "./Planner";
 import { getGold, type GoldFeed } from "./market";
 import { dayVN, initial, isRecent, money, type Goal, type Quote } from "./finance";
@@ -14,6 +14,7 @@ import { currentLocal, goalKey, ttlKey, legacyKey } from "./privacy";
 import Stocks from "./Stocks";
 import Chart from "./Chart";
 
+const Plus = import.meta.env.MODE === "academy" ? () => null : lazy(() => import("./Plus"));
 const nav = [
   ["Giá vàng", 1],
   ["Tích lũy", 5],
@@ -22,7 +23,13 @@ const nav = [
   ["Gợi ý", 15],
 ] as const;
 export default function App() {
-  const [page, go] = useState(location.hash === "#manga" ? 3 : 4);
+  const [page, go] = useState(() =>
+    !offline && (location.hash === "#plus" || new URLSearchParams(location.search).has("plus"))
+      ? 5
+      : location.hash === "#manga"
+        ? 3
+        : 4,
+  );
   const [stockCode, setStockCode] = useState("");
   const showBoard = page === 0 || page === 1;
   const [id, pick] = useState("PQ");
@@ -142,8 +149,8 @@ export default function App() {
   const problem = actual === "PQ" ? error : boardError;
   useEffect(() => {
     const openReader = () => {
-      if (location.hash === "#manga") {
-        go(3);
+      if (location.hash === "#manga" || (!offline && location.hash === "#plus")) {
+        go(location.hash === "#plus" ? 5 : 3);
         window.scrollTo(0, 0);
       }
     };
@@ -151,11 +158,11 @@ export default function App() {
     return () => window.removeEventListener("hashchange", openReader);
   }, []);
   const jump = (n: number) => {
-    if (n === 3 || location.hash === "#manga")
+    if (n === 5 || n === 3 || ["#manga", "#plus"].includes(location.hash))
       history.replaceState(
         history.state,
         "",
-        location.pathname + location.search + (n === 3 ? "#manga" : ""),
+        location.pathname + location.search + (n === 5 ? "#plus" : n === 3 ? "#manga" : ""),
       );
     go(n);
     window.scrollTo({ top: 0 });
@@ -227,12 +234,27 @@ export default function App() {
               );
             })}
           </nav>
-          <button className="iconBtn" aria-label="Cài đặt" onClick={() => show("config")}>
-            <Settings2 />
-          </button>
+          <div className="row plusActions">
+            {!offline && (
+              <button
+                className="plusBtn"
+                aria-current={page === 5 ? "page" : undefined}
+                onClick={() => jump(5)}
+              >
+                <Crown /> Plus
+              </button>
+            )}
+            <button className="iconBtn" aria-label="Cài đặt" onClick={() => show("config")}>
+              <Settings2 />
+            </button>
+          </div>
         </div>
       </header>
-      {page === 4 ? (
+      {page === 5 ? (
+        <Suspense fallback={<main className="shell">Đang mở Plus…</main>}>
+          <Plus />
+        </Suspense>
+      ) : page === 4 ? (
         <Quick
           goal={goal}
           ttl={ttl}
@@ -441,6 +463,11 @@ export default function App() {
             </>
           )}
           {page === 2 && <Stocks now={now} ttl={ttl} today={today} initialCode={stockCode} />}
+          {page === 3 && !offline && (
+            <button className="plusTease" onClick={() => jump(5)}>
+              <Crown /> Xưởng Plus · Thử tính với tiền của bạn <span>→</span>
+            </button>
+          )}
           {page === 3 && <Learn />}
           <footer>
             <Info />{" "}
@@ -517,7 +544,7 @@ export default function App() {
           )}
         </Modal>
       )}
-      <Policy returnHash={page === 3 ? "#manga" : ""} />
+      <Policy returnHash={page === 5 ? "#plus" : page === 3 ? "#manga" : ""} />
     </>
   );
 }

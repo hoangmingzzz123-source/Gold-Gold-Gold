@@ -8,7 +8,7 @@ assert.match(js, /Chiếc nhẫn vừa mua/);
 assert.match(js, /Chiếc chìa khóa bí mật/);
 assert.doesNotMatch(
   js,
-  /\/api\/market|\/api\/phu-quy|open\.er-api\.com|localStorage|sessionStorage|api\.openai\.com|generativelanguage\.googleapis\.com|Chỉnh kế hoạch|Xem gợi ý/,
+  /\/api\/plus|\/api\/market|\/api\/phu-quy|open\.er-api\.com|localStorage|sessionStorage|api\.openai\.com|generativelanguage\.googleapis\.com|Chỉnh kế hoạch|Xem gợi ý/,
 );
 assert.equal(existsSync(dir + "/api"), false);
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));

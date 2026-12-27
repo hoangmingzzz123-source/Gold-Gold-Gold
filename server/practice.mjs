@@ -1,0 +1,136 @@
+// Entirely fictional paths. Values are selling prices in thousands of VND per chỉ.
+export const workbook = {
+  paths: [
+    [
+      "Tăng dần",
+      [13200, 13350, 13400, 13500, 13700, 13600, 13800, 14050, 14300, 14500, 14900, 15200],
+    ],
+    [
+      "Giảm dần",
+      [13200, 13100, 12900, 12700, 12800, 12500, 12300, 12000, 11950, 11700, 11500, 11200],
+    ],
+    [
+      "Rơi rồi hồi",
+      [13200, 12900, 11800, 10500, 10900, 11300, 11700, 12000, 12600, 12900, 13100, 13200],
+    ],
+    [
+      "Sốt rồi hạ",
+      [13200, 13700, 14400, 15600, 16100, 15300, 15100, 14700, 14000, 13800, 13600, 13200],
+    ],
+  ],
+  // topic, question, options, answer index and worked solution
+  cases: [
+    [
+      "Giao dịch vàng",
+      "Bông mua 2 chỉ với giá 13,2 triệu/chỉ. Tiệm thu lại 12,9 triệu/chỉ ngay lúc đó. Bán ngay mất bao nhiêu, chưa kể phí?",
+      ["300.000 ₫", "600.000 ₫", "Không mất tiền"],
+      1,
+      "Mỗi chỉ mất 13,2 − 12,9 = 0,3 triệu. Nhân hai chỉ là 600.000 ₫. Đừng trừ chênh lệch thêm lần nữa.",
+    ],
+    [
+      "Giao dịch vàng",
+      "Hana mua 1,5 chỉ giá 13 triệu/chỉ. Tổng phí hai chiều là 90.000 ₫. Tiệm phải trả bao nhiêu mỗi chỉ để vừa hòa vốn?",
+      ["13.060.000 ₫", "13.090.000 ₫", "13.135.000 ₫"],
+      0,
+      "Chi phí chung chia theo lượng vàng. 90.000 ÷ 1,5 = 60.000 ₫/chỉ. Cộng vào giá mua để có giá thu lại cần thiết.",
+    ],
+    [
+      "Giao dịch vàng",
+      "Có 12 triệu tiền sẵn dùng, mỗi chỉ giá 13 triệu và tiệm chỉ bán bội số 0,5 chỉ. Mua tối đa bao nhiêu?",
+      ["0,92 chỉ", "1 chỉ", "0,5 chỉ"],
+      2,
+      "Nửa chỉ hết 6,5 triệu. Phần 5,5 triệu còn lại chưa đủ nửa chỉ tiếp theo. Mô phỏng chia lẻ vô hạn sẽ cho kết quả khác.",
+    ],
+    [
+      "Giao dịch vàng",
+      "Bông mua 1 chỉ giá 12 triệu rồi 2 chỉ giá 13,5 triệu/chỉ. Giá vốn bình quân mỗi chỉ trước phí là bao nhiêu?",
+      ["12,75 triệu", "13 triệu", "13,5 triệu"],
+      1,
+      "Tổng vốn là 12 + 2 × 13,5 = 39 triệu. Chia cho 3 chỉ. Bình quân hai mức giá bỏ qua lượng mua khác nhau.",
+    ],
+    [
+      "Kế hoạch",
+      "Sau 2 năm lạm phát đều 5%/năm, món đồ giá 20 triệu hôm nay cần bao nhiêu?",
+      ["22 triệu", "21 triệu", "22,05 triệu"],
+      2,
+      "Giá năm thứ hai tăng trên nền 21 triệu của năm đầu. Kết quả là 20 × 1,05² = 22,05 triệu.",
+    ],
+    [
+      "Kế hoạch",
+      "Đã có 6 triệu, cần 30 triệu sau 12 tháng, lợi suất và lạm phát đều bằng 0. Cần góp mỗi tháng bao nhiêu?",
+      ["2 triệu", "2,5 triệu", "3 triệu"],
+      0,
+      "Mục tiêu trừ tiền đã có là 24 triệu. Chia đều cho 12 lần góp cuối tháng sẽ được 2 triệu.",
+    ],
+    [
+      "Kế hoạch",
+      "Lợi suất sau phí là 8%/năm, giá cả tăng 5%. Sức mua tăng chính xác gần mức nào nhất?",
+      ["3,00%", "2,86%", "13%"],
+      1,
+      "Chia giá trị mới cho mức giá mới. 1,08 ÷ 1,05 − 1 ≈ 2,86%. Phép trừ hai tỷ lệ chỉ là xấp xỉ.",
+    ],
+    [
+      "Kế hoạch",
+      "Tháng đầu và tháng thứ hai đều góp 1 triệu vào cuối tháng, lãi 1%/tháng. Số dư ngay sau lần góp thứ hai?",
+      ["2.030.100 ₫", "2.020.000 ₫", "2.010.000 ₫"],
+      2,
+      "Lần đầu sinh lãi một tháng. Lần hai chưa có lãi. Tổng là 1.000.000 × 1,01 + 1.000.000.",
+    ],
+    [
+      "Rủi ro",
+      "Một khoản giảm từ 10 xuống 8 triệu. Cần tăng bao nhiêu từ đáy để quay lại 10 triệu?",
+      ["25%", "20%", "12,5%"],
+      0,
+      "Thiếu 2 triệu trên nền còn lại 8 triệu. 2 ÷ 8 = 25%. Hai tỷ lệ tăng và giảm có mẫu số khác nhau.",
+    ],
+    [
+      "Rủi ro",
+      "Có 12 triệu tiền mặt và 28 triệu tài sản khác. Cần trả 18 triệu ngay hôm nay. Còn thiếu bao nhiêu tiền mặt?",
+      ["0 ₫", "6 triệu", "18 triệu"],
+      1,
+      "Tài sản chưa chuyển thành tiền chưa thể dùng ngay. Phần thiếu là 18 − 12 = 6 triệu. Kiểm tra cả thời gian thanh toán.",
+    ],
+    [
+      "Rủi ro",
+      "Danh mục có 60% vàng giảm 10% và 40% tiền mặt không đổi. Tổng giá trị giảm bao nhiêu?",
+      ["10%", "4%", "6%"],
+      2,
+      "Chỉ 60% danh mục chịu cú sốc. 0,6 × (−10%) + 0,4 × 0% = −6%. Giả sử không phát sinh giao dịch.",
+    ],
+    [
+      "Rủi ro",
+      "Từ 100 lên 120, xuống 90 rồi hồi về 110. Mức sụt giảm lớn nhất từ đỉnh trước đó là bao nhiêu?",
+      ["25%", "10%", "30%"],
+      0,
+      "Đỉnh là 120, đáy sau đỉnh là 90. Mức giảm là (120 − 90) ÷ 120. Lãi cuối kỳ 10% vẫn đi cùng giai đoạn giảm sâu.",
+    ],
+    [
+      "Đọc kết quả",
+      "Bán 100 cổ phiếu giả định giá 50.000 ₫, tổng phí và thuế giả định 0,25% trên giá trị bán. Tiền về?",
+      ["5.000.000 ₫", "4.987.500 ₫", "4.975.000 ₫"],
+      1,
+      "Giá trị bán 5 triệu, chi phí 5 triệu × 0,0025 = 12.500 ₫. Con số trong bài không phải biểu phí thực tế.",
+    ],
+    [
+      "Đọc kết quả",
+      "Một thử nghiệm đúng 8 trong 10 lần trên dữ liệu đã dùng để chọn quy tắc. Có thể hứa đúng 80% lần tới?",
+      ["Có, đã đủ 10 lần", "Có, nếu tăng vốn", "Chưa đủ căn cứ"],
+      2,
+      "Mẫu nhỏ và việc chọn quy tắc ngay trên mẫu làm kết quả dễ lạc quan. Cần dữ liệu chưa dùng để chọn quy tắc, so sánh mốc chuẩn và tính chi phí.",
+    ],
+    [
+      "Đọc kết quả",
+      "Mười lần thử có 8 lần lãi 100.000 ₫ và 2 lần lỗ 500.000 ₫. Kết quả chung trước phí?",
+      ["Lỗ 200.000 ₫", "Lãi 800.000 ₫", "Lãi 300.000 ₫"],
+      0,
+      "8 × 100.000 − 2 × 500.000 = −200.000 ₫. Tỷ lệ đúng cao vẫn có thể đi kèm lỗ nếu mỗi lần thua mất quá nhiều.",
+    ],
+    [
+      "Đọc kết quả",
+      "Hai đường giá cùng xuất phát và kết thúc ở 13,2 triệu/chỉ. Mua định kỳ có luôn nhận cùng số chỉ?",
+      ["Luôn bằng nhau", "Còn tùy giá giữa kỳ và lô mua", "Luôn có lãi"],
+      1,
+      "Đổi giữa Rơi rồi hồi và Sốt rồi hạ trong bài vàng. Các lần mua ở giữa dùng cùng ngân sách nhưng mức giá và phần tiền dư khác nhau.",
+    ],
+  ],
+};

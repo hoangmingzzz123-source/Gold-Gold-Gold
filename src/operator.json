@@ -4,5 +4,7 @@
   "address": "",
   "registration": "",
   "phone": "",
-  "logRetention": ""
+  "logRetention": "",
+  "orderRetention": "",
+  "refundPolicy": ""
 }

@@ -7,16 +7,19 @@ import path from 'node:path'
 import siteConfiguration from './.figma/make/site.json' with {type:'json'}
 import prices from './api/phu-quy.mjs'
 import market from './api/market.mjs'
+import plus from './api/plus.mjs'
 
 const priceApi: Plugin = {
   name: 'phu-quy-api',
   configureServer(server) {
     server.middlewares.use('/api/phu-quy', prices)
     server.middlewares.use('/api/market', market)
+    server.middlewares.use('/api/plus', plus)
   },
   configurePreviewServer(server) {
     server.middlewares.use('/api/phu-quy', prices)
     server.middlewares.use('/api/market', market)
+    server.middlewares.use('/api/plus', plus)
   },
 }
 

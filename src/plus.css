@@ -1,0 +1,524 @@
+@layer components {
+  .plusPage .plusFill {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 12px;
+    cursor: pointer;
+  }
+  .plusPage .plusFill input {
+    width: 19px;
+    height: 19px;
+    min-height: 0;
+    accent-color: var(--pine);
+    flex: none;
+  }
+  .plusBtn,
+  .plusTease {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 18px;
+    background: linear-gradient(115deg, #fff9df, #ffe3a1);
+    border: 1px solid #e9bd70;
+    color: #784410;
+    font-weight: 850;
+    padding: 8px 14px;
+    min-height: 40px;
+    box-shadow: 0 2px 0 #d9a85540;
+  }
+  .plusBtn[aria-current],
+  .plusBtn:hover,
+  .plusTease:hover {
+    background: #ffdc7d;
+  }
+  .plusBtn svg,
+  .plusTease svg,
+  .plusPage svg.lucide {
+    width: 19px;
+    height: 19px;
+  }
+  .plusTease {
+    gap: 12px;
+    min-height: 52px;
+  }
+  .plusTease span {
+    font-size: 20px;
+  }
+  main.plusPage.shell {
+    max-width: 1040px;
+    padding-bottom: 100px;
+  }
+  .plusCover {
+    display: flex;
+    align-items: center;
+    isolation: isolate;
+    position: relative;
+    min-height: 292px;
+    overflow: hidden;
+    padding: 36px 4.5%;
+    border: 2px solid #fff3ce;
+    border-radius: 26px;
+    color: white;
+    background: #171d4c;
+    box-shadow:
+      0 3px 0 #b98a49,
+      0 14px 30px #35224f23;
+  }
+  .plusCover::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(90deg, #111738c9, #1c165ba8 37%, transparent 61%),
+      url("/plus.webp") center 47% / cover;
+  }
+  .plusCover div {
+    max-width: 49%;
+  }
+  .plusCover span,
+  .plusFlag {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    letter-spacing: 0.13em;
+    font-weight: 850;
+    font-size: 12px;
+    color: #ffdf8c;
+  }
+  .plusCover h1 {
+    font-size: clamp(28px, 3.6vw, 43px);
+    margin: 10px 0;
+    line-height: 1.16;
+    text-wrap: balance;
+    color: white;
+    text-shadow: 0 2px 7px #251940;
+  }
+  .plusCover p {
+    color: #f9f6ff;
+    max-width: 370px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .plusCover[data-open="true"] {
+    min-height: 182px;
+    padding-block: 23px;
+  }
+  .plusCover[data-open="true"]::before {
+    background-position: center 38%;
+  }
+  .plusGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(320px, 1fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .plusGrid .card,
+  .plusPage .lab {
+    min-width: 0;
+    padding: 25px;
+  }
+  .plusOffer .row {
+    gap: 15px;
+  }
+  .plusOffer .itemArt {
+    width: 44px;
+  }
+  .plusOffer p {
+    font-size: 13px;
+    margin-top: 2px;
+  }
+  .plusGrid .plusBuy {
+    background: linear-gradient(135deg, #fff9e6, #fff 67%);
+    border: 1px solid #e4c083;
+    box-shadow:
+      0 3px 0 #e4c898,
+      0 6px 12px #9e56140b;
+  }
+  .plusFlag {
+    color: #83501f;
+    text-transform: uppercase;
+  }
+  .plusPage .card.plusBuy h2 {
+    font-size: 28px;
+    letter-spacing: -0.025em;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+  .plusBuy h2 small {
+    letter-spacing: 0;
+  }
+  .plusBuy label:has([type="checkbox"]) {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .plusBuy input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    accent-color: var(--pine);
+    flex: none;
+  }
+  .plusBuy button:disabled {
+    cursor: default;
+  }
+  .plusBuy .solid {
+    min-height: 49px;
+  }
+  .plusBuy .link {
+    font-size: 13px;
+  }
+  .plusKey {
+    background: #faf6ff;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    padding: 13px;
+  }
+  .plusKey code {
+    display: block;
+    font-size: 14px;
+    margin: 7px 0;
+    overflow-wrap: anywhere;
+  }
+  .plusPage summary {
+    font-weight: 800;
+    font-size: 14px;
+    color: #604499;
+    padding: 8px 0;
+  }
+  .plusPage details[open] > :not(summary) {
+    margin: 8px 0;
+  }
+  .plusInfo p svg {
+    color: #178469;
+  }
+  .labTabs,
+  .labAnswers,
+  .labInputs,
+  .labResults,
+  .labPair {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .labTabs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .labTabs button,
+  .labAnswers button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    border-radius: 14px;
+    border: 1px solid #d9d3ee;
+    box-shadow: 0 2px 0 #d6cfea;
+    background: white;
+    padding: 12px;
+    font-weight: 800;
+    color: #554679;
+    font-size: 14px;
+  }
+  .labTabs button[aria-pressed="true"],
+  .labAnswers button[aria-pressed="true"] {
+    color: white;
+    background: #644da2;
+    border-color: #604798;
+    box-shadow: 0 2px 0 #433378;
+  }
+  .labAnswers button[data-result="right"] {
+    background: #def7ea;
+    color: #006046;
+    border-color: #48ac8b;
+  }
+  .labAnswers button[data-result="wrong"] {
+    background: #ffeaec;
+    color: #99323a;
+    border-color: #ee969d;
+  }
+  .labAnswers button[aria-disabled="true"] {
+    cursor: default;
+  }
+  .labAnswers button:hover,
+  .labTabs button:hover {
+    border-color: #9170cc;
+  }
+  .lab progress {
+    width: 100%;
+    height: 8px;
+    accent-color: #8056c6;
+  }
+  .labPair,
+  .labInputs:has(> label:nth-child(2):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .labInputs input,
+  .labPair select {
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+  .labInputs input[aria-invalid="true"] {
+    border-color: #b64652;
+  }
+  .lab [hidden] {
+    display: none !important;
+  }
+  .labResults div {
+    padding: 15px;
+    border-radius: 16px;
+    background: #f0edff;
+    border: 1px solid #e5e0f5;
+  }
+  .labResults div:nth-child(2) {
+    background: #e6f8f4;
+    border-color: #c8eee6;
+    color: #055d51;
+  }
+  .labResults div:last-child {
+    background: #fff5da;
+    border-color: #f3e3bb;
+    color: #774619;
+  }
+  .labResults strong {
+    font-size: clamp(16px, 2vw, 22px);
+    display: block;
+    letter-spacing: -0.03em;
+  }
+  .labChart {
+    font-size: 13px;
+  }
+  .labChart figcaption {
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .labChart b {
+    color: #6d41b4;
+  }
+  .labChart b + b {
+    color: #007569;
+  }
+  .labPlot {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0 8px;
+  }
+  .labPlot small:first-child {
+    align-self: start;
+    padding-top: 7px;
+  }
+  .labPlot small + small {
+    align-self: end;
+    padding-bottom: 7px;
+  }
+  .labPlot svg {
+    grid-row: 1/3;
+    grid-column: 2;
+    width: 100%;
+    height: 156px;
+    background: linear-gradient(#eeeafb 1px, transparent 1px) left center / 100% 25%;
+  }
+  .labScroll {
+    overflow: auto;
+    max-width: 100%;
+  }
+  .labScroll table {
+    font-size: 13px;
+    white-space: nowrap;
+    text-align: right;
+    width: 100%;
+    border-spacing: 0;
+  }
+  .labScroll th,
+  .labScroll td {
+    padding: 9px;
+    border-bottom: 1px solid var(--line);
+  }
+  .labScroll th {
+    background: #644da2;
+    color: white;
+  }
+  .labScroll tr:nth-child(even) {
+    background: #f6f4ff;
+  }
+  .labScroll caption {
+    padding: 8px;
+  }
+  .labTools .solid {
+    white-space: nowrap;
+  }
+  @media (min-width: 681px) and (max-width: 980px) {
+    .bar nav button {
+      font-size: 12px;
+      gap: 3px;
+      padding: 5px;
+    }
+    .bar .brand {
+      font-size: 19px;
+      gap: 5px;
+    }
+    .bar .plusBtn {
+      padding-inline: 9px;
+    }
+    .bar .plusActions {
+      gap: 5px;
+    }
+  }
+  @media (max-width: 840px) {
+    .plusGrid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .plusBuy {
+      grid-row: 1;
+    }
+    .plusCover {
+      min-height: 245px;
+      padding: 20px;
+    }
+    .labTabs {
+      gap: 8px;
+    }
+    .labTabs button {
+      padding: 9px;
+      gap: 5px;
+    }
+    .labInputs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 620px) {
+    .plusPage .card {
+      padding: 17px;
+      gap: 14px;
+    }
+    .plusCover {
+      min-height: 310px;
+      align-items: flex-end;
+      padding: 18px;
+    }
+    .plusCover::before {
+      background:
+        linear-gradient(0deg, #151639 12%, #151639de 35%, transparent 67%),
+        url("/plus.webp") 90% top / auto 76% no-repeat;
+    }
+    .plusCover[data-open="true"] {
+      min-height: 182px;
+      padding-block: 17px;
+    }
+    .plusCover[data-open="true"]::before {
+      background-position:
+        0 0,
+        97% 30%;
+      background-size:
+        100% 100%,
+        auto 114%;
+    }
+    .plusCover div {
+      max-width: 100%;
+    }
+    .plusCover h1 {
+      font-size: 25px;
+      margin: 6px 0;
+    }
+    .plusCover p {
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .plusCover span {
+      font-size: 11px;
+    }
+    .plusGrid,
+    .plusPage.shell {
+      gap: 14px;
+    }
+    .plusOffer .row {
+      align-items: flex-start;
+    }
+    .plusOffer .itemArt {
+      width: 34px;
+    }
+    .labTabs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .labAnswers,
+    .labResults {
+      grid-template-columns: 100%;
+      gap: 8px;
+    }
+    .labResults div {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 7px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      flex-wrap: wrap;
+    }
+    .labInputs,
+    .labPair {
+      gap: 10px;
+    }
+    .labInputs label,
+    .labPair label {
+      align-content: space-between;
+      font-size: 12px;
+    }
+    .labInputs input,
+    .labPair select {
+      padding: 8px;
+    }
+    .labChart .between,
+    .labChart .between small {
+      font-size: 10px;
+      gap: 4px;
+    }
+    .labPlot small {
+      font-size: 10px;
+    }
+    .plusActions {
+      gap: 6px;
+    }
+  }
+  @media print {
+    body:has(.plusPage) {
+      background: white;
+    }
+    body:has(.plusPage) header,
+    .plusPage > :not(.lab),
+    .plusPage .labTools,
+    .plusPage .portrait,
+    .plusPage .lab details {
+      display: none !important;
+    }
+    .plusPage .lab,
+    .plusPage .bubble {
+      box-shadow: none !important;
+      border: 0 !important;
+      padding: 0;
+    }
+    main.plusPage.shell {
+      padding: 0;
+      width: 100%;
+    }
+    .plusPage .lab::before {
+      content: "Sổ Vàng Plus V1  ·  Bài tính giả định  ·  Không phải dự báo";
+      font-weight: bold;
+    }
+    .plusPage .stack {
+      gap: 10px;
+    }
+    .plusPage .labChart,
+    .plusPage .labResults,
+    .plusPage .guideChat {
+      break-inside: avoid;
+    }
+    .plusPage input,
+    .plusPage select {
+      appearance: none;
+    }
+  }
+}

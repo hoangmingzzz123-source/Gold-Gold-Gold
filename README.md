@@ -4,10 +4,16 @@ Bảng giá vàng, sổ tích lũy nhẫn Phú Quý, công cụ tính chi phí v
 
 ## Truyện và bản thử nghiệm
 
-Mở [Hana & Bông](https://gold-gold-gold-psi.vercel.app/#manga) trong **Kiến thức**. Sáu tập có 18 khung tranh, lời thoại bằng chữ và câu hỏi tự kiểm tra. Điểm chỉ nằm trong phần học đang mở. Xem [hồ sơ chuẩn bị thương mại hóa tại Việt Nam](docs/THUONG-MAI.md) trước khi mở dịch vụ có phí. Chưa có tính năng thu tiền hay xác nhận đủ điều kiện kinh doanh.
+Mở [Hana & Bông](https://gold-gold-gold-psi.vercel.app/#manga) trong **Kiến thức**. Sáu tập có 18 khung tranh, lời thoại bằng chữ và câu hỏi tự kiểm tra. Điểm chỉ nằm trong phần học đang mở. Xem [hồ sơ chuẩn bị thương mại hóa tại Việt Nam](docs/THUONG-MAI.md) trước khi mở dịch vụ có phí. Mặc định chỉ mở dùng thử và không thu tiền.
 
 - `pnpm build` tạo bản đầy đủ. `pnpm run build:academy` tạo bản học tập tĩnh tại `dist-academy/` không dùng bảng giá, API hay bộ nhớ trình duyệt để lưu thông tin. Phân phối riêng nội dung thư mục này, không kèm máy chủ hoặc thư mục API của bản đầy đủ.
 - `pnpm run check:commercial` kiểm tra tham chiếu hồ sơ của bản học tập. Dùng `node scripts/check-commercial.mjs market` cho bản thị trường. Lệnh báo còn thiếu khi chưa khai báo thông tin và hồ sơ. Đây là kiểm tra riêng trước thương mại hóa, không phải bước bắt buộc để chạy thử.
+
+## Sổ Vàng Plus · V1
+
+Mở [Plus](https://gold-gold-gold-psi.vercel.app/#plus) từ thanh đầu trang. Gói dự kiến **19.000 ₫ mua một lần**, không gia hạn. Dùng thử 24 giờ mỗi phiên, không cần tài khoản hay thẻ. Thử 4 đường giá vàng trong 12 tháng, tính ngược mức góp, đo rủi ro thanh khoản, làm 16 câu hỏi có lời giải và ôn riêng câu sai. In từng bài hoặc tải sổ Excel 6 trang có công thức. Tùy chọn điền số liệu vào sổ chạy ngay trên thiết bị.
+
+Xem [hướng dẫn vận hành và kiểm thử Plus](docs/PLUS.md) trước khi cấu hình payOS hoặc mở bán. Bản tĩnh học tập vẫn độc lập.
 
 ## Tab Gợi ý
 
@@ -45,9 +51,9 @@ pnpm build
 pnpm start
 ```
 
-Sau khi build, cũng có thể chạy trực tiếp `node start.mjs` rồi mở http://127.0.0.1:4173. Server cục bộ chỉ lắng nghe loopback. Dev và preview của Vite gắn cùng hai API qua middleware.
+Sau khi build, cũng có thể chạy trực tiếp `node start.mjs` rồi mở http://127.0.0.1:4173. Server cục bộ chỉ lắng nghe loopback. Dev và preview của Vite gắn cùng ba API qua middleware.
 
-Trên Vercel dùng preset Vite, thư mục gốc dự án, lệnh build `pnpm build`, đầu ra `dist` và giữ hai Node Functions trong `api/`. Chỉ tải thư mục dist lên máy chủ tĩnh sẽ thiếu API. Sau khi triển khai, kiểm tra `/api/phu-quy` và `/api/market?kind=gold` trả JSON. Không cần API key để tải giá.
+Trên Vercel dùng preset Vite, thư mục gốc dự án, lệnh build `pnpm build`, đầu ra `dist` và giữ ba Node Functions trong `api/`. Chỉ tải thư mục dist lên máy chủ tĩnh sẽ thiếu API. Sau khi triển khai, kiểm tra `/api/phu-quy` cùng `/api/market?kind=gold` và `/api/plus` trả JSON. Không cần API key để tải giá.
 
 ## Nguồn và đơn vị
 

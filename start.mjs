@@ -1,9 +1,10 @@
-// Serve only the compiled assets and the two public data routes on loopback.
+// Serve only the compiled assets and the application routes on loopback.
 import config from "./vercel.json" with { type: "json" };
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import prices from "./api/phu-quy.mjs";
 import market from "./api/market.mjs";
+import plus from "./api/plus.mjs";
 const types = {
   html: "text/html; charset=utf-8",
   js: "text/javascript; charset=utf-8",
@@ -24,6 +25,7 @@ const server = createServer(async (req, res) => {
     const { pathname } = new URL(req.url, "http://localhost");
     if (pathname === "/api/phu-quy") return await prices(req, res);
     if (pathname === "/api/market") return await market(req, res);
+    if (pathname === "/api/plus") return await plus(req, res);
     const file = pathname === "/" ? "/index.html" : pathname;
     if (
       req.method !== "GET" ||

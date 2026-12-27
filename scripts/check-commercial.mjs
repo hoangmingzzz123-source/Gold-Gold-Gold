@@ -33,6 +33,7 @@ for (const key of [
   "registration",
   "phone",
   "logRetention",
+  ...(profile === "market" ? ["orderRetention", "refundPolicy"] : []),
 ]) {
   if (
     !identity[key]?.trim() ||

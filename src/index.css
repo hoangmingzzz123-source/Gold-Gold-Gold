@@ -5,6 +5,7 @@
 @import "./outlook.css";
 @import "./reader.css";
 @import "./policy.css";
+@import "./plus.css";
 @source './*.tsx';
 
 @theme {

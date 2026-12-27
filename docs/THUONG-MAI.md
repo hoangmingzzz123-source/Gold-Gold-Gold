@@ -4,7 +4,7 @@ Rà soát ngày 27/12/2026 cho website tiếng Việt phục vụ người trư�
 
 ## Quyết định sản phẩm
 
-**Giữ bản hiện tại miễn phí.** Bản đầy đủ có bảng giá và tính toán. Bản học tập chạy độc lập chỉ có manga, câu hỏi, kiến thức và máy quy đổi nhập tay. Đề xuất thử nghiệm nhu cầu học tập trước, sau đó mới đánh giá bán một bộ bài học với giá cố định, thời hạn truy cập rõ ràng và không tự gia hạn. Chưa bật thanh toán, tài khoản, thu thập khách hàng tiềm năng, gửi quảng cáo, hoa hồng môi giới hay nhận lệnh.
+**Chỉ mở thử miễn phí ở cấu hình mặc định.** Bản thị trường có [Plus V1](PLUS.md), dự kiến thu 19.000 ₫ một lần cho công cụ thực hành, sổ Excel và bài tập. Dùng thử có cookie thiết yếu 24 giờ, không tạo đơn. Bản học tập tĩnh vẫn tách riêng. Chưa phê duyệt mở bán. Cần bổ sung payOS, cơ sở dữ liệu Neon, xử lý thông tin giao dịch và nghĩa vụ sau bán vào hồ sơ trước khi bật thu tiền.
 
 | Giai đoạn | Việc cần làm | Điều kiện để đi tiếp |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Dùng [Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15](https://vanban.chin
 
 ## 5. Cách chạy và ghi nhận bằng chứng
 
-- `pnpm build` tạo bản đầy đủ miễn phí. `pnpm run build:academy` tạo bản tĩnh trong `dist-academy`, kiểm tra các chuỗi kết nối và tạo cấu hình Vercel giới hạn kết nối. Chỉ triển khai nội dung của thư mục này trên nguồn riêng nếu chọn bản học tập. Không đưa thư mục API lên cùng. Khi dùng máy chủ khác cần cấu hình các header tương ứng. Bản tĩnh không bảo vệ nội dung trả phí.
+- `pnpm build` tạo bản đầy đủ với Plus ở chế độ thử mặc định. `pnpm run build:academy` tạo bản tĩnh trong `dist-academy`, kiểm tra các chuỗi kết nối và tạo cấu hình Vercel giới hạn kết nối. Chỉ triển khai nội dung của thư mục này trên nguồn riêng nếu chọn bản học tập. Không đưa thư mục API lên cùng. Khi dùng máy chủ khác cần cấu hình các header tương ứng. Bản tĩnh không bảo vệ nội dung trả phí.
 - Chỉ điền dữ liệu doanh nghiệp đã xác minh và được công khai trong `src/operator.json`. Không đưa hồ sơ riêng, địa chỉ cá nhân chưa được phép, khóa hoặc dữ liệu khách hàng lên GitHub. Sau khi có kênh hỗ trợ, thay thông báo tạm bằng đầu mối, thời hạn, quy trình tiếp nhận, nội dung chính sách đã được duyệt và cập nhật phiên bản. Bản đầy đủ có các đường dẫn `/#bao-mat`, `/#dieu-khoan`, `/#rui-ro`, `/#ho-tro`, `/#manga`.
 - `SOVANG_REVIEW_FILE=/duong-dan-ngoai-kho/review.json node scripts/check-commercial.mjs academy` kiểm tra thông tin công khai và tham chiếu quyết định nội bộ. Đổi `academy` thành `market` cho bản đầy đủ. Đây là bảng kiểm do dự án đề xuất, độc lập với build miễn phí. Mã thoát 1 nghĩa là còn thiếu mục hoặc hết hạn, không phải quyết định của cơ quan nhà nước. Không tự động cho phép bán khi lệnh thành công.
 - Hồ sơ riêng có hai khóa gốc `academy` và `market`. Mỗi mục bên dưới chứa `status` là `verified` hoặc `not-applicable`, `reference` dẫn đến biên bản nội bộ bao gồm lý do, phạm vi, người chịu trách nhiệm và bằng chứng, cùng ngày `reviewed` và `recheck` theo YYYY-MM-DD. Không ghi đường dẫn chứa bí mật. Công cụ chỉ kiểm tra hình thức. Bản bán cần được duyệt và đổi nội dung thử nghiệm riêng.

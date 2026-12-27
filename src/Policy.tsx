@@ -13,7 +13,7 @@ const names = {
   "ho-tro": "Hỗ trợ",
 };
 type Page = keyof typeof names;
-const version = "1.0 · 27/12/2026";
+const version = "1.1 · 27/12/2026";
 function page() {
   const key = window.location.hash.slice(1);
   return Object.hasOwn(names, key) ? (key as Page) : null;
@@ -47,9 +47,16 @@ function Device() {
     if (!data || (!data.goal && !data.ttl)) throw Error();
     return data;
   }
-  function erase() {
+  async function erase() {
     try {
-      if (clearLocal(window.localStorage)) {
+      const cleared = clearLocal(window.localStorage);
+      const result = await fetch("/api/plus?op=logout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+        signal: AbortSignal.timeout(8000),
+      });
+      if (result.ok && cleared) {
         window.location.reload();
         return;
       }
@@ -101,8 +108,9 @@ function Device() {
         <div className="erase">
           <b>Xóa dữ liệu Sổ Vàng trên trình duyệt này?</b>
           <p>
-            Kế hoạch, cài đặt và dữ liệu đang nhập trong thẻ này sẽ mất. Trang sẽ tải lại. Không xóa
-            tệp đã tải, nhật ký máy chủ hay dữ liệu trên thiết bị khác.
+            Hãy lưu mã khôi phục Plus trước. Bạn sẽ đăng xuất Plus, mất kế hoạch, cài đặt và dữ liệu
+            đang nhập trong thẻ này. Trang sẽ tải lại. Không xóa đơn hàng, tệp đã tải, nhật ký máy
+            chủ hay dữ liệu trên thiết bị khác.
           </p>
           <div className="row wrap">
             <button className="borderBtn" onClick={() => confirm(false)}>
@@ -171,8 +179,8 @@ function Privacy() {
       ) : (
         <>
           <p>
-            Kế hoạch và phép tính nằm trên thiết bị. Khi dùng các tính năng trực tuyến, trang vẫn
-            cần trao đổi dữ liệu kỹ thuật để kết nối và tải giá.
+            Kế hoạch, số liệu điền vào Excel và phép tính nằm trên thiết bị. Khi dùng các tính năng
+            trực tuyến, trang vẫn cần trao đổi dữ liệu kỹ thuật để kết nối và tải giá.
           </p>
           <Device />
           <section>
@@ -191,6 +199,32 @@ function Privacy() {
               Bạn có thể sửa kế hoạch trong Tích lũy, bỏ chọn lưu rồi áp dụng, hoặc xóa ở trên. Hãy
               đóng các thẻ khác khi dùng máy chung. Nếu từng dùng khóa API ở phiên bản cũ, hãy thu
               hồi hoặc đổi khóa tại nhà cung cấp.
+            </p>
+          </section>
+          <section>
+            <h3>Phiên Plus và đơn hàng</h3>
+            <p>
+              Khi chọn thử, cookie cần thiết ghi nhớ chế độ thử trong 24 giờ. Không tạo đơn, không
+              kết nối payOS. Kết thúc thử hoặc đăng xuất trong Plus để bỏ cookie.
+            </p>
+            <p>
+              Nếu mở bán, mã khôi phục được tạo trên máy và gửi khi đặt đơn hoặc khôi phục. Máy chủ
+              lưu bản băm, mã đơn, số tiền, thời gian, phiên bản điều khoản, liên kết và trạng thái
+              giao dịch trong cơ sở dữ liệu Neon để cấp quyền, đối soát và hỗ trợ. Cookie phiên tối
+              đa 30 ngày. Đăng xuất chỉ kết thúc phiên trên máy này.
+            </p>
+            <p>
+              Khi đặt đơn, payOS nhận mã đơn, số tiền, tên gói và địa chỉ quay lại. Ngân hàng và
+              payOS có thể xử lý dữ liệu giao dịch theo chính sách riêng. Máy chủ nhận thông báo
+              thanh toán để kiểm tra, không ghi toàn bộ thông báo hay số tài khoản vào bảng đơn
+              hàng. Đừng nhập OTP hoặc thông tin thẻ trên Sổ Vàng.
+            </p>
+            <p>
+              {operator.orderRetention ||
+                "Chưa mở bán khi chưa công bố thời hạn và nơi lưu dữ liệu đơn hàng."}{" "}
+              Bạn có thể bỏ qua Plus và dùng các mục miễn phí. Để yêu cầu truy cập, sửa hoặc xóa dữ
+              liệu thuộc phạm vi xử lý, xem <a href="#ho-tro">hỗ trợ</a>. Một số chứng từ có thể cần
+              lưu theo luật.
             </p>
           </section>
           <section>
@@ -258,16 +292,41 @@ function Terms() {
       <section>
         <h3>Phạm vi sử dụng</h3>
         <p>
-          Sổ Vàng bản thử nghiệm dành cho người trưởng thành tại Việt Nam muốn tự học và tính thử.
-          Ứng dụng không nhận tiền, giữ tài sản, nhận hoặc chuyển lệnh, môi giới, mua bán vàng hay
-          quản lý danh mục.
+          Sổ Vàng dành cho người trưởng thành tại Việt Nam muốn tự học và tính thử. Ứng dụng không
+          nhận vốn đầu tư, giữ tài sản, chuyển lệnh, môi giới, mua bán vàng hay quản lý danh mục.
         </p>
         <p>
-          Không có gói trả phí, đặt hàng, thanh toán hoặc tự động gia hạn. Không cần thẻ ngân hàng
-          hoặc mã OTP. Bạn có thể ngừng sử dụng bất cứ lúc nào và{" "}
-          <a href="#bao-mat">xem quyền dữ liệu</a>.
+          {academy
+            ? "Bản học tập này miễn phí, không có đặt hàng hay thanh toán."
+            : "Các tính năng cơ bản miễn phí. Nếu màn hình Plus ghi dùng thử, bạn không bị thu tiền và phiên thử không tự chuyển thành đơn."}{" "}
+          Bạn có thể dừng sử dụng và <a href="#bao-mat">xem quyền dữ liệu</a>.
         </p>
       </section>
+      {!academy && (
+        <section>
+          <h3>Sổ Vàng Plus · V1</h3>
+          <p>
+            Khi mở bán, tổng giá 19.000 ₫ cho một người, trả một lần qua payOS, không tự gia hạn.
+            Quyền dùng bản V1 trực tuyến không đặt hạn định kỳ, gồm ba công cụ, 16 câu thực hành và
+            sổ Excel tải về để sử dụng cá nhân. Không bao gồm các phiên bản sau. Cần trình duyệt
+            hiện đại, Internet và phần mềm bảng tính tương thích để mở tệp.
+          </p>
+          <p>
+            Kiểm tra giá, thông tin người bán và lưu mã khôi phục trước khi xác nhận. Bạn có thể hủy
+            trước khi trả. Máy chủ mở quyền khi xác minh đủ tiền. Nếu chưa thấy, quay lại Plus để
+            kiểm tra đơn hoặc khôi phục bằng mã riêng. Không chia sẻ mã, bán lại hoặc phân phối lại
+            gói.
+          </p>
+          <p>
+            Nếu đã trả trùng, không nhận quyền hoặc nội dung không đúng mô tả, gửi mã đơn và thời
+            điểm qua <a href="#ho-tro">kênh hỗ trợ riêng</a>. Người bán đối soát, sửa lỗi hoặc hoàn
+            phần thu thừa, hoàn tiền khi không cung cấp được gói và giải quyết các trường hợp khác
+            theo quy định. Khi hoàn toàn bộ phí, quyền trực tuyến của đơn đó kết thúc.{" "}
+            {operator.refundPolicy ||
+              "Thời hạn phản hồi và quy trình hoàn tiền phải được công bố trước khi mở bán."}
+          </p>
+        </section>
+      )}
       <section>
         <h3>Số liệu và quyết định</h3>
         <p>
@@ -356,7 +415,7 @@ function Support() {
           Xem <a href="#bao-mat">quyền riêng tư và dữ liệu</a>. Với sự cố dịch vụ, ghi lại thời gian
           theo giờ Việt Nam, tính năng, vấn đề và mong muốn xử lý. Chỉ gửi qua kênh riêng đã được
           công bố những thông tin tối thiểu cần thiết để xác minh và phản hồi. Không gửi mật khẩu,
-          OTP, số tài khoản hoặc ảnh giấy tờ.
+          mã khôi phục, OTP, số tài khoản hoặc ảnh giấy tờ.
         </p>
         <p>
           Việc đọc hướng dẫn này không tạo yêu cầu. Bạn có thể liên hệ cơ quan có thẩm quyền để được
@@ -396,7 +455,8 @@ export default function Policy({ returnHash = "" }: { returnHash?: string }) {
     <Modal key={key} title={names[key]} close={close}>
       <div className="policy">
         <small>
-          Sổ Vàng · Miễn phí · <span className="whitespace-nowrap">Bản {version}</span>
+          Sổ Vàng · {academy && "Miễn phí · "}{" "}
+          <span className="whitespace-nowrap">Bản {version}</span>
         </small>
         <div className="policyMenu">
           {Object.entries(names).map(([slug, title]) => (

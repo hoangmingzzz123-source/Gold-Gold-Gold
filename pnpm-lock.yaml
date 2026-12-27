@@ -11,6 +11,15 @@ importers:
       '@fontsource-variable/manrope':
         specifier: ^6.0.0
         version: 6.0.0
+      '@neondatabase/serverless':
+        specifier: 1.2.2
+        version: 1.2.2
+      '@payos/node':
+        specifier: 2.0.6
+        version: 2.0.6
+      fflate:
+        specifier: 0.8.4
+        version: 0.8.4
       lucide-react:
         specifier: ^1.96.0
         version: 1.96.0(@types/react@19.2.14)(react@19.2.4)
@@ -21,6 +30,9 @@ importers:
         specifier: ^19.0.0
         version: 19.2.4(react@19.2.4)
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: 0.6.4
+        version: 0.6.4
       '@tailwindcss/vite':
         specifier: ^4.0.0
         version: 4.2.2(vite@8.1.7(@types/node@22.19.17)(jiti@2.6.1))
@@ -50,6 +62,9 @@ importers:
         version: 8.1.7(@types/node@22.19.17)(jiti@2.6.1)
 
 packages:
+
+  '@electric-sql/pglite@0.6.4':
+    resolution: {integrity: sha512-iRuBmkwJ0/vjJ9YQDJC1kk5s1eZI+hiNE9bvLXF7FaO0nvLyYc31l4sek+oDmBkBYz8rJp/XK6gg3SnTdNs0vQ==}
 
   '@emnapi/core@1.11.1':
     resolution: {integrity: sha512-RSvbQmHzdKzNsLYa/wHrbc3KN4sYLKAdPZxqiM2HATqv/SBk2/ENSHpvXGaLOMcsAyz0poEGqkmmKYG3OWiJEQ==}
@@ -84,6 +99,10 @@ packages:
     peerDependencies:
       '@emnapi/core': ^1.7.1
       '@emnapi/runtime': ^1.7.1
+
+  '@neondatabase/serverless@1.2.2':
+    resolution: {integrity: sha512-Zkq+/V9o34IKntqe8c0JMjxQ+MLF/t695x4IXHMKchHk/rn8rqpC1oZ3qouh1UFMDr/nRlrCtSlcsaxTmeclJg==}
+    engines: {node: '>=19.0.0'}
 
   '@oxc-project/types@0.139.0':
     resolution: {integrity: sha512-r9gHphtCs+1M7J0pw6Sn/hh/Wpa/iQrOOkrNAlVLF/gHq+/CJmHIWKKUUhdWjcD6CIa8idarspCsASiXCXvFUw==}
@@ -209,6 +228,9 @@ packages:
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
+
+  '@payos/node@2.0.6':
+    resolution: {integrity: sha512-NPJWzknZwd19xJlndkHoauH4nOPH0f2Uz+JYNG6k45e0aMq65Mj6aS6xPpFx5xDegSa4tmG1B1Gxc9RdEgu5cg==}
 
   '@rolldown/binding-android-arm64@1.1.8':
     resolution: {integrity: sha512-yBy+BGoNYRh7qdsPTT8fj9nSrwEB/2LkIY9s0s9/PCsTNbrmJi0G0jS3PKJQ5NEbjnjbzkHqT7SN1ubuAykZ9w==}
@@ -452,6 +474,9 @@ packages:
       picomatch:
         optional: true
 
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
+
   fsevents@2.3.3:
     resolution: {integrity: sha512-5xoDfX+fL7faATnagmWPpbFtwh/R77WmMMqqHGS65C3vvB0YHrgF+B1YmZ3441tMj5n63k0212XNoJwzlhffQw==}
     engines: {node: ^8.16.0 || ^10.6.0 || >=11.0.0}
@@ -674,6 +699,8 @@ packages:
 
 snapshots:
 
+  '@electric-sql/pglite@0.6.4': {}
+
   '@emnapi/core@1.11.1':
     dependencies:
       '@emnapi/wasi-threads': 1.2.2
@@ -717,6 +744,8 @@ snapshots:
       '@emnapi/runtime': 1.11.1
       '@tybys/wasm-util': 0.10.4
     optional: true
+
+  '@neondatabase/serverless@1.2.2': {}
 
   '@oxc-project/types@0.139.0': {}
 
@@ -776,6 +805,8 @@ snapshots:
 
   '@oxfmt/binding-win32-x64-msvc@0.76.0':
     optional: true
+
+  '@payos/node@2.0.6': {}
 
   '@rolldown/binding-android-arm64@1.1.8':
     optional: true
@@ -932,6 +963,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  fflate@0.8.4: {}
 
   fsevents@2.3.3:
     optional: true
