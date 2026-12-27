@@ -11,9 +11,15 @@ Mở [Hana & Bông](https://gold-gold-gold-psi.vercel.app/#manga) trong **Kiến
 
 ## Sổ Vàng Plus · V1
 
-Mở [Plus](https://gold-gold-gold-psi.vercel.app/#plus) từ thanh đầu trang. Gói dự kiến **19.000 ₫ mua một lần**, không gia hạn. Bản thử 24 giờ có 4 đường giá vàng trong 12 tháng, tính ngược mức góp, đo rủi ro thanh khoản và 4 câu mẫu. Bản đầy đủ cho phép nhập giá từng tháng, làm 16 câu có lời giải, ôn câu sai và tải sổ Excel 6 trang có công thức. Nếu có quà tặng, [nhập mã cá nhân](https://gold-gold-gold-psi.vercel.app/#gift) để mở trọn bộ V1 với giá 0 ₫. Tùy chọn điền số liệu vào sổ chạy ngay trên thiết bị.
+Mở [Plus](https://gold-gold-gold-psi.vercel.app/#plus) từ thanh đầu trang. Gói dự kiến **19.000 ₫ mua một lần**, không gia hạn. Bản thử 24 giờ có 4 đường giá vàng trong 12 tháng, tính ngược mức góp, đo rủi ro thanh khoản và 4 câu mẫu. Bản đầy đủ cho phép nhập giá từng tháng, đọc 30 tập, làm 100 câu có lời giải, ôn câu sai và tải sổ Excel 6 trang có công thức. Nếu có quà tặng, [nhập mã cá nhân](https://gold-gold-gold-psi.vercel.app/#gift) để mở trọn bộ V1 với giá 0 ₫. Tùy chọn điền số liệu vào sổ chạy ngay trên thiết bị.
 
 Xem [hướng dẫn vận hành và kiểm thử Plus](docs/PLUS.md) trước khi cấu hình payOS hoặc mở bán. Bản tĩnh học tập vẫn độc lập.
+
+## Sổ giao dịch và báo cáo
+
+Mở [Sổ của tôi](https://gold-gold-gold-psi.vercel.app/#so) hoặc vào Tích lũy. Ghi từng chiếc nhẫn hoặc lô cổ phiếu, thêm giá thu lại trong ngày và phí. Miễn phí ghi sổ, tính giá vốn bình quân, ẩn số liệu, mã hóa và sao lưu. Mặc định chưa lưu, tải lại trang sẽ mất nội dung. Trước khi rời máy, vào **Bảo mật → Bật lưu mã hóa → Bảo mật → Tải bản sao mã hóa**. Nếu mất mật khẩu thì không thể khôi phục. Không dùng mã Plus làm mật khẩu.
+
+V1 đầy đủ có thêm so tổ hợp bán vàng, báo cáo tháng và XIRR nếu đủ dữ liệu, mục tiêu và lịch nhắc, nhật ký giả định, so 1.000 đường giá. Giá trong sổ do bạn nhập. Ứng dụng không gửi thông báo giá nền. Gợi ý Phú Quý vẫn dựa trên **kế hoạch nhập riêng**. Xem [kế hoạch, cách kiểm thử và giới hạn](docs/KE-HOACH-PLUS.md).
 
 ## Tab Gợi ý
 
@@ -70,14 +76,14 @@ Bảng vàng tự tải lại mỗi 5 phút khi trang hiển thị. Giới hạn
 
 - Giá mua vàng của người dùng là giá cửa hàng bán ra. Giá thanh lý là giá cửa hàng mua vào. Lỗ khi giao dịch ngay bằng tiền mua trừ tiền bán cộng tổng phí. Tỷ lệ lỗ chia cho tiền mua trước phí. Tỷ lệ giá mua lại cần tăng để hòa vốn chia cho tiền bán trước phí. Giả định tổng phí nhập vào là cố định.
 - [Quy đổi](https://dost.haiphong.gov.vn/quan-ly-do-luong/h-o-lng-kim-hoan-1432.html) dùng 3,75 g/chỉ, 10 chỉ/lượng, 31,1034768 g/oz troy.
-- Mục tiêu mẫu có thể chỉnh sửa trong Tích lũy. Giới hạn giá là điều kiện nhỏ hơn nghiêm ngặt. Mức ưu tiên và chênh tối đa có tính cả dấu bằng. Chỉ xét 1 chỉ khi còn mục tiêu và biết ngân sách đủ trước phí. Thiếu dữ liệu, sai đơn vị, giá nhập tay, giá cũ, kho lưu, hai bảng không cùng thời điểm hay lỗi tải đều chặn gợi ý mua. Không chấm điểm dự đoán.
+- Mục tiêu mẫu có thể chỉnh sửa trong Tích lũy. Giới hạn giá là điều kiện nhỏ hơn nghiêm ngặt. Mức ưu tiên và chênh tối đa có tính cả dấu bằng. Xét 1 chỉ mỗi lần, hoặc nửa chỉ cuối khi chỉ còn thiếu 0,5 chỉ. Cần có mục tiêu còn thiếu và ngân sách đủ trước phí. Thiếu dữ liệu, sai đơn vị, giá nhập tay, giá cũ, kho lưu, hai bảng không cùng thời điểm hay lỗi tải đều chặn gợi ý mua. Không chấm điểm dự đoán.
 - Mô phỏng đặt 1 chỉ mỗi 7 ngày từ đầu khoảng có dữ liệu đầy đủ. Tính thanh lý toàn bộ vào ngày cuối theo giá mua vào. Không giả định mức phí, lãi tiền nhàn rỗi hoặc khả năng thực hiện trong từng ngày. Mô phỏng độc lập với sổ tích lũy.
 - [RSI](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/rsi) khởi tạo bằng 14 biến động đầu, sau đó làm mượt Wilder. Không gán 50 cho chuỗi phẳng. [SMA200](https://www.fidelity.com/learning-center/trading-investing/technical-analysis/technical-indicator-guide/sma) chỉ tính khi có 200 mốc. Không thay cửa sổ 200 bằng 30 ngày. Phạm vi biểu đồ cổ phiếu chỉ thay đổi phần nhìn. Chỉ báo dùng tối đa 250 bản ghi đã tải. Không dùng để phát lệnh giao dịch.
 - Khoảng lịch sử vàng bỏ hôm nay để tránh trộn giá chưa chốt. Nguồn trả 30 ngày có cả hôm nay có thể hiển thị 29/30. Không nội suy dữ liệu bị thiếu.
 
 ## Dữ liệu cá nhân
 
-Mở **Cài đặt** hoặc [Quyền riêng tư](https://gold-gold-gold-psi.vercel.app/#bao-mat) để xem và tải bản sao JSON hoặc xóa dữ liệu Sổ Vàng đã lưu trên trình duyệt. Tùy chọn lưu kế hoạch và hạn giá mặc định tắt cho người dùng mới. Dữ liệu đã lưu có thể đọc được nếu dùng chung trình duyệt. Bỏ chọn rồi áp dụng để xóa từng mục. Giá nhập tay chỉ nằm trong bộ nhớ của trang. Ứng dụng dọn cấu hình cũ landosol-settings khi mở. Hãy thu hồi khóa API từng dùng ở phiên bản cũ.
+Mở **Cài đặt** hoặc [Quyền riêng tư](https://gold-gold-gold-psi.vercel.app/#bao-mat) để xem và tải bản sao JSON hoặc xóa dữ liệu Sổ Vàng đã lưu trên trình duyệt. Bản sao tại Quyền riêng tư chỉ gồm kế hoạch và hạn giá. Tùy chọn lưu kế hoạch, đáp án manga Plus và hạn giá mặc định tắt. Các mục này có thể đọc được nếu dùng chung trình duyệt. Sổ giao dịch được sao lưu riêng bằng mật khẩu. Bỏ chọn rồi áp dụng để xóa từng mục. Giá nhập tay ở bảng giá chỉ nằm trong bộ nhớ trang. Ứng dụng dọn cấu hình cũ landosol-settings khi mở. Hãy thu hồi khóa API từng dùng ở phiên bản cũ.
 
 Việc chọn bài học chạy trên thiết bị, không nhập khóa API cá nhân. Khi người dùng chủ động cho phép và bấm tải tỷ giá trên bản đầy đủ, trình duyệt gọi thẳng ExchangeRate-API một lần, không gửi giá trị ô nhập. Có thể nhập tay để bỏ qua. Kênh yêu cầu riêng và thời hạn lưu nhật ký cần được chủ ứng dụng xác nhận. Xem [Điều khoản](https://gold-gold-gold-psi.vercel.app/#dieu-khoan), [Rủi ro](https://gold-gold-gold-psi.vercel.app/#rui-ro) và [Hỗ trợ](https://gold-gold-gold-psi.vercel.app/#ho-tro).
 
@@ -98,4 +104,4 @@ Mở **Xem chi tiết → Kiểm tra lịch sử** ở kết quả cổ phiếu 
 
 ## Hình minh họa và chuyển động
 
-Bốn cảnh chợ vàng, kho tích lũy, đài quan sát và thư viện dùng ảnh WebP riêng. Hai tệp poses.webp và items.webp chứa 9 biểu cảm cùng 16 vật phẩm. Guide hiển thị lời thoại động bằng chữ. Mỗi thẻ cổ phiếu có đá quý trang trí theo mã. Xem dấu và số phần trăm để biết chiều biến động. Giao diện tuân theo cài đặt giảm chuyển động của thiết bị.
+Sáu tệp story-1.webp đến story-6.webp chứa 72 khung minh họa mới, mỗi hàng là một tập. Bốn cảnh chợ vàng, kho tích lũy, đài quan sát và thư viện dùng ảnh WebP riêng. Hai tệp poses.webp và items.webp chứa 9 biểu cảm cùng 16 vật phẩm. Guide hiển thị lời thoại động bằng chữ. Mỗi thẻ cổ phiếu có đá quý trang trí theo mã. Xem dấu và số phần trăm để biết chiều biến động. Giao diện tuân theo cài đặt giảm chuyển động của thiết bị.

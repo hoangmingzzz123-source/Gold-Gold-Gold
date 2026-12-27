@@ -13,6 +13,8 @@ import {
 import Guide, { Item } from "./Guide";
 import { money } from "./finance";
 import type { Workbook } from "./labs";
+import Manga, { type Story } from "./Manga";
+import Experiments from "./Experiments";
 import Workshop from "./Workshop";
 import seller from "./operator.json";
 
@@ -126,7 +128,7 @@ function Purchase({ state, run, busy }: { state: State; run: Run; busy: boolean 
         </div>
         <p>
           Thử 3 công cụ với 4 đường giá mẫu và 4 câu đố trong 24 giờ. Không tạo đơn, không cần thẻ.
-          Bản đầy đủ có thêm 12 câu đố, đường giá tự nhập và sổ Excel.
+          Bản đầy đủ có 100 câu đố, 30 tập manga, sổ Excel, báo cáo tháng và mô phỏng rủi ro.
         </p>
         <button className="solid" disabled={busy} onClick={() => run("trial")}>
           Dùng thử miễn phí <ArrowRight />
@@ -321,6 +323,82 @@ function Preview() {
     </section>
   );
 }
+function Library({ stories }: { stories: Story[] }) {
+  const key = "sv-study-v1";
+  const [error, fail] = useState(false);
+  const [initial] = useState(() => {
+    try {
+      const data = JSON.parse(localStorage.getItem(key) || "null");
+      if (
+        data &&
+        typeof data === "object" &&
+        !Array.isArray(data) &&
+        Object.entries(data).every(
+          ([k, v]) =>
+            Number.isInteger(+k) &&
+            +k >= 0 &&
+            +k < 30 &&
+            (v === 0 || v === 1 || (+k < 3 && v === 2)),
+        )
+      )
+        return data as Record<number, number>;
+    } catch {}
+    return null;
+  });
+  const [saved, set] = useState(initial ?? {});
+  const [remember, allow] = useState(!!initial);
+  function persist(value: boolean, next: Record<number, number>) {
+    set(next);
+    try {
+      if (value) localStorage.setItem(key, JSON.stringify(next));
+      else if (remember) localStorage.removeItem(key);
+      allow(value);
+      fail(false);
+    } catch {
+      fail(true);
+    }
+  }
+  return (
+    <div className="study stack">
+      <label className="bkCheck">
+        <input
+          type="checkbox"
+          checked={remember}
+          onChange={(e) => persist(e.target.checked, saved)}
+        />
+        Lưu đáp án manga trên máy · Bỏ chọn để xóa bản lưu
+      </label>
+      {error && <p role="alert">Không cập nhật được bộ nhớ. Kiểm tra quyền lưu của trình duyệt.</p>}
+      <Manga extra={stories} saved={saved} record={(next) => persist(remember, next)} />
+    </div>
+  );
+}
+function Studio({ book }: { book: Workbook }) {
+  const [area, change] = useState(0);
+  return (
+    <>
+      <div role="navigation" className="plusJump" aria-label="Khu vực Plus">
+        {["Thực hành", "Manga · 30 tập", "Mô phỏng"].map((t, i) => (
+          <button key={t} onClick={() => change(i)} aria-pressed={area === i}>
+            <Item id={[4, 7, 13][i]} />
+            {t}
+          </button>
+        ))}
+        <a href="#so">
+          <Item id={1} />
+          Sổ của tôi
+        </a>
+      </div>
+      <div hidden={area !== 0} className="stack">
+        <Workshop book={book} trial={false} />
+      </div>
+      <div hidden={area !== 1}>{book.stories && <Library stories={book.stories} />}</div>
+      <div hidden={area !== 2}>
+        <Experiments />
+      </div>
+    </>
+  );
+}
 export default function Plus() {
   const [state, set] = useState<State>();
   const [busy, wait] = useState(true);
@@ -406,7 +484,7 @@ export default function Plus() {
       {state &&
         (book ? (
           <>
-            <Workshop book={book} trial={trial} />
+            {trial ? <Workshop book={book} trial /> : <Studio book={book} />}
             <div className="between wrap plusAccount">
               <small>
                 {trial
@@ -472,8 +550,18 @@ export default function Plus() {
                 ],
                 [
                   7,
-                  "16 câu đố có lời giải",
+                  "30 tập manga và 100 câu có lời giải",
                   "Làm lại riêng những câu sai. Mỗi đáp án đều có cách tính hoặc lý do.",
+                ],
+                [
+                  4,
+                  "Sổ giao dịch Plus",
+                  "So cách bán đủ tiền, theo dõi mục tiêu và xem kết quả tháng sau khi tách tiền góp.",
+                ],
+                [
+                  13,
+                  "So 1.000 kịch bản giá",
+                  "Thử ba cách mua với cùng ngân sách. Xem mức giảm và tần suất hụt vốn trong mô phỏng.",
                 ],
                 [
                   4,
@@ -497,8 +585,8 @@ export default function Plus() {
                 <ShieldCheck /> Bạn vẫn có thể dùng miễn phí
               </h2>
               <p>
-                <Check /> Bảng giá, kế hoạch tích lũy và <a href="#manga">6 tập truyện</a> vẫn mở
-                cho mọi người.
+                <Check /> <a href="#so">Sổ giao dịch cơ bản</a>, mã hóa, sao lưu, bảng giá, kế hoạch
+                tích lũy và <a href="#manga">6 tập truyện</a> vẫn mở cho mọi người.
               </p>
               <p>
                 <Check /> Số liệu thực hành và đáp án chỉ xử lý trên thiết bị. Có thể thay đổi ví dụ

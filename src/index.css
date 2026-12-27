@@ -6,6 +6,7 @@
 @import "./reader.css";
 @import "./policy.css";
 @import "./plus.css";
+@import "./journal.css";
 @source './*.tsx';
 
 @theme {

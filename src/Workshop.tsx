@@ -409,6 +409,27 @@ function Risk({ capture }: { capture: Capture }) {
   );
 }
 function Practice({ cases }: { cases: Case[] }) {
+  const [start, select] = useState(0);
+  return (
+    <>
+      {cases.length > 10 && (
+        <label>
+          Bộ câu hỏi
+          <select value={start} onChange={(e) => select(Number(e.target.value))}>
+            {Array.from({ length: Math.ceil(cases.length / 10) }, (_, i) => (
+              <option key={i} value={10 * i}>
+                Bộ {i + 1} · Câu {10 * i + 1}–{10 * i + 10}
+              </option>
+            ))}
+            <option value="-1">Toàn bộ {cases.length} câu</option>
+          </select>
+        </label>
+      )}
+      <Round key={start} cases={start === -1 ? cases : cases.slice(start, start + 10)} />
+    </>
+  );
+}
+function Round({ cases }: { cases: Case[] }) {
   const [pack, setPack] = useState(cases);
   const [i, step] = useState(0);
   const [answer, choose] = useState<number>();
@@ -584,7 +605,7 @@ export default function Workshop({ book, trial }: { book: Workbook; trial: boole
             Trong Plus V1
           </h2>
           <p>
-            Thay 12 mức giá vàng bằng số liệu riêng, làm thêm 12 câu có lời giải và tải sổ Excel 6
+            Thay 12 mức giá vàng bằng số liệu riêng, làm thêm 96 câu có lời giải và tải sổ Excel 6
             trang. Nếu có quà tặng, nhập mã ở đầu trang để mở trọn bộ.
           </p>
         </section>

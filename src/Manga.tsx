@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { ArrowRight, Check, ChevronLeft, ChevronRight, ExternalLink, Star } from "lucide-react";
 import { Item } from "./Guide";
 
-type Story = {
+export type Story = {
   title: string;
   theme: string;
   panels: [string, string, string][];
@@ -14,7 +14,7 @@ type Story = {
   url: string;
 };
 
-const stories: Story[] = [
+const baseStories: Story[] = [
   {
     title: "Chiếc nhẫn vừa mua",
     theme: "Chênh lệch mua bán",
@@ -179,9 +179,18 @@ const stories: Story[] = [
   },
 ];
 
-export default function Manga() {
+export default function Manga({
+  extra = [],
+  saved = {},
+  record,
+}: {
+  extra?: Story[];
+  saved?: Record<number, number>;
+  record?: (picks: Record<number, number>) => void;
+} = {}) {
+  const stories = [...baseStories, ...extra];
   const [chapter, setChapter] = useState(0);
-  const [picks, pick] = useState<Record<number, number>>({});
+  const [picks, pick] = useState<Record<number, number>>(saved);
   const top = useRef<HTMLHeadingElement>(null);
   const story = stories[chapter],
     choice = picks[chapter];
@@ -206,6 +215,23 @@ export default function Manga() {
           <Star fill="currentColor" /> {score}/{stories.length}
         </span>
       </div>
+      {extra.length > 0 && (
+        <div className="journey" role="status">
+          <b>
+            {score >= 30
+              ? "Học giả vương quốc"
+              : score >= 15
+                ? "Thủ thư bạc"
+                : score >= 6
+                  ? "Nhà thám hiểm"
+                  : score
+                    ? "Mầm tri thức"
+                    : "Sưu tầm huy hiệu cùng Bông"}
+          </b>{" "}
+          {score < 30 && " · Mốc tiếp theo " + [1, 6, 15, 30].find((n) => n > score) + " câu đúng"}
+          <progress value={score} max={stories.length} />
+        </div>
+      )}
       <div className="readerBar">
         <button
           aria-label="Tập trước"
@@ -230,6 +256,7 @@ export default function Manga() {
       </div>
       <ol
         className="strip"
+        data-extra={chapter >= 6 || undefined}
         key={chapter}
         data-book={Math.floor(chapter / 3) + 1}
         aria-label={story.title}
@@ -240,7 +267,15 @@ export default function Manga() {
               className="cellArt"
               role="img"
               aria-label={alt}
-              style={{ backgroundPosition: i * 50 + "% " + (chapter % 3) * 50 + "%" }}
+              style={
+                chapter >= 6
+                  ? {
+                      backgroundImage:
+                        "url(/story-" + (1 + Math.floor((chapter - 6) / 4)) + ".webp)",
+                      backgroundPosition: i * 50 + "% " + (((chapter - 6) % 4) * 100) / 3 + "%",
+                    }
+                  : { backgroundPosition: i * 50 + "% " + (chapter % 3) * 50 + "%" }
+              }
             />
             <p className="line" data-who={who}>
               <b>{who}</b>
@@ -258,7 +293,11 @@ export default function Manga() {
               key={answer}
               aria-pressed={i === choice}
               data-ok={i === story.correct}
-              onClick={() => pick({ ...picks, [chapter]: i })}
+              onClick={() => {
+                const next = { ...picks, [chapter]: i };
+                pick(next);
+                record?.(next);
+              }}
             >
               {passed && i === choice && <Check />}
               {answer}

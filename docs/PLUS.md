@@ -4,11 +4,18 @@ Gói học tập cho một người, 19.000 ₫ trả một lần, không tự g
 
 ## Trải nghiệm và nội dung
 
-- Tại `/#plus`, thử trước một câu hỏi. Chọn dùng thử để mở ba công cụ, bốn đường giá mẫu và bốn câu đố trong 24 giờ trên trình duyệt. Chỉ phiên có quyền trả phí hoặc quà tặng mới tải được Excel qua API, nhận đủ 16 câu và có phần chỉnh giá từng tháng. Có thể kết thúc và mở lại. Chế độ này miễn phí, không tạo đơn hay gọi payOS. Cookie thử không có giá trị ở chế độ bán.
+- Tại `/#plus`, thử trước một câu hỏi. Chọn dùng thử để mở ba công cụ, bốn đường giá mẫu và bốn câu đố trong 24 giờ trên trình duyệt. Chỉ phiên có quyền trả phí hoặc quà tặng mới tải được Excel qua API, nhận đủ 100 câu và 24 tập bổ sung và có phần chỉnh giá từng tháng. Có thể kết thúc và mở lại. Chế độ này miễn phí, không tạo đơn hay gọi payOS. Cookie thử không có giá trị ở chế độ bán.
 - Mua vàng so cùng số vốn ban đầu. Mua hết lô đủ tiền ngay tháng đầu hoặc cho phép chi lũy kế k/12 vốn tại tháng k. Giá trị cuối mỗi kỳ bằng lượng nắm giữ nhân giá thu lại cộng tiền chưa chi. Bốn đường giá hư cấu, không dự báo thị trường. Mô hình chưa tính lãi của tiền mặt hay phí khác.
 - Mục tiêu dùng lãi suất năm hiệu dụng quy đổi sang tháng và tiền góp cuối kỳ. Kiểm tra mức góp bằng cách cộng dồn từng tháng. Cú sốc tách giá trị sau biến động khỏi tiền mặt có thể chi ngay. Xem [công cụ lãi kép](https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator) và [tác động của chi phí](https://www.investor.gov/introduction-investing/investing-basics/investment-products/understanding-fees).
-- Bài tập có 16 câu và lượt luyện phần sai. Có thể lưu bản in ba bài hoặc tải Excel có sẵn 6 trang và 221 công thức. Để cập nhật tệp mẫu chạy `python scripts/workbook.py` với openpyxl và kiểm thử lại. Trình duyệt dùng fflate khi người dùng yêu cầu ghi số liệu vào bản sao. Dữ liệu đầu vào không đi qua API. Mở bằng phần mềm hỗ trợ tự tính lại công thức Excel.
+- Bài tập có 100 câu chia 10 bộ cùng lượt luyện phần sai. Gồm 16 câu nền, 24 câu vận dụng theo truyện và 60 bài tính theo 15 dạng với 4 bộ dữ liệu. Có thể lưu bản in ba bài hoặc tải Excel có sẵn 6 trang và 221 công thức. Để cập nhật tệp mẫu chạy `python scripts/workbook.py` với openpyxl và kiểm thử lại. Trình duyệt dùng fflate khi người dùng yêu cầu ghi số liệu vào bản sao. Dữ liệu đầu vào không đi qua API. Mở bằng phần mềm hỗ trợ tự tính lại công thức Excel.
 - Bản mẫu và mã nguồn ở kho công khai. Việc xác minh quyền chỉ bảo vệ dịch vụ trực tuyến. Nếu bán nội dung độc quyền, quản lý học liệu và tệp gốc riêng trong quy trình triển khai bảo mật, thay các mẫu trước khi đóng gói và không đẩy chúng lên GitHub công khai. Tệp khách đã tải không thể thu hồi từ xa.
+
+## Sổ, báo cáo và phân quyền
+
+- Mở `/#so`. Sổ cơ bản và chức năng lấy lại dữ liệu độc lập với trạng thái gói. Khi vào sổ và khi trở lại thẻ, GET `/api/plus?op=access` chỉ trả cờ quyền, không gửi nội dung sổ. Tính năng tính trên máy có thể bị sửa bởi người kiểm soát trình duyệt. Không coi việc ẩn giao diện là bảo vệ nội dung độc quyền.
+- Bản V1 đã mở bằng quà hoặc đơn hợp lệ dùng cùng tính năng mới. Nội dung trọn bộ do API trả về, còn hình là tài nguyên công khai. Bản học tĩnh chỉ phân phối 6 tập đầu. Cần vừa kiểm tra đăng xuất vừa xác minh sổ và sao lưu không phụ thuộc cookie.
+- Đã cập nhật phiên bản điều khoản hiển thị và phiên bản khi tạo đơn thành 1.2. Trước khi bán thực tế, rà soát lại cả hai trường, giá, gói và các hồ sơ đang bỏ trống. Ghi lại ngày bản đã duyệt, lưu phiên bản điều khoản theo đơn.
+- Xem [phạm vi, giả định và kịch bản nghiệm thu](KE-HOACH-PLUS.md).
 
 ## Mã quà tặng cá nhân
 

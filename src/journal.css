@@ -1,0 +1,427 @@
+@layer components {
+  .bkBanner,
+  .bkHero {
+    isolation: isolate;
+    background: #252044 url("/vault.webp") right center/cover;
+    border: 2px solid #ffeece;
+    box-shadow:
+      0 3px 0 #d3a555,
+      0 12px 18px #39246412;
+    border-radius: 22px;
+    overflow: hidden;
+    position: relative;
+    padding: 22px 28px;
+    color: #fff;
+  }
+  .bkBanner:before,
+  .bkHero:before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(95deg, #191333f5 1%, #241647dd 38%, #341e4918 86%);
+    z-index: -1;
+  }
+  .bkBanner {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    text-decoration: none;
+  }
+  .bkBanner .itemArt {
+    width: 46px;
+  }
+  .bkBanner span {
+    flex: 1;
+    display: grid;
+    gap: 3px;
+  }
+  .bkBanner strong {
+    font-size: 21px;
+    font-weight: 850;
+  }
+  .bkBanner small,
+  .bkHero p {
+    color: #fff;
+  }
+  .bkBanner b {
+    background: #ffdf89;
+    color: #503614;
+    padding: 10px 16px;
+    border-radius: 30px;
+    white-space: nowrap;
+  }
+  .bkHero {
+    min-height: 165px;
+    background-image: url("/plus.webp");
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 7px;
+  }
+  .bkHero .kicker {
+    font-size: 12px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    color: #ffe6a0;
+  }
+  .bkHero h1 {
+    color: white;
+  }
+  .bkHero .borderBtn {
+    margin-top: 6px;
+  }
+  .journal.shell {
+    max-width: 1050px;
+    padding-bottom: 120px;
+  }
+  .bkTop .borderBtn {
+    padding: 7px 12px;
+    font-size: 13px;
+  }
+  .bkTabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bkTabs button {
+    background: white;
+    border-radius: 14px;
+    padding: 11px 4px;
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    box-shadow: 0 2px 0 #d9d2f1;
+    border: 1px solid var(--line);
+  }
+  .bkTabs button[aria-pressed="true"] {
+    color: white;
+    background: linear-gradient(#8668ce, #64469f);
+    border-color: #63489f;
+  }
+  .bkTabs button svg {
+    width: 15px;
+    color: #bb7312;
+  }
+  .bkTabs button[aria-pressed="true"] svg {
+    color: #ffd787;
+  }
+  .bkItem {
+    padding: 16px 18px;
+    background: linear-gradient(110deg, #f7f5ff, #fff);
+    border: 1px solid #e2dcf6;
+    border-radius: 18px;
+    overflow-wrap: anywhere;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .bkItem h3 {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+    font-size: 16px;
+  }
+  .bkPair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+  .bkCheck {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .bkCheck input[type="checkbox"] {
+    width: 18px;
+    min-height: 18px;
+    flex: none;
+    accent-color: var(--pine);
+  }
+  .journal summary,
+  .bkItem summary {
+    font-weight: 750;
+    cursor: pointer;
+    color: var(--pine);
+    font-size: 14px;
+    padding: 9px 0;
+  }
+  .journal details .link {
+    display: flex;
+    text-align: left;
+  }
+  .journal input,
+  dialog input,
+  .journal select {
+    width: 100%;
+    max-width: 100%;
+    font-size: 16px;
+  }
+  .journal progress,
+  .study progress {
+    width: 100%;
+    accent-color: var(--pine);
+  }
+  .journal .card {
+    min-width: 0;
+  }
+  .journal .labResults strong {
+    font-size: clamp(16px, 2vw, 20px);
+  }
+  .journal .link {
+    white-space: normal;
+  }
+  .quick .bkRecord {
+    color: #604a97;
+    font-size: 14px;
+    gap: 6px;
+    margin: 0 auto;
+  }
+  .bkItem .link {
+    justify-self: start;
+  }
+  .bkItem .between > b {
+    font-size: 13px;
+    border: 1px solid #e8dcf8;
+    padding: 4px 9px;
+    border-radius: 14px;
+    background: white;
+  }
+  .plusPage [hidden] {
+    display: none !important;
+  }
+  .plusJump {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .plusJump button,
+  .plusJump a {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 50px;
+    border-radius: 17px;
+    background: #fff;
+    border: 1px solid #dbd1f2;
+    box-shadow: 0 2px 0 #d7ceec;
+    gap: 8px;
+    font-weight: 800;
+    text-decoration: none;
+    color: #594386;
+  }
+  .plusJump button[aria-pressed="true"] {
+    background: #422f78;
+    color: white;
+  }
+  .journal .labInputs label {
+    min-width: 0;
+  }
+  .journal .card > .between label {
+    flex: 0 1 215px;
+  }
+  .journey {
+    padding: 15px;
+    background: #f5f2ff;
+    border-radius: 18px;
+  }
+  .journey b {
+    color: #423275;
+  }
+  .strip[data-extra] .cellArt {
+    background-size: 302% 403%;
+  }
+  .study .comic {
+    width: 100%;
+  }
+  @media (max-width: 840px) {
+    .bkTabs button {
+      flex-direction: column;
+      position: relative;
+      font-size: 12px;
+      gap: 4px;
+    }
+    .bkTabs button svg {
+      position: absolute;
+      top: 4px;
+      right: 5px;
+      width: 12px;
+      height: 12px;
+    }
+    .bkHero {
+      background-position: 70% center;
+    }
+  }
+  @media (max-width: 600px) {
+    .journal.shell {
+      gap: 13px;
+    }
+    .bkTop {
+      gap: 6px;
+    }
+    .bkTop .row {
+      gap: 5px;
+    }
+    .bkTop .borderBtn {
+      font-size: 12px;
+      padding: 6px 9px;
+    }
+    .bkHero {
+      min-height: 174px;
+      padding: 17px;
+      background-position: 72% center;
+    }
+    .bkHero:before {
+      background: linear-gradient(95deg, #201942ef 12%, #271b4cb8 54%, #201a4422);
+    }
+    .bkHero p {
+      max-width: 62%;
+      font-size: 12px;
+    }
+    .bkHero h1 {
+      font-size: 25px;
+    }
+    .journal .card {
+      padding: 15px;
+      gap: 14px;
+    }
+    .bkBanner {
+      padding: 14px;
+      gap: 8px;
+    }
+    .bkBanner .itemArt {
+      width: 30px;
+    }
+    .bkBanner b {
+      font-size: 12px;
+      padding: 8px;
+    }
+    .bkBanner strong {
+      font-size: 18px;
+    }
+    .bkBanner small {
+      font-size: 11px;
+    }
+    .bkTabs {
+      gap: 4px;
+    }
+    .bkTabs button {
+      font-size: 11px;
+      padding: 8px 0;
+      border-radius: 11px;
+    }
+    .bkTabs .itemArt {
+      width: 25px;
+    }
+    .bkPair {
+      gap: 9px;
+      align-items: end;
+    }
+    .bkPair label {
+      font-size: 12px;
+    }
+    .bkPair input,
+    .bkPair select {
+      padding-inline: 7px;
+    }
+    .bkItem {
+      padding: 13px;
+    }
+    .plusJump {
+      gap: 5px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .plusJump button,
+    .plusJump a {
+      font-size: 12px;
+      gap: 4px;
+      border-radius: 12px;
+    }
+    .plusJump .itemArt {
+      width: 22px;
+    }
+  }
+  @media (max-width: 390px) {
+    .bkPair {
+      grid-template-columns: 1fr;
+    }
+    .bkTabs button {
+      font-size: 10px;
+    }
+  }
+  @media print {
+    .plusJump {
+      display: none !important;
+    }
+    body:has(.journal) header,
+    .journal .bkTop,
+    .journal .bkHero,
+    .journal .bkTabs,
+    .journal .policyLinks,
+    .journal .noPaper,
+    .journal button,
+    .journal .portrait {
+      display: none !important;
+    }
+    main.journal.shell {
+      padding: 0;
+      width: 100%;
+    }
+    .journal .card {
+      box-shadow: none;
+    }
+  }
+}
+@layer components {
+  .study input,
+  .study select {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+  .study summary {
+    cursor: pointer;
+    font-weight: 800;
+    color: var(--pine);
+  }
+  .study details p {
+    margin-top: 10px;
+  }
+  .ruler {
+    position: relative;
+    background: #e8e3f7;
+    height: 9px;
+    margin: 10px 0;
+    border-radius: 8px;
+  }
+  .ruler > * {
+    position: absolute;
+    top: 0;
+    height: 100%;
+    border-radius: 9px;
+  }
+  .ruler span {
+    background: linear-gradient(90deg, #a68df8, #38b69e);
+  }
+  .ruler i {
+    background: #241935;
+    width: 2px;
+    height: 21px;
+    top: -6px;
+  }
+  .ruler b {
+    background: #6642ba;
+    border: 2px solid white;
+    box-shadow: 0 1px 4px #36216877;
+    width: 16px;
+    height: 16px;
+    top: -4px;
+    transform: translateX(-50%);
+  }
+}

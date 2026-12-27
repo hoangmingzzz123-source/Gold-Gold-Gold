@@ -13,7 +13,7 @@ const names = {
   "ho-tro": "Hỗ trợ",
 };
 type Page = keyof typeof names;
-const version = "1.1 · 27/12/2026";
+const version = "1.2 · 28/12/2026";
 function page() {
   const key = window.location.hash.slice(1);
   return Object.hasOwn(names, key) ? (key as Page) : null;
@@ -98,19 +98,22 @@ function Device() {
             </details>
           )}
           {(g || stored.ttl) && (
-            <small>
-              Bản sao JSON chỉ gồm các mục đã lưu. Tệp không mã hóa, hãy cất giữ cẩn thận.
-            </small>
+            <small>Tệp này chỉ gồm kế hoạch tích lũy và hạn giá. Tệp không mã hóa.</small>
           )}
         </>
       )}
+      <p>
+        Sao lưu sổ riêng tại <a href="#so">Sổ của tôi</a> → Bảo mật. Tệp này không bao gồm tiến độ
+        học.
+      </p>
       {ask ? (
         <div className="erase">
           <b>Xóa dữ liệu Sổ Vàng trên trình duyệt này?</b>
           <p>
-            Hãy giữ lại mã khôi phục hoặc mã quà tặng Plus trước. Bạn sẽ đăng xuất Plus, mất kế
-            hoạch, cài đặt và dữ liệu đang nhập trong thẻ này. Trang sẽ tải lại. Không xóa đơn hàng,
-            tệp đã tải, nhật ký máy chủ hay dữ liệu trên thiết bị khác.
+            Sao lưu sổ và giữ mã khôi phục hoặc mã quà tặng trước. Bạn sẽ đăng xuất Plus, mất sổ mã
+            hóa trên máy, đáp án manga đã lưu, kế hoạch, cài đặt và dữ liệu đang nhập trong thẻ này.
+            Trang sẽ tải lại. Không xóa đơn hàng, tệp đã tải, nhật ký máy chủ hay dữ liệu trên thiết
+            bị khác.
           </p>
           <div className="row wrap">
             <button className="borderBtn" onClick={() => confirm(false)}>
@@ -191,9 +194,17 @@ function Privacy() {
               máy chủ. Tải lại trang sẽ đặt lại phần chưa lưu.
             </p>
             <p>
-              Chỉ khi bạn chọn lưu, trình duyệt mới giữ kế hoạch hoặc hạn giá trong localStorage để
-              dùng lần sau, đến khi bạn bỏ lưu hoặc xóa dữ liệu. Dữ liệu này không mã hóa riêng.
-              Người dùng chung hồ sơ trình duyệt có thể đọc được.
+              Chỉ khi bạn chọn lưu, trình duyệt mới giữ kế hoạch, đáp án manga Plus hoặc hạn giá
+              trong localStorage để dùng lần sau, đến khi bạn bỏ lưu hoặc xóa dữ liệu. Dữ liệu này
+              không mã hóa riêng. Người dùng chung hồ sơ trình duyệt có thể đọc được.
+            </p>
+            <p>
+              Sổ giao dịch, mục tiêu riêng và nhật ký chỉ tồn tại trong thẻ hiện tại đến khi bạn bật
+              lưu mã hóa hoặc khôi phục tệp. Khi đó trình duyệt lưu bản mã hóa trong localStorage
+              đến khi bị xóa. Sổ tự khóa sau 5 phút không thao tác. Chúng tôi không nhận mật khẩu,
+              không có bản sao và không thể đặt lại mật khẩu. Xóa dữ liệu trang hoặc mất máy có thể
+              làm mất sổ. Đăng xuất Plus không xóa sổ. Hãy khóa sổ trước khi rời máy. Tệp CSV, bản
+              in và lịch nhắc không được ứng dụng mã hóa.
             </p>
             <p>
               Bạn có thể sửa kế hoạch trong Tích lũy, bỏ chọn lưu rồi áp dụng, hoặc xóa ở trên. Hãy
@@ -317,9 +328,11 @@ function Terms() {
           </p>
           <p>
             Khi mở bán, tổng giá 19.000 ₫ cho một người, trả một lần qua payOS, không tự gia hạn.
-            Quyền dùng bản V1 trực tuyến không đặt hạn định kỳ, gồm ba công cụ, 16 câu thực hành và
-            sổ Excel tải về để sử dụng cá nhân. Không bao gồm các phiên bản sau. Cần trình duyệt
-            hiện đại, Internet và phần mềm bảng tính tương thích để mở tệp.
+            Quyền dùng bản V1 trực tuyến không đặt hạn định kỳ, gồm công cụ thực hành, mô phỏng giả
+            định, so phương án thu tiền, báo cáo, mục tiêu, nhật ký, 30 tập truyện (gồm 6 tập miễn
+            phí), 100 câu thực hành (gồm câu ôn truyện) và sổ Excel tải về để sử dụng cá nhân. Không
+            bao gồm các phiên bản sau. Cần trình duyệt hiện đại, Internet và phần mềm bảng tính
+            tương thích để mở tệp.
           </p>
           <p>
             Kiểm tra giá, thông tin người bán và lưu mã khôi phục trước khi xác nhận. Bạn có thể hủy

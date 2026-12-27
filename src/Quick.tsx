@@ -27,6 +27,7 @@ import { evaluate, snapshot, validOrder, type Order, type Snapshot } from "./tim
 import { Modal } from "./Dialogs";
 
 interface Props {
+  log: (seed?: import("./Book").Seed) => void;
   goal: Goal;
   ttl: number;
   now: number;
@@ -34,7 +35,7 @@ interface Props {
   view: (kind: Order["kind"], code: string) => void;
 }
 
-export default function Quick({ goal, ttl, now, edit, view }: Props) {
+export default function Quick({ goal, ttl, now, edit, view, log }: Props) {
   const [kind, choose] = useState<Order["kind"]>("gold");
   const [sell, side] = useState(false);
   const [product, pick] = useState("PQ");
@@ -54,7 +55,7 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
   const name = gold ? catalog.find((q) => q.id === product)!.name : ticker;
   const min = gold ? 0.5 : 1,
     max = gold ? 10000 : 1000000;
-  const step = gold ? 1 : 100;
+  const step = gold ? 0.5 : 100;
   const changeQty = (v: string) => {
     change({ ...units, [kind]: v });
     report("");
@@ -193,6 +194,30 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
                 {suggest.source}
                 {suggest.when ? " · " + suggest.when + " (VN)" : ""}
               </small>
+              {!offline && (
+                <button
+                  type="button"
+                  className="subAct bkRecord"
+                  onClick={() =>
+                    log(
+                      sell
+                        ? undefined
+                        : {
+                            name,
+                            asset: kind,
+                            qty,
+                            ask:
+                              suggest.fresh && suggest.value
+                                ? Math.round(suggest.value / qty)
+                                : undefined,
+                          },
+                    )
+                  }
+                >
+                  <Item id={7} />
+                  {sell ? "Mở sổ để ghi bán" : "Ghi món đã mua"}
+                </button>
+              )}
               <button type="button" className="ask" onClick={() => show(true)}>
                 <ScrollText /> Xem chi tiết <ChevronRight />
               </button>
@@ -363,8 +388,8 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
                 : "Tính thử chi phí · Không khuyến nghị giao dịch"}
           </div>
           <div className="policyLinks">
-            <a href="#bao-mat">Quyền riêng tư</a> · <a href="#dieu-khoan">Điều khoản</a> ·{" "}
-            <a href="#rui-ro">Rủi ro</a>
+            <a href="#so">Sổ của tôi</a> · <a href="#bao-mat">Quyền riêng tư</a> ·{" "}
+            <a href="#dieu-khoan">Điều khoản</a> · <a href="#rui-ro">Rủi ro</a>
           </div>
         </section>
       </div>

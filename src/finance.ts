@@ -51,8 +51,15 @@ export function validGoal(g: Goal) {
     v === null || (Number.isSafeInteger(v) && v >= 0 && v <= 1e12);
   return (
     !!g &&
-    [1, 2, 3].includes(g.target) &&
-    (g.held === null || (Number.isInteger(g.held) && g.held >= 0 && g.held <= 3)) &&
+    typeof g.target === "number" &&
+    Number.isInteger(g.target * 2) &&
+    g.target > 0 &&
+    g.target <= 10000 &&
+    (g.held === null ||
+      (typeof g.held === "number" &&
+        Number.isInteger(g.held * 2) &&
+        g.held >= 0 &&
+        g.held <= 10000)) &&
     valid(g.budget) &&
     valid(g.cost) &&
     (g.cost === null || (!!g.held && g.cost > 0)) &&
@@ -65,6 +72,7 @@ export function validGoal(g: Goal) {
 export function isRecent(q: Quote, now: number, ttl: number) {
   return fresh(q.asOf, ttl, now) && dayVN(q.asOf) === dayVN(now);
 }
+export const stepQty = (g: Goal) => (g.target - (g.held ?? 0) === 0.5 ? 0.5 : 1);
 export function advise(q: Quote | undefined, g: Goal, now: number, ttl: number, failed = false) {
   const reply = (title: string, detail: string, ok = false) => ({ title, detail, ok });
   if (!validGoal(g)) return reply("Kiểm tra kế hoạch", "Các mốc giá hoặc số lượng chưa hợp lệ.");
@@ -109,15 +117,19 @@ export function advise(q: Quote | undefined, g: Goal, now: number, ttl: number, 
       "Đã khớp ngưỡng giá",
       "Điền số chỉ đã mua và ngân sách còn lại trước khi tính lượt tiếp theo.",
     );
-  if (g.budget < q.sell)
+  const qty = stepQty(g),
+    outlay = Math.round(q.sell * qty);
+  if (g.budget < outlay)
     return reply(
       "Chưa đủ ngân sách",
-      "Còn thiếu " + money(q.sell - g.budget) + " để mua 1 chỉ, chưa gồm phí.",
+      "Còn thiếu " + money(outlay - g.budget) + " để mua " + fmt(qty) + " chỉ, chưa gồm phí.",
     );
   return reply(
     q.sell <= g.priority ? "Đạt mức ưu tiên" : "Trong vùng theo dõi",
-    "Có thể cân nhắc 1 chỉ theo kế hoạch. Còn " +
-      money(g.budget - q.sell) +
+    "Có thể cân nhắc " +
+      fmt(qty) +
+      " chỉ theo kế hoạch. Còn " +
+      money(g.budget - outlay) +
       " trước phí. Kiểm tra lại giá và tình trạng còn hàng.",
     true,
   );

@@ -27,6 +27,8 @@ test("only known fields in the copy and only app storage deleted", () => {
     [goalKey, JSON.stringify({ ...data, token: "unknown" })],
     [ttlKey, "45"],
     [legacyKey, "private"],
+    ["sv-vault-v1", "encrypted"],
+    ["sv-study-v1", "answers"],
     ["unrelated", "keep"],
   ]);
   assert.deepEqual(readLocal(store(m)), { goal: data, ttl: 45, damaged: false });

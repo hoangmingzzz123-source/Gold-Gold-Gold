@@ -1,4 +1,5 @@
 import { Portrait, Item } from "./Guide";
+import type { Seed } from "./Book";
 import Quick from "./Quick";
 import { Hero, Board } from "./GoldBoard";
 import { Modal, Manual, Config } from "./Dialogs";
@@ -6,7 +7,7 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { Clock3, Info, Crown, Gem, RefreshCw, Settings2, ExternalLink } from "lucide-react";
 import { CalculatorPanel, PlanSummary, Portfolio, GoalEditor } from "./Planner";
 import { getGold, type GoldFeed } from "./market";
-import { dayVN, initial, isRecent, money, type Goal, type Quote } from "./finance";
+import { dayVN, initial, isRecent, money, fmt, stepQty, type Goal, type Quote } from "./finance";
 import { official, offline, sample, storedBoard } from "./data";
 import Learn from "./Learn";
 import Policy from "./Policy";
@@ -15,6 +16,7 @@ import Stocks from "./Stocks";
 import Chart from "./Chart";
 
 const Plus = import.meta.env.MODE === "academy" ? () => null : lazy(() => import("./Plus"));
+const Ledger = import.meta.env.MODE === "academy" ? () => null : lazy(() => import("./Book"));
 const nav = [
   ["Giá vàng", 1],
   ["Tích lũy", 5],
@@ -23,13 +25,19 @@ const nav = [
   ["Gợi ý", 15],
 ] as const;
 export default function App() {
+  const [visit, enter] = useState<{ seed?: Seed; version: number }>(() => ({
+    version: location.hash === "#so" ? 1 : 0,
+  }));
   const [page, go] = useState(() =>
-    !offline &&
-    (["#gift", "#plus"].includes(location.hash) || new URLSearchParams(location.search).has("plus"))
-      ? 5
-      : location.hash === "#manga"
-        ? 3
-        : 4,
+    location.hash === "#so"
+      ? 6
+      : !offline &&
+          (["#gift", "#plus"].includes(location.hash) ||
+            new URLSearchParams(location.search).has("plus"))
+        ? 5
+        : location.hash === "#manga"
+          ? 3
+          : 4,
   );
   const [stockCode, setStockCode] = useState("");
   const showBoard = page === 0 || page === 1;
@@ -150,6 +158,12 @@ export default function App() {
   const problem = actual === "PQ" ? error : boardError;
   useEffect(() => {
     const openReader = () => {
+      if (location.hash === "#so") {
+        enter((v) => ({ version: v.version + 1 }));
+        go(6);
+        window.scrollTo(0, 0);
+        return;
+      }
       if (location.hash === "#manga" || (!offline && ["#gift", "#plus"].includes(location.hash))) {
         go(["#gift", "#plus"].includes(location.hash) ? 5 : 3);
         window.scrollTo(0, 0);
@@ -159,11 +173,18 @@ export default function App() {
     return () => window.removeEventListener("hashchange", openReader);
   }, []);
   const jump = (n: number) => {
-    if (n === 5 || n === 3 || ["#manga", "#plus", "#gift"].includes(location.hash))
+    if (
+      n === 6 ||
+      n === 5 ||
+      n === 3 ||
+      ["#so", "#manga", "#plus", "#gift"].includes(location.hash)
+    )
       history.replaceState(
         history.state,
         "",
-        location.pathname + location.search + (n === 5 ? "#plus" : n === 3 ? "#manga" : ""),
+        location.pathname +
+          location.search +
+          (n === 6 ? "#so" : n === 5 ? "#plus" : n === 3 ? "#manga" : ""),
       );
     go(n);
     window.scrollTo({ top: 0 });
@@ -223,7 +244,7 @@ export default function App() {
               return (
                 <button
                   key={i}
-                  aria-current={i === page ? "page" : undefined}
+                  aria-current={i === (page === 6 ? 1 : page) ? "page" : undefined}
                   onClick={() => {
                     if (i === 2 && page !== 2) setStockCode("");
                     jump(i);
@@ -251,12 +272,27 @@ export default function App() {
           </div>
         </div>
       </header>
-      {page === 5 ? (
+      {visit.version > 0 && (
+        <Suspense fallback={page === 6 ? <main className="shell">Đang mở sổ…</main> : null}>
+          <Ledger
+            visit={visit.version}
+            active={page === 6}
+            today={dayVN(now)}
+            back={() => jump(1)}
+            seed={visit.seed}
+          />
+        </Suspense>
+      )}
+      {page === 6 ? null : page === 5 ? (
         <Suspense fallback={<main className="shell">Đang mở Plus…</main>}>
           <Plus />
         </Suspense>
       ) : page === 4 ? (
         <Quick
+          log={(seed) => {
+            enter((v) => ({ seed, version: v.version + 1 }));
+            jump(6);
+          }}
           goal={goal}
           ttl={ttl}
           now={now}
@@ -309,6 +345,16 @@ export default function App() {
               </button>
             )}
           </div>
+          {page === 1 && (
+            <a className="bkBanner" href="#so">
+              <Item id={5} />
+              <span>
+                <strong>Sổ của tôi</strong>
+                <small>Ghi từng món · Tính tiền cần bán · Xem báo cáo</small>
+              </span>
+              <b>Mở sổ →</b>
+            </a>
+          )}
           {offline && (
             <p className="alert">
               Bản xem thử với dữ liệu lưu ngày 26/12/2026. Không dùng để giao dịch.
@@ -382,7 +428,7 @@ export default function App() {
                   <div className="stack">
                     <section className="card stack">
                       <h2>
-                        <Item id={9} /> Điều kiện cho 1 chỉ
+                        <Item id={9} /> Điều kiện cho {fmt(stepQty(goal))} chỉ
                       </h2>
                       {quote &&
                         !error &&
@@ -415,11 +461,13 @@ export default function App() {
                             quote && quote.sell - quote.buy <= goal.gap,
                           ],
                           [
-                            "Ngân sách đủ 1 chỉ trước phí",
-                            quote && goal.budget !== null ? goal.budget >= quote.sell : undefined,
+                            "Ngân sách đủ " + fmt(stepQty(goal)) + " chỉ trước phí",
+                            quote && goal.budget !== null
+                              ? goal.budget >= Math.round(quote.sell * stepQty(goal))
+                              : undefined,
                           ],
                           [
-                            "Chưa đủ " + goal.target + " chỉ",
+                            "Chưa đủ " + fmt(goal.target) + " chỉ",
                             goal.held !== null ? goal.held < goal.target : undefined,
                           ],
                         ] as const
@@ -466,7 +514,7 @@ export default function App() {
           {page === 2 && <Stocks now={now} ttl={ttl} today={today} initialCode={stockCode} />}
           {page === 3 && !offline && (
             <button className="plusTease" onClick={() => jump(5)}>
-              <Crown /> Xưởng Plus · Thử tính với tiền của bạn <span>→</span>
+              <Crown /> Plus · 30 tập manga và 100 câu đố <span>→</span>
             </button>
           )}
           {page === 3 && <Learn />}
@@ -545,7 +593,7 @@ export default function App() {
           )}
         </Modal>
       )}
-      <Policy returnHash={page === 5 ? "#plus" : page === 3 ? "#manga" : ""} />
+      <Policy returnHash={page === 6 ? "#so" : page === 5 ? "#plus" : page === 3 ? "#manga" : ""} />
     </>
   );
 }

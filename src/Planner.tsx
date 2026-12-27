@@ -7,6 +7,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, ChevronDown, CircleHelp, SlidersHorizontal, Info } from "lucide-react";
 import {
   dayVN,
+  stepQty,
   fmt,
   initial,
   isRecent,
@@ -66,7 +67,7 @@ export function PlanSummary({
 }) {
   const ring = useRingHistory(!!q && !failed && q.check !== "manual", dayVN(now));
   const tip = evaluate(
-    { kind: "gold", code: "PQ", qty: 1, sell: false },
+    { kind: "gold", code: "PQ", qty: stepQty(goal), sell: false },
     { gold: failed ? undefined : q, history: ring.rows, checkingHistory: ring.loading },
     goal,
     ttl,
@@ -82,7 +83,7 @@ export function PlanSummary({
           <SlidersHorizontal />
         </button>
       </div>
-      <p className="planLabel">Nhẫn Phú Quý · Mục tiêu {goal.target} chỉ</p>
+      <p className="planLabel">Nhẫn Phú Quý · Mục tiêu {fmt(goal.target)} chỉ</p>
       <div className="planStats">
         <div>
           Giá bán dưới<b>{fmt(goal.limit)} ₫</b>
@@ -155,42 +156,42 @@ export function GoalEditor({
     <form className="stack" onSubmit={submit}>
       <p>
         Nhẫn Phú Quý 999.9 · Số tiền tính bằng đồng. Để trống nếu chưa biết số chỉ đã mua hoặc ngân
-        sách.
+        sách. Nhập theo bước 0,5 chỉ. Xét 1 chỉ mỗi lượt, riêng khi còn thiếu nửa chỉ sẽ xét 0,5
+        chỉ.
       </p>
       <div className="fields">
         <label>
           Mục tiêu
-          <select
+          <input
+            type="number"
             aria-label="Mục tiêu"
-            value={draft.target}
-            onChange={(e) => update({ target: +e.target.value })}
-          >
-            {[1, 2, 3].map((n) => (
-              <option key={n} value={n}>
-                {n} chỉ
-              </option>
-            ))}
-          </select>
+            min="0.5"
+            step="0.5"
+            max="10000"
+            inputMode="decimal"
+            required
+            defaultValue={Number.isFinite(draft.target) ? draft.target : ""}
+            onChange={(e) => update({ target: e.target.valueAsNumber })}
+          />
         </label>
         <label>
           Đã mua
-          <select
+          <input
+            type="number"
             aria-label="Đã mua"
-            value={draft.held ?? ""}
+            min="0"
+            step="0.5"
+            max="10000"
+            inputMode="decimal"
+            placeholder="Chưa nhập"
+            defaultValue={draft.held ?? ""}
             onChange={(e) =>
               update({
-                held: e.target.value === "" ? null : +e.target.value,
+                held: e.target.value === "" ? null : e.target.valueAsNumber,
                 cost: +e.target.value ? draft.cost : null,
               })
             }
-          >
-            <option value="">Chưa nhập</option>
-            {[0, 1, 2, 3].map((n) => (
-              <option key={n} value={n}>
-                {n} chỉ
-              </option>
-            ))}
-          </select>
+          />
         </label>
       </div>
       {(
@@ -259,12 +260,12 @@ export function Portfolio({
   return (
     <section className="card stack">
       <h2>
-        <Item id={5} /> Sổ tích lũy
+        <Item id={5} /> Kế hoạch nhẫn Phú Quý
       </h2>
       <div className="between">
         <span>Đã mua</span>
         <strong>
-          {held ?? "—"} / {target} chỉ
+          {held === null ? "—" : fmt(held)} / {fmt(target)} chỉ
         </strong>
       </div>
       {held !== null && <progress max={target} value={Math.min(held, target)} />}
@@ -287,7 +288,7 @@ export function Portfolio({
       <button className="solid" onClick={edit}>
         Cập nhật số liệu
       </button>
-      <small>Chỉ tính lượng vàng thuộc kế hoạch. Mô phỏng không tự ghi nhận giao dịch.</small>
+      <small>Gợi ý dùng số liệu ở đây. Sổ giao dịch riêng không tự thay đổi kế hoạch này.</small>
     </section>
   );
 }

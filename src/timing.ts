@@ -1,5 +1,6 @@
 import {
   advise,
+  stepQty,
   dayVN,
   fmt,
   isRecent,
@@ -197,9 +198,11 @@ function decide(o: Order, data: Snapshot, goal: Goal, ttl: number, now: number):
       details.push(limit + " Ưu tiên từ " + money(goal.priority) + "/chỉ trở xuống.");
       details.push(
         "Mục tiêu " +
-          goal.target +
-          " chỉ, xét 1 chỉ mỗi lượt. " +
-          (goal.held === null ? "Chưa nhập số chỉ đã mua." : "Đã mua " + goal.held + " chỉ.") +
+          fmt(goal.target) +
+          " chỉ, xét " +
+          fmt(stepQty(goal)) +
+          " chỉ mỗi lượt. " +
+          (goal.held === null ? "Chưa nhập số chỉ đã mua." : "Đã mua " + fmt(goal.held) + " chỉ.") +
           " " +
           (goal.budget === null
             ? "Chưa nhập ngân sách còn lại."
@@ -222,13 +225,15 @@ function decide(o: Order, data: Snapshot, goal: Goal, ttl: number, now: number):
         return answer(
           "Vượt mục tiêu tích lũy",
           "Bạn còn " +
-            (goal.target - goal.held) +
+            fmt(goal.target - goal.held) +
             " chỉ trong kế hoạch. Hãy giảm số lượng trước khi xét giá.",
         );
-      if (qty !== 1)
+      if (qty !== stepQty(goal))
         return answer(
           "Xem lại số lượng",
-          "Kế hoạch xét 1 chỉ mỗi lượt. Hãy kiểm tra lại với 1 chỉ để so đúng ngân sách và ngưỡng giá.",
+          "Kế hoạch xét " +
+            fmt(stepQty(goal)) +
+            " chỉ mỗi lượt. Hãy chọn đúng số lượng để đối chiếu.",
         );
       if (!plan.ok)
         return answer(
@@ -240,7 +245,9 @@ function decide(o: Order, data: Snapshot, goal: Goal, ttl: number, now: number):
     if (goal.held !== null && qty > goal.held)
       return answer(
         "Kiểm tra số vàng đang có",
-        "Sổ chỉ ghi nhận " + goal.held + " chỉ. Cập nhật sổ hoặc giảm số lượng muốn bán.",
+        "Kế hoạch Phú Quý ghi nhận " +
+          fmt(goal.held) +
+          " chỉ. Cập nhật kế hoạch hoặc giảm số lượng muốn bán.",
       );
     const cost = goal.cost && goal.held ? goal.cost / goal.held : null;
     if (cost)
@@ -414,7 +421,9 @@ export function evaluate(
       trend,
       defer: false,
       title: "Đang kiểm tra xu hướng",
-      next: sell ? "Giá mua lại đã bù vốn trước phí." : "Giá và ngân sách đã đạt ngưỡng cho 1 chỉ.",
+      next: sell
+        ? "Giá mua lại đã bù vốn trước phí."
+        : "Giá và ngân sách đã đạt ngưỡng cho " + fmt(stepQty(goal)) + " chỉ.",
       timing: "Chờ đối chiếu thêm lịch sử giá trước khi cân nhắc.",
     };
   const betterLater = !!(
@@ -466,7 +475,7 @@ export function evaluate(
     timing =
       (sell
         ? "Cân nhắc nếu tiền nhận sau phí đạt mục tiêu. "
-        : "Cân nhắc 1 chỉ nếu còn hàng và đủ tiền sau phí. ") +
+        : "Cân nhắc " + fmt(stepQty(goal)) + " chỉ nếu còn hàng và đủ tiền sau phí. ") +
       "Kiểm tra lại giá trước " +
       deadline +
       " (giờ Việt Nam).";
@@ -480,11 +489,11 @@ export function evaluate(
             : "Chờ lần niêm yết có giá mua lại đủ bù vốn và phí.";
     else
       timing =
-        o.qty !== 1
-          ? "Kiểm tra từng lượt 1 chỉ theo kế hoạch."
+        o.qty !== stepQty(goal)
+          ? "Kiểm tra từng lượt " + fmt(stepQty(goal)) + " chỉ theo kế hoạch."
           : goal.held === null || goal.budget === null
             ? "Bổ sung số chỉ đã mua và ngân sách trước khi chọn lúc mua."
-            : goal.budget < (quote ?? 0)
+            : goal.budget < Math.round((quote ?? 0) * o.qty)
               ? "Chờ giá nằm trong ngân sách và thỏa các ngưỡng mua."
               : "Đối chiếu lại cả giá bán và chênh lệch ở lần niêm yết kế tiếp.";
   } else {
@@ -514,7 +523,7 @@ export function evaluate(
           matched: false,
           next: sell
             ? "Mức mua lại đã bù giá vốn trước phí."
-            : "Các điều kiện mua 1 chỉ đã đạt trước phí.",
+            : "Các điều kiện mua " + fmt(stepQty(goal)) + " chỉ đã đạt trước phí.",
         }
       : {}),
   };

@@ -42,7 +42,7 @@ test("gold reserves, lot rounding, bid side and matched endpoints", () => {
       assert.equal(r.monthly, r.cash + r.qty * r.bid);
     }
   }
-  assert.equal(workbook.cases.length, 16);
+  assert.equal(workbook.cases.length, 100);
   for (const [, , answers, index, why] of workbook.cases)
     assert.ok(answers[index] && why.length > 30);
 });
@@ -113,6 +113,9 @@ test("trial is free, same-origin, does not sell and does not expose workbook bef
   const file = await api("book", undefined, opened.cookie);
   assert.equal(file.status, 403);
   assert.equal(opened.data.content.cases.length, 4);
+  assert.equal(opened.data.content.stories, undefined);
+  assert.deepEqual((await api("access", undefined, opened.cookie)).data, { full: false });
+  assert.deepEqual((await api("access")).data, { full: false });
   assert.equal((await api("logout", {}, opened.cookie)).data.status, "free");
 });
 const sample = "SVP-" + "C".repeat(30);
@@ -137,7 +140,9 @@ test("gift works across devices without a purchase, private pass never appears i
   const trial = await api("trial", {});
   const grant = await api("gift", { gift: sample.toLowerCase().replace("-", " - ") }, trial.cookie);
   assert.equal(grant.data.status, "gift");
-  assert.equal(grant.data.content.cases.length, 16);
+  assert.equal(grant.data.content.cases.length, 100);
+  assert.equal(grant.data.content.stories.length, 24);
+  assert.deepEqual((await api("access", undefined, grant.cookie)).data, { full: true });
   assert.equal(grant.data.checkout, undefined);
   assert.equal(grant.data.code, undefined);
   assert.ok(!JSON.stringify(grant).includes(sample));
@@ -256,7 +261,8 @@ test("PostgreSQL order lifecycle, official SDK signatures, payment matching, rec
   assert.deepEqual(await Promise.all([notify(), notify()]), [200, 200]);
   const paid = await state(cookie);
   assert.equal(paid.status, "paid");
-  assert.equal(paid.content.cases.length, 16);
+  assert.equal(paid.content.cases.length, 100);
+  assert.deepEqual((await api("access", undefined, cookie)).data, { full: true });
   assert.equal((await api("book", undefined, cookie)).status, 200);
   assert.equal((await api("create", buy, cookie)).data.status, "paid");
   assert.equal(calls, 1);

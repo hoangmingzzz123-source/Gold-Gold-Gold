@@ -1,0 +1,36 @@
+# Sổ Vàng Plus V1 · Kế hoạch nâng cấp ngày 28/12/2026
+
+Giữ một quyền V1 cho người mua và người nhận quà. Mức giá dự kiến 19.000 ₫ một lần. Giữ nguyên trạng thái chưa thu tiền. Các mốc dưới đây là thứ tự tích hợp trong cùng dòng V1. Chỉ đưa lên main sau khi kiểm tra bản dựng và nhánh xem trước.
+
+| Mốc | Phạm vi | Điều kiện nghiệm thu |
+| --- | --- | --- |
+| 1.1 · Sổ | Ghi từng món vàng hoặc lô cổ phiếu. Ghi giá, ngày, phí, nơi mua, bán cả món, điều chỉnh và xóa. Mở rộng kế hoạch nửa chỉ. Plus so tổ hợp, báo cáo tháng và xuất bảng. | Không biến báo giá thành giao dịch. Hai nhẫn nửa chỉ khác một nhẫn một chỉ. Không bán lại món đã bán. Thiếu giá không hiện lãi giả. Kiểm tra mẫu 18 triệu. |
+| 1.2 · Dùng lại | Mục tiêu, ngưỡng kiểm tra khi mở sổ và lịch nhắc. Khóa bằng mật khẩu và bản sao mã hóa. | Dữ liệu nằm trên máy, không gửi số liệu đến dịch vụ thanh toán. Mở sai mật khẩu không xóa dữ liệu. Khôi phục bản sao có xác nhận, không nhân đôi. |
+| 1.3 · Phân tích | Báo cáo tách vốn, XIRR khi dòng tiền phù hợp. Đo mức giảm từ đỉnh, so quy tắc và mô phỏng rủi ro. Xem lại quyết định theo mốc ngày. | Dùng cùng vốn và chi phí để so sánh. Hiển thị giả định, bỏ kết quả không xác định. Không hứa tỷ lệ dự báo. |
+| 1.4 · Học viện | Giữ 6 tập miễn phí. Thêm 24 tập minh họa, ngân hàng 100 câu, ôn câu sai và huy hiệu học tập. | Kiểm tra đủ bộ tranh, số tập, tính hợp lệ đáp án, chuyển tập, bàn phím và bố cục di động. Không gắn thưởng với giao dịch. |
+| 1.5 · Phát hành | Kiểm tra phân quyền, bảo mật, trải nghiệm di động, bản học tĩnh, quy trình vận hành. | Thử người chưa có quyền, dùng thử, nhận quà, đăng xuất, đơn trả phí giả lập. Kiểm tra test, TypeScript, hai bản build, triển khai Vercel và đối chiếu Git. |
+
+## Sau khi phát hành
+
+- Mời 8–12 người dùng dữ liệu giả. Thử ghi ba nhẫn, tính khoản cần nhận, loại món kỷ niệm, đọc báo cáo rồi chuyển sổ sang thiết bị khác. Ghi lỗi với sự đồng ý, không thu thập giá trị tài sản. Mục tiêu thử nghiệm là 8/10 người hoàn thành không cần trợ giúp và không mất dữ liệu.
+- Trước khi bán, đối chiếu [hồ sơ thương mại](THUONG-MAI.md) và [vận hành Plus](PLUS.md). Cần đánh giá riêng hợp đồng dữ liệu, gói lưu trữ, chủ thể kinh doanh, quy trình hóa đơn, khiếu nại, hoàn tiền, lưu trữ và kiểm thử thanh toán thật có phê duyệt.
+- Chưa cam kết thông báo giá nền 24/7. Muốn triển khai cần nguồn được quyền khai thác thương mại, lịch chạy, cơ chế đăng ký/hủy, chống gửi trùng và chi phí vận hành. Không lưu số liệu tài sản trên máy chủ chỉ để gửi nhắc.
+- Không nhận lệnh, không kết nối tài khoản ngân hàng cá nhân hoặc môi giới. Nội dung học và ví dụ là giả định. Nếu chuyển tài liệu độc quyền sang kho riêng, kiểm tra quyền tải của khách cũ trước khi thay đổi.
+## Quy trình sử dụng và nghiệm thu
+
+1. Mở `/#so` với trình duyệt mới. Ghi ba nhẫn 1, 0,5 và 1 chỉ cùng tên, cùng nơi mua, giá 11 triệu đồng/chỉ. Chọn giữ lại chiếc cuối. Kiểm tra tổng vốn 27,5 triệu, chưa có giá thu lại thì không hiện lãi tạm tính.
+2. Ghi giá thu lại 12 triệu đồng/chỉ hôm nay. Có thể áp dụng cho từng lô đang giữ trùng tên, nơi mua và loại khi điều kiện thu giống nhau. Nhập phí riêng từng lô. Chỉ ghi một giá mỗi ngày cho mỗi lô, kiểm tra xác nhận khi ghi đè. Kết quả là 30 triệu thu ròng và 2,5 triệu lãi tạm tính nếu không phí.
+3. Cài mật khẩu riêng trong Bảo mật. Tải bản sao và thử khôi phục trong trình duyệt khác. Mở sai mật khẩu phải giữ nguyên sổ. Khôi phục thay thế toàn bộ sau khi xác nhận. Cất riêng mật khẩu, không nhập mã quà vào đây. Đăng xuất Plus và kiểm tra vẫn đọc được sổ, tự khóa sau 5 phút không thao tác.
+4. Mở quyền V1 tại `/#gift` bằng mã hợp lệ. Trong Cần tiền, đặt 18 triệu, phí chung 0, ưu tiên ít chỉ. Phải chọn được hai chiếc với tổng 1,5 chỉ và không ghi bán. Thêm 50.000 đồng phí chung thì phải báo thiếu 50.000 đồng. Đổi nơi mua lại một chiếc rồi kiểm tra không trộn giá hai nơi.
+5. Báo cáo tháng dùng giá đúng ngày cuối kỳ trước và cuối kỳ đang xem, tháng hiện tại đến hôm nay. Mỗi giá trị là số thu ròng ước tính sau phí theo từng món. Bán trong kỳ dùng ngày và số thu thực tế. Kết quả = giá trị cuối − giá trị đầu − vốn mua thêm + thu bán. Không gộp tiền mặt nhàn rỗi, cổ tức, chia tách hoặc sự kiện quyền. Khi trống giá hãy bấm mốc còn thiếu. CSV chỉ dùng đối chiếu, không dùng khôi phục.
+6. Tạo hai mục tiêu và gắn từng món vào tối đa một mục tiêu. Khi bán, giá trị món được loại khỏi tài sản còn giữ. Tệp lịch chỉ ghi ngày và lời nhắc chung, cần nhập vào ứng dụng lịch và kiểm tra quyền thông báo. Ngưỡng giá trong sổ chỉ so với giá thu lại nhập hôm nay trước phí. Nhật ký so mua giả định một đơn vị với tiền mặt không lãi bằng giá xác nhận từ ngày hẹn 7 hoặc 30 ngày.
+7. Mở Plus → Mô phỏng, đặt cả mức tăng và giảm bằng 0. Kết quả chỉ giảm do chênh lệch trên số lượng đã mua. Thử đặt giá chờ thấp hơn giá hiện tại để kiểm tra tiền chưa đầu tư. Đổi bộ mô phỏng để kiểm tra độ nhạy.
+8. Mở Plus → Manga và kiểm tra tập 7 và 30. Bật lưu, làm bài rồi mở lại. Lựa chọn xóa dữ liệu trên máy cần xóa cả dữ liệu học, bản mã hóa, kế hoạch và thiết lập. Tệp tải trước đó nằm ngoài trang. Dùng thử chỉ có 4 câu thực hành. Kiểm tra trên màn hình hẹp, phóng to và điều hướng bàn phím.
+
+## Giới hạn và phương pháp
+
+- Mỗi dòng là một món bán nguyên hoặc lô cổ phiếu bán cùng lúc. Trường hợp dự kiến bán từng phần cần ghi tách đúng định lượng và phân bổ phí ngay từ đầu. Sổ nhận vàng theo bước 0,5 chỉ, cổ phiếu nguyên, giá bằng đồng. Tối đa 500 lô, 366 giá mỗi lô, 50 mục tiêu và 200 ghi chú, giới hạn bản mã 4 MB hoặc thấp hơn theo trình duyệt. Tránh ghi đồng thời ở nhiều thẻ.
+- So tổ hợp dùng tối đa 16 món hợp lệ mỗi nơi. Duyệt các tập con, bỏ nhánh đã đủ tiền vì thêm món sẽ tăng cả lượng và số món. Ưu tiên ít chỉ hoặc ít món rồi đến ít dư. Trừ phí riêng từng món và phí chung một lần. Tự kiểm tra giá, giờ, tình trạng và điều kiện thu mua. Đây là mô phỏng thanh khoản.
+- [XIRR](https://support.microsoft.com/en-gb/excel/functions/xirr-function) giải tổng hiện giá dòng tiền bằng 0 với năm 365 ngày. Gộp dòng tiền cùng ngày, chỉ hiển thị khi cách nhau ít nhất 365 ngày, đổi dấu một lần từ âm sang dương, đủ định giá và có nghiệm trong khoảng tìm kiếm từ −99,99% đến 10.000%. Tỷ suất năm tính từ đầu sổ tới cuối kỳ được chọn.
+- Mô phỏng nhị thức 12 bước hàng tháng dùng 1.000 đường giá giả định chung cho ba quy tắc, với cùng vốn và lô. Tính lại giá thu = giá bán − chênh lệch cố định. Chưa tính phí khác hoặc lãi tiền mặt. Đo [mức giảm lớn nhất](https://www.morningstar.com/investing-terms/maximum-drawdown) từ đỉnh danh mục gồm tiền dư và giá trị bán ròng. Dùng cùng chuỗi giả ngẫu nhiên để so khi sửa đầu vào. Không hiệu chỉnh từ giá thực, không phải xác suất thị trường. Xem [lưu ý khi đọc kết quả giả định](https://www.investor.gov/introduction-investing/general-resources/news-alerts/alerts-bulletins/investor-bulletins-47).
+- Mã hóa tại thiết bị qua Web Crypto. PBKDF2-HMAC-SHA256 600.000 vòng, salt ngẫu nhiên 16 byte, AES-GCM 256 bit với IV mới 12 byte mỗi lần ghi. Tham khảo [OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html). Khóa không bảo vệ khi sổ đang mở trên thiết bị bị kiểm soát. CSV, PDF và dữ liệu học không nằm trong tệp mã hóa. Đổi mật khẩu không đổi bản sao cũ. Không tự động đồng bộ dịch vụ đám mây.

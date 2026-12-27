@@ -86,6 +86,7 @@ export function endpoint(configure) {
         query.size > 1 ||
         ![
           "state",
+          "access",
           "book",
           "trial",
           "gift",
@@ -97,7 +98,7 @@ export function endpoint(configure) {
         ].includes(op)
       )
         throw new Fault(400, "Không hỗ trợ yêu cầu.");
-      const post = !["state", "book"].includes(op);
+      const post = !["state", "access", "book"].includes(op);
       if (req.method !== (post ? "POST" : "GET")) throw new Fault(405, "Sai phương thức.");
       const host = req.headers.host;
       const loopback = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host);
@@ -151,13 +152,13 @@ export function endpoint(configure) {
             );
           if (dbToken) await store.logout(dbToken);
           cookie(pass);
-        } else if (!["state", "book", "sync"].includes(op)) {
+        } else if (!["state", "access", "book", "sync"].includes(op)) {
           throw new Fault(409, "Plus đã mở bằng quà tặng. Không cần thanh toán.");
         }
         order = { status: "gift" };
       } else if (demo) {
         if (op === "trial") cookie("open");
-        else if (!["state", "book"].includes(op))
+        else if (!["state", "access", "book"].includes(op))
           throw new Fault(403, "Không nhận thanh toán trong bản thử.");
         if (token === "open" || op === "trial") order = { status: "trial" };
       } else {
@@ -178,6 +179,7 @@ export function endpoint(configure) {
         if (op === "sync" || op === "restore") order = await store.reconcile(order);
       }
       const allowed = order?.status === "gift" || (!demo && order?.status === "paid");
+      if (op === "access") return reply(200, { full: allowed });
       if (op === "book") {
         if (!allowed) throw new Fault(403, "Hãy mở Plus trước.");
         const buf = await readFile(new URL("../server/so-vang.xlsx", import.meta.url));

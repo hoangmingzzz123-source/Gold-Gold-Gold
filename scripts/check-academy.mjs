@@ -1,6 +1,7 @@
-import { readFileSync, readdirSync, existsSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, existsSync, writeFileSync, rmSync } from "node:fs";
 import { strict as assert } from "node:assert";
 const dir = "dist-academy";
+for (const f of readdirSync(dir)) if (/^story-\d+\.webp$/.test(f)) rmSync(dir + "/" + f);
 const files = readdirSync(dir + "/assets").filter((file) => file.endsWith(".js"));
 const js = files.map((file) => readFileSync(dir + "/assets/" + file, "utf8")).join("\n");
 assert.ok(files.length > 0);
