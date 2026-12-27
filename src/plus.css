@@ -483,7 +483,95 @@
       gap: 6px;
     }
   }
+  .giftPass {
+    padding: 0 20px;
+    background: linear-gradient(105deg, #fff4d8, #fffbf5 52%, #ffeff5);
+    border: 1px solid #e6c688;
+    box-shadow: 0 2px 0 #cfac6e44;
+    border-radius: 18px;
+  }
+  .giftToggle {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    font-weight: 850;
+    min-height: 58px;
+    color: #673b21;
+  }
+  .giftToggle span {
+    margin-left: auto;
+    color: #63468f;
+    font-size: 13px;
+  }
+  .giftToggle svg {
+    color: #c34c64;
+  }
+  .giftPass #gift-entry {
+    padding-bottom: 17px;
+  }
+  .giftRow {
+    display: flex;
+    gap: 12px;
+    margin: 12px 0;
+  }
+  .giftRow button.solid {
+    min-height: 46px;
+  }
+  .giftInput {
+    display: flex;
+    position: relative;
+    min-width: 0;
+    flex: 1;
+  }
+  .giftInput input {
+    padding-right: 48px;
+    font: 600 16px/1.25 monospace;
+  }
+  .giftInput button {
+    display: grid;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    place-items: center;
+    width: 44px;
+    color: #67478e;
+  }
+  .manualGold {
+    padding: 14px;
+    background: #f6f4ff;
+    border-radius: 16px;
+  }
+  .manualGold .labInputs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  @media (max-width: 700px) {
+    .giftRow {
+      flex-direction: column;
+    }
+    .giftPass {
+      padding: 0 14px;
+    }
+    .giftToggle {
+      font-size: 14px;
+      gap: 6px;
+    }
+    .giftToggle span {
+      font-size: 12px;
+    }
+    .manualGold .labInputs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .manualGold {
+      padding: 10px;
+    }
+  }
   @media print {
+    .manualGold button {
+      display: none;
+    }
     body:has(.plusPage) {
       background: white;
     }

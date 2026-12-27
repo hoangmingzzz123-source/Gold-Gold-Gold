@@ -108,9 +108,9 @@ function Device() {
         <div className="erase">
           <b>Xóa dữ liệu Sổ Vàng trên trình duyệt này?</b>
           <p>
-            Hãy lưu mã khôi phục Plus trước. Bạn sẽ đăng xuất Plus, mất kế hoạch, cài đặt và dữ liệu
-            đang nhập trong thẻ này. Trang sẽ tải lại. Không xóa đơn hàng, tệp đã tải, nhật ký máy
-            chủ hay dữ liệu trên thiết bị khác.
+            Hãy giữ lại mã khôi phục hoặc mã quà tặng Plus trước. Bạn sẽ đăng xuất Plus, mất kế
+            hoạch, cài đặt và dữ liệu đang nhập trong thẻ này. Trang sẽ tải lại. Không xóa đơn hàng,
+            tệp đã tải, nhật ký máy chủ hay dữ liệu trên thiết bị khác.
           </p>
           <div className="row wrap">
             <button className="borderBtn" onClick={() => confirm(false)}>
@@ -206,6 +206,11 @@ function Privacy() {
             <p>
               Khi chọn thử, cookie cần thiết ghi nhớ chế độ thử trong 24 giờ. Không tạo đơn, không
               kết nối payOS. Kết thúc thử hoặc đăng xuất trong Plus để bỏ cookie.
+            </p>
+            <p>
+              Khi bạn nhập mã quà tặng, máy chủ đối chiếu mã với bản băm đã đăng ký. Trình duyệt lưu
+              cookie truy cập trong 30 ngày hoặc tới khi đăng xuất. Mã gốc không được lưu vào cơ sở
+              dữ liệu đơn hàng. Hãy giữ kín mã để mở lại quyền trên máy khác.
             </p>
             <p>
               Nếu mở bán, mã khôi phục được tạo trên máy và gửi khi đặt đơn hoặc khôi phục. Máy chủ
@@ -305,6 +310,11 @@ function Terms() {
       {!academy && (
         <section>
           <h3>Sổ Vàng Plus · V1</h3>
+          <p>
+            Người được tặng mã hợp lệ có thể mở trọn gói V1 với giá 0 ₫, không cần thẻ, không tạo
+            đơn hay phát sinh gia hạn. Mã cá nhân có thể dùng lại khi đổi máy. Không chia sẻ mã, kể
+            cả với bộ phận hỗ trợ.
+          </p>
           <p>
             Khi mở bán, tổng giá 19.000 ₫ cho một người, trả một lần qua payOS, không tự gia hạn.
             Quyền dùng bản V1 trực tuyến không đặt hạn định kỳ, gồm ba công cụ, 16 câu thực hành và
@@ -415,7 +425,7 @@ function Support() {
           Xem <a href="#bao-mat">quyền riêng tư và dữ liệu</a>. Với sự cố dịch vụ, ghi lại thời gian
           theo giờ Việt Nam, tính năng, vấn đề và mong muốn xử lý. Chỉ gửi qua kênh riêng đã được
           công bố những thông tin tối thiểu cần thiết để xác minh và phản hồi. Không gửi mật khẩu,
-          mã khôi phục, OTP, số tài khoản hoặc ảnh giấy tờ.
+          mã khôi phục, mã quà tặng, OTP, số tài khoản hoặc ảnh giấy tờ.
         </p>
         <p>
           Việc đọc hướng dẫn này không tạo yêu cầu. Bạn có thể liên hệ cơ quan có thẩm quyền để được

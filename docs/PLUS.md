@@ -4,11 +4,19 @@ Gói học tập cho một người, 19.000 ₫ trả một lần, không tự g
 
 ## Trải nghiệm và nội dung
 
-- Tại `/#plus`, thử trước một câu hỏi. Chọn dùng thử để mở bộ bài mẫu trong 24 giờ trên trình duyệt. Có thể kết thúc và mở lại. Chế độ này miễn phí, không tạo đơn hay gọi payOS. Cookie thử không có giá trị ở chế độ bán.
+- Tại `/#plus`, thử trước một câu hỏi. Chọn dùng thử để mở ba công cụ, bốn đường giá mẫu và bốn câu đố trong 24 giờ trên trình duyệt. Chỉ phiên có quyền trả phí hoặc quà tặng mới tải được Excel qua API, nhận đủ 16 câu và có phần chỉnh giá từng tháng. Có thể kết thúc và mở lại. Chế độ này miễn phí, không tạo đơn hay gọi payOS. Cookie thử không có giá trị ở chế độ bán.
 - Mua vàng so cùng số vốn ban đầu. Mua hết lô đủ tiền ngay tháng đầu hoặc cho phép chi lũy kế k/12 vốn tại tháng k. Giá trị cuối mỗi kỳ bằng lượng nắm giữ nhân giá thu lại cộng tiền chưa chi. Bốn đường giá hư cấu, không dự báo thị trường. Mô hình chưa tính lãi của tiền mặt hay phí khác.
 - Mục tiêu dùng lãi suất năm hiệu dụng quy đổi sang tháng và tiền góp cuối kỳ. Kiểm tra mức góp bằng cách cộng dồn từng tháng. Cú sốc tách giá trị sau biến động khỏi tiền mặt có thể chi ngay. Xem [công cụ lãi kép](https://www.investor.gov/financial-tools-calculators/calculators/compound-interest-calculator) và [tác động của chi phí](https://www.investor.gov/introduction-investing/investing-basics/investment-products/understanding-fees).
 - Bài tập có 16 câu và lượt luyện phần sai. Có thể lưu bản in ba bài hoặc tải Excel có sẵn 6 trang và 221 công thức. Để cập nhật tệp mẫu chạy `python scripts/workbook.py` với openpyxl và kiểm thử lại. Trình duyệt dùng fflate khi người dùng yêu cầu ghi số liệu vào bản sao. Dữ liệu đầu vào không đi qua API. Mở bằng phần mềm hỗ trợ tự tính lại công thức Excel.
 - Bản mẫu và mã nguồn ở kho công khai. Việc xác minh quyền chỉ bảo vệ dịch vụ trực tuyến. Nếu bán nội dung độc quyền, quản lý học liệu và tệp gốc riêng trong quy trình triển khai bảo mật, thay các mẫu trước khi đóng gói và không đẩy chúng lên GitHub công khai. Tệp khách đã tải không thể thu hồi từ xa.
+
+## Mã quà tặng cá nhân
+
+- Vào [Nhập mã quà tặng](https://gold-gold-gold-psi.vercel.app/#gift) trên tên miền chính. Dán mã rồi chọn **Mở khóa miễn phí**. Thao tác này không tạo đơn, không liên hệ cổng thanh toán và không ghi nhận doanh thu. Chỉ chấp nhận mã khi không có đơn đang xử lý hoặc quyền đã trả phí trên trình duyệt hiện tại.
+- Quyền áp dụng cho V1 trong cả chế độ dùng thử và bán thật. Cùng mã có thể dùng lại trên thiết bị khác. Mã không gắn danh tính, ai có mã đều có quyền. Không dùng làm voucher khuyến mại đại trà hoặc cam kết dùng một lần. Chỉ gửi mã qua kênh riêng. Không đưa mã vào URL, thống kê truy cập, kho Git hay hệ thống ghi log.
+- Máy chủ kiểm tra mã qua POST và trả cookie HttpOnly. Trình duyệt giữ cookie quà tặng 30 ngày. Đăng xuất xóa cookie của trình duyệt, không vô hiệu hóa mã hoặc bản sao cookie trên máy khác. Cơ chế này không cần cơ sở dữ liệu và có thể thu hồi đồng loạt bằng đổi giá trị xác minh. Khi cần kiểm soát số lượt dùng, thiết bị hoặc thời hạn phía máy chủ phải bổ sung sổ cấp quyền riêng.
+- Mặc định máy chủ chỉ có bản băm xác minh cho một mã tại tên miền chính. Để thay mã hoặc thử ở môi trường khác, chạy riêng `node scripts/issue-gift.mjs` trong terminal không ghi log, giữ kín trường `code`. Chỉ dùng trường `verifier` làm biến môi trường máy chủ `PLUS_GIFT_HASH` rồi triển khai lại. Giá trị `off` tắt mã. Xóa biến sẽ dùng lại cấu hình mặc định ở tên miền chính. Nếu mã bị lộ, thay hoặc xóa cả bản băm mặc định trước khi bỏ biến ghi đè.
+- Giới hạn tần suất cho thao tác gift tại hạ tầng. Không đưa nội dung yêu cầu, cookie hoặc mã thật vào theo dõi lỗi. Bài kiểm thử sử dụng mã giả lập riêng.
 
 ## Cấu hình trước khi bán
 

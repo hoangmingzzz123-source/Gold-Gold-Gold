@@ -5,7 +5,8 @@ import { PGlite } from "@electric-sql/pglite";
 import { PayOS } from "@payos/node";
 import { compareGold, plan, stress } from "../src/labs.ts";
 import { workbook } from "../server/practice.mjs";
-import { orders, price, terms } from "../server/checkout.mjs";
+import { giftToken, giftVerifier, hasGift } from "../server/gift.mjs";
+import { orders, price, terms, digest } from "../server/checkout.mjs";
 import { endpoint } from "../api/plus.mjs";
 
 test("gold reserves, lot rounding, bid side and matched endpoints", () => {
@@ -110,8 +111,64 @@ test("trial is free, same-origin, does not sell and does not expose workbook bef
   assert.equal(opened.data.status, "trial");
   assert.match(opened.headers["Set-Cookie"], /HttpOnly; SameSite=Lax; Max-Age=86400; Secure/);
   const file = await api("book", undefined, opened.cookie);
-  assert.equal(file.data.slice(0, 2).toString(), "PK");
+  assert.equal(file.status, 403);
+  assert.equal(opened.data.content.cases.length, 4);
   assert.equal((await api("logout", {}, opened.cookie)).data.status, "free");
+});
+const sample = "SVP-" + "C".repeat(30);
+const giftHash = digest(giftToken(sample));
+test("gift verifier is confined to the official host or an explicit override", () => {
+  assert.equal(giftVerifier("my-fork.example"), "");
+  assert.equal(giftVerifier("gold-gold-gold-psi.vercel.app", "off"), "");
+  assert.ok(giftVerifier("gold-gold-gold-psi.vercel.app"));
+  assert.equal(hasGift(giftHash, giftHash), false);
+  assert.equal(hasGift(sample, giftHash), false);
+  assert.equal(hasGift(giftToken(sample), giftHash), true);
+  assert.equal(giftToken({}), "");
+  assert.equal(giftToken("x".repeat(2048)), "");
+});
+test("gift works across devices without a purchase, private pass never appears in response", async () => {
+  const options = { mode: "demo", sales: false, giftHash };
+  const api = client(options);
+  assert.equal((await api("gift", { gift: sample }, "", "https://other.example")).status, 403);
+  assert.equal((await api("gift", { gift: "SVP-" + "D".repeat(30) })).status, 403);
+  assert.equal((await api("gift", { gift: giftHash })).status, 403);
+  assert.equal((await api("gift")).status, 405);
+  const trial = await api("trial", {});
+  const grant = await api("gift", { gift: sample.toLowerCase().replace("-", " - ") }, trial.cookie);
+  assert.equal(grant.data.status, "gift");
+  assert.equal(grant.data.content.cases.length, 16);
+  assert.equal(grant.data.checkout, undefined);
+  assert.equal(grant.data.code, undefined);
+  assert.ok(!JSON.stringify(grant).includes(sample));
+  assert.ok(!JSON.stringify(grant).includes(giftHash));
+  assert.match(grant.headers["Set-Cookie"], /HttpOnly; SameSite=Lax; Max-Age=2592000; Secure/);
+  assert.equal((await api("state", undefined, grant.cookie)).data.status, "gift");
+  assert.equal((await api("book", undefined, grant.cookie)).data.slice(0, 2).toString(), "PK");
+  assert.equal((await api("trial", {}, grant.cookie)).status, 409);
+  assert.match((await api("logout", {}, grant.cookie)).headers["Set-Cookie"], /Max-Age=0/);
+  assert.equal((await api("gift", { gift: sample })).data.status, "gift");
+  options.giftHash = "off";
+  assert.equal((await api("state", undefined, grant.cookie)).data.status, "free");
+  assert.equal((await api("book", undefined, grant.cookie)).status, 403);
+  assert.equal((await api("gift", { gift: sample })).status, 403);
+});
+test("live gift requires neither a gateway call nor an order and cannot replace pending or paid rights", async () => {
+  const config = { mode: "live", origin, sales: true, giftHash, store: {} };
+  const api = client(config);
+  const result = await api("gift", { gift: sample });
+  assert.equal(result.data.status, "gift");
+  assert.equal((await api("create", buy, result.cookie)).status, 409);
+  assert.equal((await api("state", undefined, result.cookie)).data.status, "gift");
+  assert.equal((await api("book", undefined, result.cookie)).status, 200);
+  assert.equal((await api("logout", {}, result.cookie)).status, 200);
+  for (const status of ["paid", "creating", "pending"]) {
+    config.store.read = async () => ({ status });
+    assert.equal(
+      (await api("gift", { gift: sample }, "__Host-sv-plus=" + "a".repeat(64))).status,
+      409,
+    );
+  }
 });
 test("PostgreSQL order lifecycle, official SDK signatures, payment matching, recovery and refund", async (t) => {
   const db = new PGlite();
@@ -153,7 +210,7 @@ test("PostgreSQL order lifecycle, official SDK signatures, payment matching, rec
   const config = { mode: "live", sales: true, store, origin };
   const api = client(config);
   const state = async (cookie) => (await api("state", undefined, cookie)).data;
-  assert.equal((await state("sv-trial=open")).content, undefined);
+  assert.equal((await state("__Host-sv-plus=open")).content, undefined);
   assert.equal((await api("trial", {})).status, 403);
   assert.equal((await api("create", { ...buy, price: 1 })).status, 409);
   assert.equal((await api("create", { ...buy, accept: false })).status, 409);

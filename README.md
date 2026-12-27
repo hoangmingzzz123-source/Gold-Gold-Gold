@@ -11,7 +11,7 @@ Mở [Hana & Bông](https://gold-gold-gold-psi.vercel.app/#manga) trong **Kiến
 
 ## Sổ Vàng Plus · V1
 
-Mở [Plus](https://gold-gold-gold-psi.vercel.app/#plus) từ thanh đầu trang. Gói dự kiến **19.000 ₫ mua một lần**, không gia hạn. Dùng thử 24 giờ mỗi phiên, không cần tài khoản hay thẻ. Thử 4 đường giá vàng trong 12 tháng, tính ngược mức góp, đo rủi ro thanh khoản, làm 16 câu hỏi có lời giải và ôn riêng câu sai. In từng bài hoặc tải sổ Excel 6 trang có công thức. Tùy chọn điền số liệu vào sổ chạy ngay trên thiết bị.
+Mở [Plus](https://gold-gold-gold-psi.vercel.app/#plus) từ thanh đầu trang. Gói dự kiến **19.000 ₫ mua một lần**, không gia hạn. Bản thử 24 giờ có 4 đường giá vàng trong 12 tháng, tính ngược mức góp, đo rủi ro thanh khoản và 4 câu mẫu. Bản đầy đủ cho phép nhập giá từng tháng, làm 16 câu có lời giải, ôn câu sai và tải sổ Excel 6 trang có công thức. Nếu có quà tặng, [nhập mã cá nhân](https://gold-gold-gold-psi.vercel.app/#gift) để mở trọn bộ V1 với giá 0 ₫. Tùy chọn điền số liệu vào sổ chạy ngay trên thiết bị.
 
 Xem [hướng dẫn vận hành và kiểm thử Plus](docs/PLUS.md) trước khi cấu hình payOS hoặc mở bán. Bản tĩnh học tập vẫn độc lập.
 

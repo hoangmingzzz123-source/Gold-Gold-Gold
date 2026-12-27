@@ -12,6 +12,7 @@ assert.doesNotMatch(
 );
 assert.equal(existsSync(dir + "/api"), false);
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
+delete cfg.functions;
 const csp = cfg.headers[0].headers.find((header) => header.key === "Content-Security-Policy");
 csp.value = csp.value.replace(/connect-src [^;]+/, "connect-src 'none'");
 assert.ok(csp.value.includes("connect-src 'none'"));

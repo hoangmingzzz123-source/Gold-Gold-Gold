@@ -64,10 +64,15 @@ function Results({ rows }: { rows: [string, string][] }) {
     </div>
   );
 }
-function Gold({ paths, capture }: { paths: Path[]; capture: Capture }) {
+function Gold({ paths, capture, trial }: { paths: Path[]; capture: Capture; trial: boolean }) {
   const [idx, pick] = useState(2);
   const [lot, size] = useState(0.5);
-  const [name, values] = paths[idx];
+  const [name, example] = paths[idx];
+  const [manual, edit] = useState<string[] | null>(null);
+  const prices = manual ? manual.map(Number) : example.map((p) => p * 1000);
+  const invalid = prices.map((v) => !Number.isSafeInteger(v) || v <= 5000000 || v > 1e10);
+  const valid = !invalid.some(Boolean);
+  const label = manual ? "Giá tự nhập" : name;
   return (
     <>
       <h2>
@@ -81,12 +86,22 @@ function Gold({ paths, capture }: { paths: Path[]; capture: Capture }) {
       <div className="labPair">
         <label>
           Đường giá giả định
-          <select value={idx} onChange={(e) => pick(+e.target.value)}>
+          <select
+            value={manual ? "custom" : idx}
+            onChange={(e) => {
+              if (e.target.value === "custom") edit(prices.map(String));
+              else {
+                pick(+e.target.value);
+                edit(null);
+              }
+            }}
+          >
             {paths.map(([label], i) => (
               <option key={label} value={i}>
                 {label}
               </option>
             ))}
+            {!trial && <option value="custom">Tự nhập 12 tháng</option>}
           </select>
         </label>
         <label>
@@ -97,20 +112,58 @@ function Gold({ paths, capture }: { paths: Path[]; capture: Capture }) {
           </select>
         </label>
       </div>
+      {!trial &&
+        (manual ? (
+          <div className="manualGold stack">
+            <div className="between wrap">
+              <b>Giá bán mỗi chỉ · đồng</b>
+              <button type="button" className="link" onClick={() => edit(null)}>
+                <RotateCcw /> Khôi phục mẫu “{name}”
+              </button>
+            </div>
+            <div className="labInputs">
+              {manual.map((value, i) => (
+                <label key={i}>
+                  Tháng {i + 1}
+                  <input
+                    type="number"
+                    min={5000001}
+                    max={1e10}
+                    inputMode="numeric"
+                    value={value}
+                    aria-invalid={invalid[i]}
+                    onChange={(e) => edit(manual.map((v, j) => (j === i ? e.target.value : v)))}
+                  />
+                </label>
+              ))}
+            </div>
+            {valid ? (
+              <small>
+                Giá chỉ dùng trong bài này. Đổi mẫu sẽ đặt lại cả 12 tháng. Bạn có thể ghi các giá
+                này vào sổ Excel bên dưới.
+              </small>
+            ) : (
+              <p role="alert">
+                Nhập giá nguyên từ 5.000.001 đến 10.000.000.000 ₫/chỉ để giá mua lại luôn dương với
+                các mức chênh lệch trong bài.
+              </p>
+            )}
+          </div>
+        ) : (
+          <button type="button" className="borderBtn" onClick={() => edit(prices.map(String))}>
+            Tùy chỉnh giá 12 tháng
+          </button>
+        ))}
       <Fields
-        capture={(nums) => capture(nums && [...nums, lot, ...values.map((v) => v * 1000)])}
+        capture={(nums) => capture(valid && nums ? [...nums, lot, ...prices] : undefined)}
         fields={[
           ["Vốn có sẵn (₫)", 40000000, 1, 1e12],
           ["Chênh lệch mỗi chỉ (₫)", 300000, 0, 5000000],
         ]}
       >
         {([capital, spread]) => {
-          const { upfront, rows, last } = compareGold(
-            values.map((v) => v * 1000),
-            capital,
-            spread,
-            lot,
-          );
+          if (!valid) return null;
+          const { upfront, rows, last } = compareGold(prices, capital, spread, lot);
           const diff = last.monthly - last.once;
           const min = Math.min(capital, ...rows.flatMap((r) => [r.once, r.monthly]));
           const max = Math.max(capital, ...rows.flatMap((r) => [r.once, r.monthly]));
@@ -125,7 +178,7 @@ function Gold({ paths, capture }: { paths: Path[]; capture: Capture }) {
                 ]}
               />
               <figure className="labChart">
-                <figcaption>Giá trị nếu bán hết, gồm tiền dư · {name}</figcaption>
+                <figcaption>Giá trị nếu bán hết, gồm tiền dư · {label}</figcaption>
                 <div className="labPlot">
                   <small>{money(max)}</small>
                   <small>{money(min)}</small>
@@ -451,7 +504,7 @@ function Practice({ cases }: { cases: Case[] }) {
     </>
   );
 }
-export default function Workshop({ book }: { book: Workbook }) {
+export default function Workshop({ book, trial }: { book: Workbook; trial: boolean }) {
   const [tab, select] = useState(0);
   const [error, fail] = useState("");
   const [custom, fill] = useState(false);
@@ -497,7 +550,7 @@ export default function Workshop({ book }: { book: Workbook }) {
   return (
     <>
       <div className="labTabs" aria-label="Chọn bài thực hành">
-        {["Mua vàng", "Mục tiêu", "Cú sốc", "16 câu đố"].map((t, i) => (
+        {["Mua vàng", "Mục tiêu", "Cú sốc", book.cases.length + " câu đố"].map((t, i) => (
           <button key={t} aria-pressed={tab === i} onClick={() => select(i)}>
             <Item id={[1, 5, 13, 7][i]} />
             {t}
@@ -506,10 +559,10 @@ export default function Workshop({ book }: { book: Workbook }) {
       </div>
       <section className="card stack lab">
         {[
-          <Gold paths={book.paths} capture={(v) => (values.current.gold = v)} />,
+          <Gold trial={trial} paths={book.paths} capture={(v) => (values.current.gold = v)} />,
           <Goal capture={(v) => (values.current.goal = v)} />,
           <Risk capture={(v) => (values.current.risk = v)} />,
-          <Practice cases={book.cases} />,
+          <Practice key={book.cases.length} cases={book.cases} />,
         ].map((x, i) => (
           <div className="stack" key={i} hidden={tab !== i}>
             {x}
@@ -524,24 +577,37 @@ export default function Workshop({ book }: { book: Workbook }) {
           )}
         </div>
       </section>
-      <section className="card between wrap labTools">
-        <div>
+      {trial ? (
+        <section className="card stack labTools">
           <h2>
             <Item id={4} />
-            Sổ Excel dùng ngoại tuyến
+            Trong Plus V1
           </h2>
-          <p>6 trang có công thức và ví dụ. Theo dõi ngân sách, 24 lô vàng và 3 bài thực hành.</p>
-          <label className="plusFill">
-            <input type="checkbox" checked={custom} onChange={(e) => fill(e.target.checked)} />
-            Điền số liệu từ 3 bài vào sổ trên máy này
-          </label>
-          {custom && <small>Tệp chứa số liệu bạn nhập, không được mã hóa. Hãy giữ riêng.</small>}
-        </div>
-        <button onClick={download} className="solid">
-          <Download /> Tải sổ Excel
-        </button>
-        {error && <p role="alert">{error}</p>}
-      </section>
+          <p>
+            Thay 12 mức giá vàng bằng số liệu riêng, làm thêm 12 câu có lời giải và tải sổ Excel 6
+            trang. Nếu có quà tặng, nhập mã ở đầu trang để mở trọn bộ.
+          </p>
+        </section>
+      ) : (
+        <section className="card between wrap labTools">
+          <div>
+            <h2>
+              <Item id={4} />
+              Sổ Excel dùng ngoại tuyến
+            </h2>
+            <p>6 trang có công thức và ví dụ. Theo dõi ngân sách, 24 lô vàng và 3 bài thực hành.</p>
+            <label className="plusFill">
+              <input type="checkbox" checked={custom} onChange={(e) => fill(e.target.checked)} />
+              Điền số liệu từ 3 bài vào sổ trên máy này
+            </label>
+            {custom && <small>Tệp chứa số liệu bạn nhập, không được mã hóa. Hãy giữ riêng.</small>}
+          </div>
+          <button onClick={download} className="solid">
+            <Download /> Tải sổ Excel
+          </button>
+          {error && <p role="alert">{error}</p>}
+        </section>
+      )}
     </>
   );
 }

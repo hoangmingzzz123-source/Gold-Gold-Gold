@@ -24,7 +24,8 @@ const nav = [
 ] as const;
 export default function App() {
   const [page, go] = useState(() =>
-    !offline && (location.hash === "#plus" || new URLSearchParams(location.search).has("plus"))
+    !offline &&
+    (["#gift", "#plus"].includes(location.hash) || new URLSearchParams(location.search).has("plus"))
       ? 5
       : location.hash === "#manga"
         ? 3
@@ -149,8 +150,8 @@ export default function App() {
   const problem = actual === "PQ" ? error : boardError;
   useEffect(() => {
     const openReader = () => {
-      if (location.hash === "#manga" || (!offline && location.hash === "#plus")) {
-        go(location.hash === "#plus" ? 5 : 3);
+      if (location.hash === "#manga" || (!offline && ["#gift", "#plus"].includes(location.hash))) {
+        go(["#gift", "#plus"].includes(location.hash) ? 5 : 3);
         window.scrollTo(0, 0);
       }
     };
@@ -158,7 +159,7 @@ export default function App() {
     return () => window.removeEventListener("hashchange", openReader);
   }, []);
   const jump = (n: number) => {
-    if (n === 5 || n === 3 || ["#manga", "#plus"].includes(location.hash))
+    if (n === 5 || n === 3 || ["#manga", "#plus", "#gift"].includes(location.hash))
       history.replaceState(
         history.state,
         "",

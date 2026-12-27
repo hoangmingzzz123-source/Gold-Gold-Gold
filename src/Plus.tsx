@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
-import { ArrowRight, Check, Crown, Download, KeyRound, ShieldCheck } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Crown,
+  Download,
+  Gift,
+  Eye,
+  EyeOff,
+  KeyRound,
+  ShieldCheck,
+} from "lucide-react";
 import Guide, { Item } from "./Guide";
 import { money } from "./finance";
 import type { Workbook } from "./labs";
@@ -9,15 +19,16 @@ import seller from "./operator.json";
 type State = {
   mode: "demo" | "live";
   sales: boolean;
+  gifts: boolean;
   price: number;
   terms: string;
-  status: "free" | "trial" | "paid" | "creating" | "pending" | "closed" | "revoked";
+  status: "free" | "gift" | "trial" | "paid" | "creating" | "pending" | "closed" | "revoked";
   code?: string;
   checkout?: string;
   paidAt?: string;
   content?: Workbook;
 };
-type Action = "state" | "trial" | "sync" | "logout" | "restore" | "create";
+type Action = "gift" | "state" | "trial" | "sync" | "logout" | "restore" | "create";
 type Run = (action: Action, body?: Record<string, unknown>) => Promise<void>;
 function saveText(name: string, data: string) {
   const a = document.createElement("a");
@@ -29,6 +40,69 @@ function saveText(name: string, data: string) {
 function newKey() {
   const bytes = crypto.getRandomValues(new Uint8Array(24));
   return "SV1-" + Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+function GiftPass({ run, busy }: { run: Run; busy: boolean }) {
+  const [entry, type] = useState("");
+  const [visible, show] = useState(false);
+  const [open, toggle] = useState(location.hash === "#gift");
+  useEffect(() => {
+    const view = () => {
+      if (location.hash === "#gift") toggle(true);
+    };
+    window.addEventListener("hashchange", view);
+    return () => window.removeEventListener("hashchange", view);
+  }, []);
+  function redeem() {
+    if (!busy && entry.trim()) run("gift", { gift: entry.trim() });
+  }
+  return (
+    <section className="giftPass">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls="gift-entry"
+        className="giftToggle"
+        onClick={() => toggle(!open)}
+      >
+        <Gift /> Nhập mã quà tặng <span>{open ? "Thu gọn" : "Mở Plus 0 ₫"}</span>
+      </button>
+      <div id="gift-entry" hidden={!open}>
+        <p>Dùng mã cá nhân để mở trọn bộ Plus V1 miễn phí. Không cần thẻ hoặc đơn hàng.</p>
+        <div className="giftRow">
+          <div className="giftInput">
+            <input
+              aria-label="Mã quà tặng"
+              type={visible ? "text" : "password"}
+              placeholder="SVP-…"
+              maxLength={80}
+              autoComplete="off"
+              spellCheck={false}
+              autoCapitalize="characters"
+              value={entry}
+              onChange={(e) => type(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") redeem();
+              }}
+            />
+            <button
+              type="button"
+              aria-label={visible ? "Ẩn mã" : "Hiện mã"}
+              onClick={() => show(!visible)}
+            >
+              {visible ? <EyeOff /> : <Eye />}
+            </button>
+          </div>
+          <button type="button" className="solid" disabled={busy || !entry.trim()} onClick={redeem}>
+            Mở khóa miễn phí <ArrowRight />
+          </button>
+        </div>
+        <small>
+          Giữ kín mã để dùng lại khi đổi máy. Trình duyệt nhớ phiên trong 30 ngày.{" "}
+          <a href="#bao-mat">Quyền riêng tư</a>
+        </small>
+      </div>
+    </section>
+  );
 }
 function Purchase({ state, run, busy }: { state: State; run: Run; busy: boolean }) {
   const [key, make] = useState("");
@@ -51,8 +125,8 @@ function Purchase({ state, run, busy }: { state: State; run: Run; busy: boolean 
           </h2>
         </div>
         <p>
-          Thử trọn bộ trong 24 giờ trên trình duyệt này. Không tạo đơn, không cần thẻ và không thu
-          tiền. Bạn có thể mở lại bản thử khi còn chương trình.
+          Thử 3 công cụ với 4 đường giá mẫu và 4 câu đố trong 24 giờ. Không tạo đơn, không cần thẻ.
+          Bản đầy đủ có thêm 12 câu đố, đường giá tự nhập và sổ Excel.
         </p>
         <button className="solid" disabled={busy} onClick={() => run("trial")}>
           Dùng thử miễn phí <ArrowRight />
@@ -83,6 +157,7 @@ function Purchase({ state, run, busy }: { state: State; run: Run; busy: boolean 
               closed: "Đơn đã đóng",
               free: "",
               trial: "",
+              gift: "Quà tặng",
               paid: "Đã trả",
             }[status]
           }
@@ -274,7 +349,10 @@ export default function Plus() {
         location.assign(next.checkout);
       }
       set(next);
-      if (op === "trial" || op === "logout" || op === "restore") window.scrollTo(0, 0);
+      if (op === "gift" || op === "trial" || op === "logout")
+        history.replaceState(history.state, "", location.pathname + "#plus");
+      if (op === "trial" || op === "logout" || op === "restore" || op === "gift")
+        window.scrollTo(0, 0);
     } catch {
       fail(
         "Chưa kết nối được. Nếu đã trả tiền, hãy kiểm tra đơn hoặc dùng mã khôi phục trước khi thanh toán lại.",
@@ -291,7 +369,8 @@ export default function Plus() {
     }, 0);
     return () => clearTimeout(timer);
   }, []);
-  const trial = state?.mode === "demo";
+  const trial = state?.status === "trial";
+  const gifted = state?.status === "gift";
   const book = state?.content;
   return (
     <main className="shell realm stack plusPage">
@@ -304,12 +383,17 @@ export default function Plus() {
           <p>
             {book
               ? trial
-                ? "Đang dùng thử · Không thu tiền"
-                : "Đã mở khóa · Quyền cá nhân"
+                ? "Đang dùng thử · 4 câu mẫu"
+                : gifted
+                  ? "Đã mở trọn bộ Plus V1 · Quà tặng 0 ₫"
+                  : "Đã mở khóa · Quyền cá nhân"
               : "Cùng Hana và Bông thử 12 tháng mua vàng, tính tiền cần góp và xem điều gì xảy ra nếu giá giảm đúng lúc cần tiền."}
           </p>
         </div>
       </section>
+      {state?.gifts && ["free", "trial", "closed", "revoked"].includes(state.status) && (
+        <GiftPass run={run} busy={busy} />
+      )}
       {busy && <p role="status">Đang kiểm tra phiên Plus…</p>}
       {error && (
         <div role="alert" className="alert">
@@ -322,18 +406,20 @@ export default function Plus() {
       {state &&
         (book ? (
           <>
-            <Workshop book={book} />
+            <Workshop book={book} trial={trial} />
             <div className="between wrap plusAccount">
               <small>
                 {trial
                   ? "Phiên dùng thử trên máy này · 24 giờ"
-                  : "Đã thanh toán " +
-                    money(state.price) +
-                    " · Đơn " +
-                    state.code +
-                    " · Hãy giữ mã khôi phục riêng."}
+                  : gifted
+                    ? "Quà tặng cá nhân · Đăng nhập lại bằng mã quà tặng khi đổi máy."
+                    : "Đã thanh toán " +
+                      money(state.price) +
+                      " · Đơn " +
+                      state.code +
+                      " · Hãy giữ mã khôi phục riêng."}
               </small>
-              {!trial && (
+              {state.status === "paid" && (
                 <button
                   className="link"
                   onClick={() =>
@@ -372,7 +458,7 @@ export default function Plus() {
                 [
                   1,
                   "Thử 4 đường giá vàng",
-                  "So mua ngay với chia đều. Xem số chỉ, tiền dư và giá trị từng tháng.",
+                  "So mua ngay với chia đều. Có thể nhập giá từng tháng theo kịch bản riêng.",
                 ],
                 [
                   5,
