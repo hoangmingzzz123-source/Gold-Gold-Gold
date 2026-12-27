@@ -2,22 +2,29 @@
 
 Bảng giá vàng, sổ tích lũy nhẫn Phú Quý, công cụ tính chi phí và theo dõi cổ phiếu Việt Nam. React 19, TypeScript, Vite, Tailwind CSS 4. Font chữ và hình minh họa được phục vụ trong ứng dụng.
 
+## Truyện và bản thử nghiệm
+
+Mở [Hana & Bông](https://gold-gold-gold-psi.vercel.app/#manga) trong **Kiến thức**. Sáu tập có 18 khung tranh, lời thoại bằng chữ và câu hỏi tự kiểm tra. Điểm chỉ nằm trong phần học đang mở. Xem [hồ sơ chuẩn bị thương mại hóa tại Việt Nam](docs/THUONG-MAI.md) trước khi mở dịch vụ có phí. Chưa có tính năng thu tiền hay xác nhận đủ điều kiện kinh doanh.
+
+- `pnpm build` tạo bản đầy đủ. `pnpm run build:academy` tạo bản học tập tĩnh tại `dist-academy/` không dùng bảng giá, API hay bộ nhớ trình duyệt để lưu thông tin. Phân phối riêng nội dung thư mục này, không kèm máy chủ hoặc thư mục API của bản đầy đủ.
+- `pnpm run check:commercial` kiểm tra tham chiếu hồ sơ của bản học tập. Dùng `node scripts/check-commercial.mjs market` cho bản thị trường. Lệnh báo còn thiếu khi chưa khai báo thông tin và hồ sơ. Đây là kiểm tra riêng trước thương mại hóa, không phải bước bắt buộc để chạy thử.
+
 ## Tab Gợi ý
 
-Chọn Vàng hoặc Cổ phiếu, Mua hoặc Bán, loại vàng hoặc mã cổ phiếu và số lượng. Bấm **Xem gợi ý** để tải báo giá cho lựa chọn này. **Xem chi tiết** mở nguồn, thời điểm, phép tính và lý do. Có thể chỉnh kế hoạch Phú Quý hoặc chuyển sang bảng giá đã chọn. Dùng **Kiểm tra lại** để tải giá mới. Ứng dụng không đặt lệnh.
+Chọn Vàng hoặc Cổ phiếu, Mua hoặc Bán, loại vàng hoặc mã cổ phiếu và số lượng. Bấm **Xem gợi ý** với vàng hoặc **Xem mô phỏng** với cổ phiếu để tải báo giá cho lựa chọn này. **Xem chi tiết** mở nguồn, thời điểm, phép tính và lý do. Có thể chỉnh kế hoạch Phú Quý hoặc chuyển sang bảng giá đã chọn. Dùng **Kiểm tra lại** để tải giá mới. Ứng dụng không đặt lệnh.
 
 - Nhẫn tròn Phú Quý dùng kế hoạch bên dưới. Khi bán, so sánh giá cửa hàng mua lại với tổng vốn đã nhập chia số chỉ đang giữ. Chưa trừ phí bán. Chỉ xem là đạt khi có đủ số lượng và hai bảng cùng hãng khớp giá và giờ trong hạn.
 - Vàng khác so sánh giá cùng chiều với trung bình 7 ngày liền trước. Giờ chung của bảng không xác nhận riêng sản phẩm.
 - Cổ phiếu dùng trung bình 20 giá đóng cửa điều chỉnh trước ngày hiện tại theo giờ Việt Nam. Chỉ sử dụng nếu đủ 20 phiên có dữ liệu trong 45 ngày và phiên cuối cách hôm nay tối đa 7 ngày. Báo giá phải cùng ngày và còn hạn theo cài đặt, tối đa 15 phút. Giá theo phiên không cho biết lệnh có khớp hay không.
-- Các khoảng trên là quy ước so sánh của ứng dụng. Mốc mua là mức bằng hoặc thấp hơn trung bình, mốc bán là mức bằng hoặc cao hơn. Mốc có thể không trùng bước giá thực tế. Kiểm tra giá chờ bán khi mua, giá chờ mua khi bán và thuế phí. Dữ liệu quá hạn chỉ dùng minh họa. Các mốc này không dự báo giá hoặc bảo đảm lợi nhuận.
+- Các khoảng trên là quy ước so sánh của ứng dụng. Với cổ phiếu, ứng dụng hiển thị mức lệch trung bình và thời điểm kiểm tra dữ liệu, không chỉ định thời điểm mua hay bán. Trong mô phỏng lịch sử, lọc mua ở mức bằng hoặc thấp hơn trung bình, lọc bán ở mức bằng hoặc cao hơn. Mốc có thể không trùng bước giá thực tế. Kiểm tra giá chờ bán khi mua, giá chờ mua khi bán và thuế phí. Dữ liệu quá hạn chỉ dùng minh họa. Các mốc này không dự báo giá hoặc bảo đảm lợi nhuận.
 
 ## Thời điểm và xu hướng
 
-Mở **Gợi ý → Xem chi tiết → Công thức và sai số** để xem các giá đầu vào, phép thế số và kết quả kiểm tra. Có thể đổi chiều mua hoặc bán ở **Thời điểm và xu hướng** dưới biểu đồ. Kế hoạch tích lũy dùng chung phép tính. Mốc kiểm tra lại phụ thuộc vào hạn báo giá, điều kiện giá, ngân sách và số lượng đã mua.
+Mở **Gợi ý → Xem chi tiết → Công thức và sai số** để xem các giá đầu vào, phép thế số và kết quả kiểm tra. Có thể đổi chiều mua hoặc bán ở **Thời điểm và xu hướng** dưới biểu đồ vàng hoặc **So sánh và mô phỏng** dưới biểu đồ cổ phiếu. Kế hoạch tích lũy dùng chung phép tính. Mốc kiểm tra lại phụ thuộc vào hạn báo giá, điều kiện giá, ngân sách và số lượng đã mua.
 
 - Theo [phương pháp Drift, Hyndman & Athanasopoulos](https://otexts.com/fpp3/toolbox.html), giá dự báo sau h kỳ bằng giá cuối cộng h × (giá cuối − giá đầu) ÷ (n − 1). Dùng n giá đã hoàn tất trước hôm nay theo giờ Việt Nam. Vàng dùng 7 ngày để ước tính 3 ngày sau mốc cuối, theo giá cửa hàng bán ra khi người dùng mua và mua vào khi người dùng bán. Cổ phiếu dùng 20 giá đóng cửa điều chỉnh để ước tính sau 5 phiên có dữ liệu. Mốc quy về giá giao dịch được tính bằng trung bình điều chỉnh nhân giá giao dịch chia giá điều chỉnh cùng phiên. Chỉ dùng khi có cả hai giá.
 - [Kiểm định cuốn chiếu](https://otexts.com/fpp3/tscv.html) tiến từng mốc, giữ nguyên n và h. Tính [MAE](https://otexts.com/fpp3/accuracy.html) bằng trung bình trị tuyệt đối của chênh lệch giữa dự báo và giá thực tế. So với giữ nguyên giá cuối trên cùng các kỳ. Không nối qua khoảng trống trên 1 ngày với vàng hoặc trên 7 ngày với cổ phiếu. Tỷ lệ đúng chiều chỉ tính những lần Drift dự báo thay đổi, giá thực tế đi ngang được tính là sai chiều. Các kỳ có thể chồng nhau, khác phép thử giao dịch bên dưới.
-- Ứng dụng chọn các khoảng thời gian và chỉ nêu chiều khi có ít nhất 10 lần kiểm tra cho vàng hoặc 30 cho cổ phiếu, MAE thấp hơn đối chứng và biên độ dự báo vượt MAE. Khi chưa đạt, giá theo Drift chỉ để minh họa. Chỉ đề nghị cân nhắc đợi giá tốt hơn khi chênh lệch với báo giá hiện tại cũng vượt MAE theo hướng có lợi. Mô hình không tự duyệt giao dịch, không bảo đảm tỷ lệ chính xác hay lợi nhuận.
+- Ứng dụng chọn các khoảng thời gian và chỉ nêu chiều khi có ít nhất 10 lần kiểm tra cho vàng hoặc 30 cho cổ phiếu, MAE thấp hơn đối chứng và biên độ dự báo vượt MAE. Khi chưa đạt, giá theo Drift chỉ để minh họa. Với vàng, chỉ đề nghị cân nhắc đợi giá tốt hơn khi chênh lệch với báo giá hiện tại cũng vượt MAE theo hướng có lợi. Mô hình không tự duyệt giao dịch, không bảo đảm tỷ lệ chính xác hay lợi nhuận.
 - Chạy `node scripts/check-forecast.mjs http://127.0.0.1:8443` khi máy chủ đang chạy để kiểm tra 8 mã mặc định. Có thể thêm ngày theo dạng `YYYY-MM-DD` để chỉ lấy các mốc trước ngày đó. Nguồn cung cấp tối đa 250 bản ghi gần đây và có thể điều chỉnh lại dữ liệu quá khứ.
 
 ## Khởi động
@@ -64,7 +71,9 @@ Bảng vàng tự tải lại mỗi 5 phút khi trang hiển thị. Giới hạn
 
 ## Dữ liệu cá nhân
 
-Tùy chọn lưu kế hoạch mặc định tắt. Nếu bật, trình duyệt lưu trên thiết bị và không mã hóa. Bỏ chọn rồi áp dụng để xóa bản lưu. Xóa khóa cấu hình cũ landosol-settings khi mở trang trên cùng origin. Nên đổi khóa API từng lưu ở bản trước. Giá nhập tay và khóa AI hiện tại chỉ nằm trong phiên trang. AI chỉ nhận chủ đề và tiêu đề bài học khi bấm chọn bài, dùng khóa cá nhân gửi trực tiếp từ trình duyệt đến nhà cung cấp đã chọn. Không dùng khóa chung của hệ thống trong frontend. AI không thể sửa giá, ngưỡng hoặc gợi ý. Khi không có khóa, ứng dụng chọn bài cục bộ.
+Mở **Cài đặt** hoặc [Quyền riêng tư](https://gold-gold-gold-psi.vercel.app/#bao-mat) để xem và tải bản sao JSON hoặc xóa dữ liệu Sổ Vàng đã lưu trên trình duyệt. Tùy chọn lưu kế hoạch và hạn giá mặc định tắt cho người dùng mới. Dữ liệu đã lưu có thể đọc được nếu dùng chung trình duyệt. Bỏ chọn rồi áp dụng để xóa từng mục. Giá nhập tay chỉ nằm trong bộ nhớ của trang. Ứng dụng dọn cấu hình cũ landosol-settings khi mở. Hãy thu hồi khóa API từng dùng ở phiên bản cũ.
+
+Việc chọn bài học chạy trên thiết bị, không nhập khóa API cá nhân. Khi người dùng chủ động cho phép và bấm tải tỷ giá trên bản đầy đủ, trình duyệt gọi thẳng ExchangeRate-API một lần, không gửi giá trị ô nhập. Có thể nhập tay để bỏ qua. Kênh yêu cầu riêng và thời hạn lưu nhật ký cần được chủ ứng dụng xác nhận. Xem [Điều khoản](https://gold-gold-gold-psi.vercel.app/#dieu-khoan), [Rủi ro](https://gold-gold-gold-psi.vercel.app/#rui-ro) và [Hỗ trợ](https://gold-gold-gold-psi.vercel.app/#ho-tro).
 
 ## Kiểm tra
 

@@ -315,6 +315,26 @@ function decide(o: Order, data: Snapshot, goal: Goal, ttl: number, now: number):
     details.push(
       "Mốc quy về giá giao dịch = trung bình điều chỉnh × giá phiên ÷ giá điều chỉnh của cùng phiên. Kiểm tra lại sau sự kiện doanh nghiệp.",
     );
+  if (stock) {
+    const comparison =
+      avg && comparable ? "Trung bình 20 phiên quy về giá giao dịch khoảng " + level + ". " : "";
+    const book = "Bảng này không hiển thị " + side + " hay khối lượng chờ khớp.";
+    if (!timely) return answer("Chờ phiên có giá mới", comparison + book);
+    if (!avg) return answer("Chưa đủ lịch sử", book);
+    if (!adjusted || !comparable)
+      return answer("Cần giá điều chỉnh", "Thiếu giá điều chỉnh nên chưa thể so sánh hai mức giá.");
+    const diff = (adjusted / avg - 1) * 100;
+    const title =
+      diff === 0
+        ? "Bằng trung bình 20 phiên"
+        : "Giá " + (diff > 0 ? "cao" : "thấp") + " hơn trung bình " + fmt(Math.abs(diff), 2) + "%";
+    details.push(
+      "Giá điều chỉnh của phiên là " +
+        money(adjusted) +
+        "/CP. Độ lệch = (giá điều chỉnh ÷ trung bình 20 phiên − 1) × 100%.",
+    );
+    return answer(title, comparison + book);
+  }
   const condition =
     avg && comparable
       ? "Kiểm tra lại khi " +
@@ -328,18 +348,12 @@ function decide(o: Order, data: Snapshot, goal: Goal, ttl: number, now: number):
       : "Kiểm tra " + side + " và chi phí thực tế trước khi giao dịch.";
   if (q?.check === "board" && isRecent(q, now, ttl) && !data.archive)
     return answer("Đối chiếu tại cửa hàng", condition);
-  if (!timely) return answer(gold ? "Chờ bảng giá mới" : "Chờ phiên có giá mới", condition);
+  if (!timely) return answer("Chờ bảng giá mới", condition);
   if (!avg) return answer("Chưa đủ lịch sử", condition);
-  if (!comparable) {
-    details.push(
-      "Nguồn thiếu giá điều chỉnh tại mốc hiện tại. Không so trực tiếp giá gốc với lịch sử điều chỉnh.",
-    );
-    return answer("Cần giá điều chỉnh", "Chờ nguồn bổ sung giá điều chỉnh và đối chiếu sổ lệnh.");
-  }
-  const comparison = stock?.adjusted ?? price;
+  const comparison = price;
   const meets = atLevel(comparison, avg, sell);
   details.push(
-    (gold ? "Giá trên bảng " : "Giá điều chỉnh " + money(comparison) + "/CP ") +
+    "Giá trên bảng " +
       (comparison === avg ? "bằng" : comparison > avg ? "cao hơn" : "thấp hơn") +
       " mức trung bình. Mức lệch " +
       fmt((comparison / avg - 1) * 100) +
@@ -348,7 +362,7 @@ function decide(o: Order, data: Snapshot, goal: Goal, ttl: number, now: number):
   if (!meets) return answer("Chờ mức giá phù hợp", condition);
   const evidence = audit(
     data.history.filter((p) => p.date < today),
-    gold ? "gold" : "stock",
+    "gold",
     sell,
   );
   const caution = !evidence?.enough
@@ -404,6 +418,7 @@ export function evaluate(
       timing: "Chờ đối chiếu thêm lịch sử giá trước khi cân nhắc.",
     };
   const betterLater = !!(
+    !stock &&
     quote &&
     trend &&
     trend.mae !== null &&
@@ -416,14 +431,16 @@ export function evaluate(
   if (data.archive || data.gold?.check === "archive" || data.gold?.check === "manual")
     timing = "Chỉ tính thử. Tải giá niêm yết mới trước khi xét thời điểm.";
   else if (base.value === undefined) timing = "Chưa thể xác định thời điểm. Thử lại " + check + ".";
+  else if (stock)
+    timing = base.fresh
+      ? "Giá trong phiên có thể thay đổi. Có thể đối chiếu lại khi nguồn cập nhật giá đóng cửa."
+      : "Đối chiếu ngày và giờ khi có dữ liệu phiên mới. Giá cũ chỉ dùng để tính thử.";
   else if (pq && !sell && goal.held !== null && goal.held >= goal.target)
     timing = "Đã đủ mục tiêu. Không có lượt mua tiếp theo trong kế hoạch.";
   else if (!base.fresh)
-    timing = stock
-      ? "Kiểm tra lại sổ lệnh khi có giá mới trong phiên giao dịch."
-      : pq
-        ? "Chờ hai bảng Phú Quý cùng giá, cùng giờ và còn hạn."
-        : "Xác nhận giá riêng của sản phẩm tại cửa hàng trước khi quyết định.";
+    timing = pq
+      ? "Chờ hai bảng Phú Quý cùng giá, cùng giờ và còn hạn."
+      : "Xác nhận giá riêng của sản phẩm tại cửa hàng trước khi quyết định.";
   else if (defer)
     timing =
       "Nếu chưa cần " +
@@ -480,16 +497,11 @@ export function evaluate(
     if (!threshold || !quote || !Number.isSafeInteger(quote) || quote < 1)
       timing = "Đợi đủ giá cùng cơ sở so sánh rồi kiểm tra lại " + check + ".";
     else if (!atLevel(quote, threshold, sell))
-      timing = stock
-        ? "Chờ mốc so sánh. Kiểm tra lại ở cuối phiên có giao dịch."
-        : "Chờ giá về mốc so sánh ở lần niêm yết kế tiếp.";
+      timing = "Chờ giá về mốc so sánh ở lần niêm yết kế tiếp.";
     else if (betterLater)
       timing =
         "Giá đã chạm mốc nhưng có thể còn " + (sell ? "tăng" : "giảm") + ". So lại " + check + ".";
-    else
-      timing = stock
-        ? "Đối chiếu sổ lệnh trong phiên này. Chạm mốc chưa đủ để đặt lệnh."
-        : "Hỏi giá thực tế và phí ở lần niêm yết này trước khi quyết định.";
+    else timing = "Hỏi giá thực tế và phí ở lần niêm yết này trước khi quyết định.";
   }
   return {
     ...base,

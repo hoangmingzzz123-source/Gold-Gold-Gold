@@ -128,10 +128,10 @@ test("other gold compares the same side of exactly seven previous calendar days"
 test("stock comparison is directional and makes no assumption of execution", () => {
   assert.equal(shares().value, 4900000);
   assert.match(shares().next, /chờ bán/);
-  assert.match(shares().title, /đạt mốc/);
+  assert.match(shares().title, /thấp hơn trung bình 2%/);
   assert.match(shares(true).next, /chờ mua/);
-  assert.match(shares(true).title, /Chờ mức giá/);
-  assert.match(shares(true, { price: 51000 }).title, /đạt mốc/);
+  assert.equal(shares(true).title, shares().title);
+  assert.match(shares(true, { price: 51000 }).title, /cao hơn trung bình 2%/);
   assert.match(shares().details.join(" "), /đóng cửa điều chỉnh/);
   assert.equal(shares().matched, false);
 });

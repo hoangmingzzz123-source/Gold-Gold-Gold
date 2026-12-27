@@ -217,7 +217,9 @@ export function GoalEditor({
         Lưu kế hoạch trên trình duyệt này
       </label>
       <small>
-        Nếu bật, người dùng chung thiết bị có thể xem dữ liệu. Bỏ chọn rồi lưu để xóa bản lưu.
+        Nếu bật, mục tiêu, số chỉ, vốn, ngân sách và ngưỡng giá sẽ được lưu trên máy để dùng lần
+        sau, không mã hóa riêng. Người dùng chung có thể xem. Bỏ chọn rồi áp dụng để xóa bản lưu.{" "}
+        <a href="#bao-mat">Quyền riêng tư</a>
       </small>
       {error && <p role="alert">{error}</p>}
       <div className="between">

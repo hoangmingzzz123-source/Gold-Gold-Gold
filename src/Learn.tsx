@@ -4,8 +4,10 @@ import { useState } from "react";
 import { ChevronDown, ExternalLink, Sparkles } from "lucide-react";
 import { money, stamp, convertGold } from "./finance";
 import { offline, sample } from "./data";
-import { getJson, timestamp } from "./market";
+import Manga from "./Manga";
+import { timestamp } from "./market";
 
+const academy = import.meta.env.MODE === "academy";
 const lessons = [
   [
     "Đọc bảng giá",
@@ -89,31 +91,45 @@ const lessons = [
   ],
 ];
 export function FX() {
+  const [allowFX, allow] = useState(false);
   const [rate, set] = useState("");
   const [ounce, change] = useState("");
   const [note, msg] = useState("");
   const [busy, run] = useState(false);
-  async function load() {
-    run(true);
-    try {
-      const d = offline ? sample().fx : await getJson("/api/market?kind=fx");
-      const t = timestamp(d.time_last_update_unix);
-      if (
-        d.result !== "success" ||
-        d.base_code !== "USD" ||
-        !(Number.isFinite(d.rates?.VND) && d.rates.VND > 0) ||
-        (!offline && Date.now() - t >= 48 * 3600000)
-      )
-        throw Error();
-      set(String(d.rates.VND));
-      msg("Tỷ giá tham khảo ngày " + stamp(t));
-    } catch {
-      set("");
-      msg("Không lấy được tỷ giá trong 48 giờ qua. Kiểm tra lại ô tỷ giá.");
-    } finally {
-      run(false);
-    }
-  }
+  const load = academy
+    ? undefined
+    : async function loadRate() {
+        if (!offline && !allowFX) return;
+        run(true);
+        try {
+          const d = offline
+            ? sample().fx
+            : await fetch("https://open.er-api.com/v6/latest/USD", {
+                credentials: "omit",
+                referrerPolicy: "no-referrer",
+                redirect: "error",
+                signal: AbortSignal.timeout(7000),
+              }).then((r) => {
+                if (!r.ok) throw Error();
+                return r.json();
+              });
+          const t = timestamp(d.time_last_update_unix);
+          if (
+            d.result !== "success" ||
+            d.base_code !== "USD" ||
+            !(Number.isFinite(d.rates?.VND) && d.rates.VND > 0) ||
+            (!offline && Date.now() - t >= 48 * 3600000)
+          )
+            throw Error();
+          set(String(d.rates.VND));
+          msg("Tỷ giá tham khảo ngày " + stamp(t));
+        } catch {
+          msg("Không lấy được tỷ giá trong 48 giờ qua. Kiểm tra lại ô tỷ giá.");
+        } finally {
+          allow(false);
+          run(false);
+        }
+      };
   const result = convertGold(Number(ounce.replace(",", ".")), +rate);
   return (
     <section className="card stack">
@@ -143,18 +159,46 @@ export function FX() {
             set(e.target.value);
             msg("Nhập tay");
           }}
-          placeholder="Nhập hoặc tải tỷ giá"
+          placeholder={academy ? "Nhập tỷ giá" : "Nhập hoặc tải tỷ giá"}
         />
       </label>
-      <button className="borderBtn" disabled={busy} onClick={load}>
-        {busy ? "Đang tải…" : "Tải tỷ giá USD/VND"}
-      </button>
-      <small>
-        {note} ·{" "}
-        <a href="https://www.exchangerate-api.com/" target="_blank" rel="noreferrer">
-          ExchangeRate-API
-        </a>
-      </small>
+      {!academy && (
+        <>
+          {!offline && (
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={allowFX}
+                disabled={busy}
+                onChange={(e) => allow(e.target.checked)}
+              />
+              Cho phép tải một lần từ ExchangeRate-API
+            </label>
+          )}
+          {!offline && (
+            <small>
+              Khi bấm tải, trình duyệt kết nối trực tiếp với open.er-api.com. Dịch vụ bên ngoài có
+              thể nhận IP và thông tin trình duyệt ở nước ngoài. Bạn có thể chỉ nhập tay.{" "}
+              <a
+                href="https://www.exchangerate-api.com/terms#privacy"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Quyền riêng tư của nguồn
+              </a>
+            </small>
+          )}
+          <button className="borderBtn" disabled={busy || (!allowFX && !offline)} onClick={load}>
+            {busy ? "Đang tải…" : "Tải tỷ giá USD/VND"}
+          </button>
+          <small>
+            {note} ·{" "}
+            <a href="https://www.exchangerate-api.com/" target="_blank" rel="noreferrer">
+              ExchangeRate-API
+            </a>
+          </small>
+        </>
+      )}
       {result !== null && (
         <div className="calcTotal">
           <small>Quy đổi theo khối lượng</small>
@@ -178,148 +222,96 @@ export function FX() {
     </section>
   );
 }
-export type AI = { provider: "gemini" | "openai"; key: string };
-export default function Learn({ ai }: { ai: AI }) {
+const topics = [
+  ["Tôi mới tìm hiểu", 0],
+  ["Tôi muốn tích lũy", 2],
+  ["Tôi đang đọc biểu đồ", 4],
+  ["Tôi cần kiểm tra giá", 6],
+  ["Tôi muốn hiểu dự báo", 9],
+  ["Tôi muốn tìm hiểu cổ phiếu", 7],
+] as const;
+
+export default function Learn() {
   const [selected, select] = useState(0);
-  const [topic, set] = useState("Tôi mới tìm hiểu");
+  const [topic, set] = useState<string>(topics[0][0]);
   const [msg, say] = useState("");
-  const [busy, run] = useState(false);
-  async function suggest() {
-    const fallback = [
-      "Tôi mới tìm hiểu",
-      "Tôi muốn tích lũy",
-      "Tôi đang đọc biểu đồ",
-      "Tôi cần kiểm tra giá",
-      "Tôi muốn hiểu dự báo",
-    ].indexOf(topic);
-    if (!ai.key) {
-      select([0, 2, 4, 6, 9][fallback]);
-      say("Đã chọn bài theo chủ đề.");
-      return;
-    }
-    run(true);
-    const prompt = JSON.stringify({
-      task: 'Chọn đúng một bài học. Chỉ trả JSON {"index":số thứ tự từ 0}.',
-      topic,
-      titles: lessons.map((x) => x[1]),
-    });
-    try {
-      const gem = ai.provider === "gemini";
-      const res = await fetch(
-        gem
-          ? "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
-          : "https://api.openai.com/v1/chat/completions",
-        {
-          method: "POST",
-          signal: AbortSignal.timeout(12000),
-          redirect: "error",
-          headers: {
-            "Content-Type": "application/json",
-            ...(gem ? { "x-goog-api-key": ai.key } : { Authorization: "Bearer " + ai.key }),
-          },
-          body: JSON.stringify(
-            gem
-              ? {
-                  contents: [{ parts: [{ text: prompt }] }],
-                  generationConfig: { responseMimeType: "application/json" },
-                }
-              : {
-                  model: "gpt-4o-mini",
-                  messages: [{ role: "user", content: prompt }],
-                  response_format: { type: "json_object" },
-                },
-          ),
-        },
-      );
-      if (!res.ok) throw Error();
-      const d = await res.json();
-      const index = JSON.parse(
-        gem ? d.candidates[0].content.parts[0].text : d.choices[0].message.content,
-      ).index;
-      if (!Number.isInteger(index) || index < 0 || index >= lessons.length) throw Error();
-      select(index);
-      say("AI đã chọn một bài có sẵn.");
-    } catch {
-      select([0, 2, 4, 6, 9][fallback]);
-      say("AI không phản hồi hợp lệ. Đã chọn bài trên thiết bị.");
-    } finally {
-      run(false);
-    }
+  function suggest() {
+    const i = topics.find(([title]) => title === topic)?.[1] ?? 0;
+    select(i);
+    say("Đã chọn bài trên thiết bị.");
+    requestAnimationFrame(() => document.getElementById("lesson-" + i)?.focus());
   }
   return (
-    <div className="dashboard">
-      <section className="card stack">
-        <h2>
-          <Item id={7} /> Hiểu trước khi mua
-        </h2>
-        <div className="between wrap">
-          <select
-            aria-label="Nhu cầu học"
-            className="flex-1"
-            value={topic}
-            disabled={busy}
-            onChange={(e) => {
-              set(e.target.value);
-              say("");
-            }}
-          >
-            {[
-              "Tôi mới tìm hiểu",
-              "Tôi muốn tích lũy",
-              "Tôi đang đọc biểu đồ",
-              "Tôi cần kiểm tra giá",
-              "Tôi muốn hiểu dự báo",
-            ].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-          <button className="solid" onClick={suggest} disabled={busy}>
-            <Sparkles />
-            {busy ? "Đang chọn…" : ai.key ? "AI chọn bài" : "Gợi ý bài"}
-          </button>
-        </div>
-        {msg && <small role="status">{msg}</small>}
-        {lessons.map(([tag, title, text, how, source, url], i) => (
-          <article key={tag}>
-            <button
-              className="lesson"
-              aria-expanded={selected === i}
-              onClick={() => select(selected === i ? -1 : i)}
+    <>
+      <Manga />
+      <div className="dashboard">
+        <section className="card stack">
+          <h2>
+            <Item id={7} /> Hiểu trước khi mua
+          </h2>
+          <div className="between wrap">
+            <select
+              aria-label="Nhu cầu học"
+              className="flex-1"
+              value={topic}
+              onChange={(e) => {
+                set(e.target.value);
+                say("");
+              }}
             >
-              <Item id={[1, 9, 5, 10, 13, 11, 6, 12, 8, 15][i]} />
-              <span>
-                <small>{tag}</small>
-                {title}
-              </span>
-              <ChevronDown />
+              {topics.map(([x]) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+            <button className="solid" onClick={suggest}>
+              <Sparkles />
+              Gợi ý bài
             </button>
-            {selected === i && (
-              <div className="prose">
-                <Guide
-                  pose={
-                    i === 0
-                      ? "market"
-                      : i === 2
-                        ? "vault"
-                        : i === 4 || i === 5 || i === 7
-                          ? "tower"
-                          : i === 6
-                            ? "wait"
-                            : "library"
-                  }
-                >
-                  <p>{text}</p>
-                </Guide>
-                <p>{how}</p>
-                <a href={url} target="_blank" rel="noreferrer">
-                  {source} <ExternalLink />
-                </a>
-              </div>
-            )}
-          </article>
-        ))}
-      </section>
-      <FX />
-    </div>
+          </div>
+          {msg && <small role="status">{msg}</small>}
+          {lessons.map(([tag, title, text, how, source, url], i) => (
+            <article key={tag}>
+              <button
+                className="lesson"
+                id={"lesson-" + i}
+                aria-expanded={selected === i}
+                onClick={() => select(selected === i ? -1 : i)}
+              >
+                <Item id={[1, 9, 5, 10, 13, 11, 6, 12, 8, 15][i]} />
+                <span>
+                  <small>{tag}</small>
+                  {title}
+                </span>
+                <ChevronDown />
+              </button>
+              {selected === i && (
+                <div className="prose">
+                  <Guide
+                    pose={
+                      i === 0
+                        ? "market"
+                        : i === 2
+                          ? "vault"
+                          : i === 4 || i === 5 || i === 7
+                            ? "tower"
+                            : i === 6
+                              ? "wait"
+                              : "library"
+                    }
+                  >
+                    <p>{text}</p>
+                  </Guide>
+                  <p>{how}</p>
+                  <a href={url} target="_blank" rel="noreferrer">
+                    {source} <ExternalLink />
+                  </a>
+                </div>
+              )}
+            </article>
+          ))}
+        </section>
+        <FX />
+      </div>
+    </>
   );
 }

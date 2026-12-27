@@ -6,9 +6,11 @@ import { useEffect, useState } from "react";
 import { Clock3, Info, Gem, RefreshCw, Settings2, ExternalLink } from "lucide-react";
 import { CalculatorPanel, PlanSummary, Portfolio, GoalEditor } from "./Planner";
 import { getGold, type GoldFeed } from "./market";
-import { dayVN, initial, isRecent, money, validGoal, type Goal, type Quote } from "./finance";
+import { dayVN, initial, isRecent, money, type Goal, type Quote } from "./finance";
 import { official, offline, sample, storedBoard } from "./data";
-import Learn, { type AI } from "./Learn";
+import Learn from "./Learn";
+import Policy from "./Policy";
+import { currentLocal, goalKey, ttlKey, legacyKey } from "./privacy";
 import Stocks from "./Stocks";
 import Chart from "./Chart";
 
@@ -19,34 +21,18 @@ const nav = [
   ["Kiến thức", 7],
   ["Gợi ý", 15],
 ] as const;
-const goalKey = "landosol-goal-v2";
-function saved() {
-  try {
-    const d = JSON.parse(localStorage.getItem(goalKey) || "null");
-    return validGoal(d) ? d : null;
-  } catch {
-    return null;
-  }
-}
 export default function App() {
-  const [page, go] = useState(4);
+  const [page, go] = useState(location.hash === "#manga" ? 3 : 4);
   const [stockCode, setStockCode] = useState("");
   const showBoard = page === 0 || page === 1;
   const [id, pick] = useState("PQ");
   const [now, tick] = useState(Date.now);
   const [modal, show] = useState<"" | "goal" | "config" | "manual">("");
-  const [savedGoal] = useState(saved);
-  const [remember, keep] = useState(!!savedGoal);
-  const [goal, update] = useState<Goal>(savedGoal ?? initial);
-  const [ttl, limit] = useState(() => {
-    try {
-      const t = Number(localStorage.getItem("gold-ttl"));
-      return Number.isInteger(t) && t > 0 && t <= 1440 ? t : 30;
-    } catch {
-      return 30;
-    }
-  });
-  const [ai, connect] = useState<AI>({ provider: "gemini", key: "" });
+  const [stored] = useState(currentLocal);
+  const [remember, keep] = useState(!!stored?.goal);
+  const [goal, update] = useState<Goal>(stored?.goal ?? initial);
+  const [ttl, limit] = useState(stored?.ttl ?? 30);
+  const [keepTTL, setKeepTTL] = useState(!!stored?.ttl);
   const [manual, setManual] = useState<Record<string, Quote | undefined>>({});
   const [pq, setPQ] = useState<Quote>();
   const [board, setBoard] = useState<GoldFeed>();
@@ -65,14 +51,32 @@ export default function App() {
   const actual = page === 1 ? "PQ" : id;
   useEffect(() => {
     try {
-      localStorage.removeItem("landosol-settings");
+      localStorage.removeItem(legacyKey);
     } catch {}
-    const update = () => tick(Date.now());
-    const timer = setInterval(update, 5000);
-    window.addEventListener("focus", update);
+    const sync = (e: StorageEvent) => {
+      if (e.key === goalKey || e.key === null) {
+        const data = currentLocal();
+        if (e.key === null || e.oldValue !== null || data?.goal) {
+          keep(!!data?.goal);
+          update(data?.goal ?? initial);
+          show((open) => (open === "goal" ? "" : open));
+        }
+      }
+      if (e.key === ttlKey || e.key === null) {
+        const data = currentLocal();
+        setKeepTTL(!!data?.ttl);
+        limit(data?.ttl ?? 30);
+        show((open) => (open === "config" ? "" : open));
+      }
+    };
+    window.addEventListener("storage", sync);
+    const tickNow = () => tick(Date.now());
+    const timer = setInterval(tickNow, 5000);
+    window.addEventListener("focus", tickNow);
     return () => {
       clearInterval(timer);
-      window.removeEventListener("focus", update);
+      window.removeEventListener("focus", tickNow);
+      window.removeEventListener("storage", sync);
     };
   }, []);
   useEffect(() => {
@@ -136,7 +140,23 @@ export default function App() {
   ];
   const quote = manual[actual] ?? rows.find((r) => r.id === actual);
   const problem = actual === "PQ" ? error : boardError;
+  useEffect(() => {
+    const openReader = () => {
+      if (location.hash === "#manga") {
+        go(3);
+        window.scrollTo(0, 0);
+      }
+    };
+    window.addEventListener("hashchange", openReader);
+    return () => window.removeEventListener("hashchange", openReader);
+  }, []);
   const jump = (n: number) => {
+    if (n === 3 || location.hash === "#manga")
+      history.replaceState(
+        history.state,
+        "",
+        location.pathname + location.search + (n === 3 ? "#manga" : ""),
+      );
     go(n);
     window.scrollTo({ top: 0 });
     notify("");
@@ -421,7 +441,7 @@ export default function App() {
             </>
           )}
           {page === 2 && <Stocks now={now} ttl={ttl} today={today} initialCode={stockCode} />}
-          {page === 3 && <Learn ai={ai} />}
+          {page === 3 && <Learn />}
           <footer>
             <Info />{" "}
             <span>
@@ -429,6 +449,12 @@ export default function App() {
               dịch.
             </span>
           </footer>
+          <div className="policyLinks">
+            <a href="#bao-mat">Quyền riêng tư</a>
+            <a href="#dieu-khoan">Điều khoản</a>
+            <a href="#rui-ro">Rủi ro</a>
+            <a href="#ho-tro">Hỗ trợ</a>
+          </div>
         </main>
       )}
       {page === 4 && notice && (
@@ -464,13 +490,18 @@ export default function App() {
           ) : modal === "config" ? (
             <Config
               ttl={ttl}
-              ai={ai}
-              apply={(t, a) => {
+              keepTTL={keepTTL}
+              apply={(t, persist) => {
                 limit(t);
-                connect(a);
+                setKeepTTL(persist);
+                notify("");
                 try {
-                  localStorage.setItem("gold-ttl", String(t));
-                } catch {}
+                  if (persist) localStorage.setItem(ttlKey, String(t));
+                  else localStorage.removeItem(ttlKey);
+                } catch {
+                  setKeepTTL(false);
+                  notify("Không thể cập nhật hạn giá đã lưu trên thiết bị.");
+                }
                 close();
               }}
             />
@@ -486,6 +517,7 @@ export default function App() {
           )}
         </Modal>
       )}
+      <Policy returnHash={page === 3 ? "#manga" : ""} />
     </>
   );
 }

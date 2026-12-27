@@ -1,4 +1,5 @@
 // Serve only the compiled assets and the two public data routes on loopback.
+import config from "./vercel.json" with { type: "json" };
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import prices from "./api/phu-quy.mjs";
@@ -14,6 +15,7 @@ const types = {
 };
 const port = Number(process.env.PORT || 4173);
 const server = createServer(async (req, res) => {
+  for (const header of config.headers[0].headers) res.setHeader(header.key, header.value);
   try {
     if (!["localhost:" + port, "127.0.0.1:" + port].includes(req.headers.host)) {
       res.writeHead(403).end();

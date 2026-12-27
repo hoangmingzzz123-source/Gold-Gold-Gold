@@ -1,5 +1,5 @@
 {
-  "description": "Chọn mua hoặc bán để xem mốc giá tham khảo, chi phí dự kiến và lý do cho từng loại vàng hoặc mã cổ phiếu Việt Nam.",
+  "description": "Học khái niệm đầu tư qua manga chibi, đọc bảng giá vàng và cổ phiếu Việt Nam, tính thử chi phí và theo dõi kế hoạch tích lũy.",
   "robots": {
     "index": false
   },
@@ -8,7 +8,7 @@
     "ignoreReducedMotion": false
   },
   "language": "vi",
-  "title": "Sổ Vàng · Gợi ý mua bán vàng và cổ phiếu",
+  "title": "Sổ Vàng · Học đầu tư và theo dõi giá",
   "icons": {
     "icon": "/mark.svg"
   }

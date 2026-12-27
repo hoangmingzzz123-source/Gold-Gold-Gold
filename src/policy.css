@@ -1,0 +1,129 @@
+@layer components {
+  .policyLinks,
+  .policyMenu {
+    display: flex;
+    align-items: center;
+    gap: 5px 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .policyLinks {
+    font-size: 13px;
+    color: #87789c;
+  }
+  .policyLinks a {
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    color: #674695;
+  }
+  .quick .policyLinks {
+    font-size: 12px;
+    gap: 0 6px;
+  }
+  .quick .policyLinks a {
+    min-height: 28px;
+  }
+  .policyMenu {
+    justify-content: flex-start;
+    gap: 6px;
+  }
+  .policyMenu a {
+    padding: 8px 11px;
+    text-decoration: none;
+    border-radius: 11px;
+    background: #f2edff;
+    font-size: 13px;
+    border: 1px solid #e4d9fd;
+  }
+  .policyMenu a[aria-current] {
+    background: #6542a9;
+    color: #fff;
+  }
+  dialog:has(.policy) {
+    width: min(640px, 94vw);
+  }
+  .policy {
+    display: grid;
+    gap: 18px;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .policy section,
+  .policy .erase {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .policy h3 {
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .policy p {
+    color: #4b4462;
+  }
+  .policy .device {
+    border-radius: 15px;
+    padding: 15px;
+    background: #f4efff;
+    border: 1px solid #e5daf9;
+  }
+  .policy .device summary {
+    text-decoration: underline;
+    min-height: 32px;
+    margin-bottom: 0;
+  }
+  .policy .borderBtn {
+    justify-content: center;
+    white-space: normal;
+    min-height: 42px;
+  }
+  .policy .danger {
+    color: #94254e;
+    border-color: #e5aac1;
+  }
+  .policy .erase {
+    border-top: 1px solid #d9c7f1;
+    padding-top: 10px;
+  }
+  .policy .erase b,
+  .policy [role="alert"] {
+    color: #9c294c;
+  }
+  .policy small,
+  dialog form small {
+    font-size: 13px;
+  }
+  .policy .device .row {
+    margin-top: 6px;
+  }
+  .policy .device button {
+    font-size: 13px;
+  }
+  .policy a {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 680px) {
+    .quick .policyLinks {
+      gap: 0 4px;
+      font-size: 11px;
+    }
+    .policyMenu {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .policyMenu a {
+      font-size: 13px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .policy .device {
+      padding: 12px;
+    }
+    .realm .policyLinks {
+      gap: 5px 12px;
+    }
+  }
+}

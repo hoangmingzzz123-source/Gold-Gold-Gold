@@ -382,7 +382,7 @@ export default function Chart({
           <details className="chartAdvice" onToggle={(e) => expand(e.currentTarget.open)}>
             <summary>
               <Item id={15} />
-              Thời điểm và xu hướng <ChevronDown />
+              {stock ? "So sánh và mô phỏng" : "Thời điểm và xu hướng"} <ChevronDown />
             </summary>
             {advice && (
               <div className="chartForecast">
@@ -400,7 +400,7 @@ export default function Chart({
                 </div>
                 <b>{advice.title}</b>
                 <p>{advice.next}</p>
-                <Outlook tip={advice} sell={sell} loading={ring.loading} />
+                <Outlook stock={stock} tip={advice} sell={sell} loading={ring.loading} />
                 <small>
                   {advice.source} · {advice.when || "Chưa rõ giờ niêm yết"}
                 </small>

@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useEffect, useRef, useState, type ReactNode } from "react";
 import { X } from "lucide-react";
 import { Cash } from "./Planner";
 import { pair } from "./market";
-import type { AI } from "./Learn";
+
 import type { Quote } from "./finance";
 import { catalog } from "./data";
 export function Modal({
@@ -14,6 +14,7 @@ export function Modal({
   children: ReactNode;
   close: () => void;
 }) {
+  const titleId = useId();
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
@@ -24,14 +25,14 @@ export function Modal({
     <dialog
       ref={ref}
       onCancel={close}
-      aria-labelledby="modalTitle"
+      aria-labelledby={titleId}
       onClick={(e) => {
         if (e.target === e.currentTarget) close();
       }}
     >
       <div className="stack p-6">
         <div className="between">
-          <h2 id="modalTitle">{title}</h2>
+          <h2 id={titleId}>{title}</h2>
           <button className="iconBtn" aria-label="Đóng" onClick={close}>
             <X />
           </button>
@@ -94,23 +95,34 @@ export function Manual({
 }
 export function Config({
   ttl,
-  ai,
+  keepTTL,
   apply,
 }: {
   ttl: number;
-  ai: AI;
-  apply: (ttl: number, ai: AI) => void;
+  keepTTL: boolean;
+  apply: (t: number, persist: boolean) => void;
 }) {
   const [time, set] = useState(ttl);
-  const [draft, edit] = useState(ai);
+  const [persist, keep] = useState(keepTTL);
   return (
     <form
       className="stack"
       onSubmit={(e) => {
         e.preventDefault();
-        apply(time, { ...draft, key: draft.key.trim() });
+        apply(time, persist);
       }}
     >
+      <h3>Thông tin và dữ liệu</h3>
+      <div className="policyMenu">
+        <a href="#bao-mat">Quyền riêng tư</a>
+        <a href="#dieu-khoan">Điều khoản</a>
+        <a href="#rui-ro">Rủi ro</a>
+        <a href="#ho-tro">Hỗ trợ</a>
+      </div>
+      <small>
+        Trong Quyền riêng tư, bạn có thể xem, tải và xóa dữ liệu đã lưu. Bài học được chọn trên
+        thiết bị, không cần khóa AI.
+      </small>
       <label>
         Tuổi tối đa của giá vàng (phút)
         <input
@@ -123,34 +135,12 @@ export function Config({
         />
       </label>
       <small>Mặc định 30 phút. Gợi ý luôn yêu cầu giá trong ngày theo giờ Việt Nam.</small>
-      <h3>Trợ giúp học tập · tùy chọn</h3>
-      <p>
-        Gợi ý bài học hoạt động ngay trên thiết bị. Nếu nhập khóa và bấm “AI chọn bài”, trình duyệt
-        gửi khóa, chủ đề và tên các bài tới nhà cung cấp. Có thể phát sinh phí. Không gửi danh mục
-        hoặc ngân sách.
-      </p>
-      <label>
-        Nhà cung cấp
-        <select
-          value={draft.provider}
-          onChange={(e) => edit({ provider: e.target.value as AI["provider"], key: "" })}
-        >
-          <option value="gemini">Gemini</option>
-          <option value="openai">OpenAI</option>
-        </select>
-      </label>
-      <label>
-        Khóa cá nhân
-        <input
-          type="password"
-          autoComplete="off"
-          value={draft.key}
-          placeholder="Để trống để tắt AI"
-          onChange={(e) => edit({ ...draft, key: e.target.value })}
-        />
+      <label className="check">
+        <input type="checkbox" checked={persist} onChange={(e) => keep(e.target.checked)} />
+        Lưu hạn giá trên trình duyệt này
       </label>
       <small>
-        Chỉ lưu khóa trong bộ nhớ trang. Dùng thiết bị tin cậy và thay khóa từng lưu ở phiên bản cũ.
+        Bỏ chọn rồi áp dụng để xóa tùy chọn đã lưu. Các giá trị chưa lưu mất khi tải lại.
       </small>
       <button className="solid">Áp dụng cài đặt</button>
     </form>

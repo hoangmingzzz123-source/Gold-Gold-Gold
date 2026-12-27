@@ -3,6 +3,8 @@
 @import "./quick.css";
 @import "./realm.css";
 @import "./outlook.css";
+@import "./reader.css";
+@import "./policy.css";
 @source './*.tsx';
 
 @theme {

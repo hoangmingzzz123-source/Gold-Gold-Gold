@@ -96,7 +96,7 @@ test("match on adjusted close, calculate cash with original quote", () => {
   };
   const r = check(row);
   assert.equal(r.value, 2000);
-  assert.match(r.title, /đạt mốc/);
+  assert.match(r.title, /thấp hơn trung bình/);
   assert.match(check({ ...row, adClose: null }).title, /Cần giá điều chỉnh/);
 });
 test("net proceeds and cost include each fee once and reject unsafe amounts", () => {

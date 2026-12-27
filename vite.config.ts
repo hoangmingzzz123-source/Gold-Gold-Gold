@@ -36,7 +36,11 @@ export default defineConfig(({ mode }) => {
       react(),
       priceApi,
       tailwindcss(),
-      figmaSiteConfiguration(siteConfiguration),
+      figmaSiteConfiguration(mode === 'academy' ? {
+        ...siteConfiguration,
+        title: 'Hana & Bông · Học đầu tư cùng Sổ Vàng',
+        description: 'Đọc manga, trả lời câu đố và học cách tính chi phí qua tình huống giả định.',
+      } : siteConfiguration),
       figmaPublicDirSync(),
       figmaErrorOverlayReplay(),
       figmaMissedUpdateReload(),

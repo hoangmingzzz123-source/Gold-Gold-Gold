@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:academy": "vite build --mode academy --outDir dist-academy && node scripts/check-academy.mjs",
+    "check:commercial": "node scripts/check-commercial.mjs",
     "preview": "vite preview",
     "format": "oxfmt",
     "test": "node --experimental-strip-types --test test/*.mjs",

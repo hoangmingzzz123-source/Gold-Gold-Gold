@@ -77,15 +77,17 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
         clock,
       )
     : null;
-  const pose: Pose = suggest?.matched
-    ? sell
-      ? "sell"
-      : "buy"
-    : !suggest?.fresh
-      ? "wait"
-      : sell
-        ? "stop"
-        : "wait";
+  const pose: Pose = !gold
+    ? "explain"
+    : suggest?.matched
+      ? sell
+        ? "sell"
+        : "buy"
+      : !suggest?.fresh
+        ? "wait"
+        : sell
+          ? "stop"
+          : "wait";
   useEffect(
     () => () => {
       active.current++;
@@ -143,7 +145,7 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
   };
   const label = (sell ? "Bán " : "Mua ") + fmt(qty) + " " + unit + " · " + name;
   return (
-    <main className="quick" aria-label="Gợi ý mua bán">
+    <main className="quick" aria-label={gold ? "Gợi ý về vàng" : "Mô phỏng cổ phiếu"}>
       <div className="scene">
         <div className={"fairy" + (suggest || busy ? " reacting" : "")} aria-hidden="true">
           {suggest || busy ? (
@@ -164,7 +166,7 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
           </div>
           <h1 ref={heading} tabIndex={-1}>
             <span aria-hidden="true">✦</span>
-            {suggest ? "Gợi ý của bạn" : "Gợi ý giao dịch"}
+            {!gold ? "Mô phỏng cổ phiếu" : suggest ? "Gợi ý của bạn" : "Gợi ý về vàng"}
             <span aria-hidden="true">✦</span>
           </h1>
           {suggest ? (
@@ -178,7 +180,7 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
                 <h2>{suggest.title}</h2>
                 <p>{suggest.next}</p>
               </div>
-              <Outlook tip={suggest} sell={sell} loading={ring.loading} />
+              <Outlook stock={!gold} tip={suggest} sell={sell} loading={ring.loading} />
               {suggest.value !== undefined && (
                 <div className="estimate">
                   <span>
@@ -341,7 +343,7 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
                     </>
                   ) : (
                     <>
-                      <Sparkles /> Xem gợi ý <ArrowRight />
+                      <Sparkles /> {gold ? "Xem gợi ý" : "Xem mô phỏng"} <ArrowRight />
                     </>
                   )}
                 </button>
@@ -354,12 +356,23 @@ export default function Quick({ goal, ttl, now, edit, view }: Props) {
             </form>
           )}
           <div className="safeNote">
-            {offline ? "Bản lưu · Không dùng để giao dịch" : "Chỉ tham khảo · Không đặt lệnh"}
+            {offline
+              ? "Bản lưu · Không dùng để giao dịch"
+              : gold
+                ? "Chỉ tham khảo · Không đặt lệnh"
+                : "Tính thử chi phí · Không khuyến nghị giao dịch"}
+          </div>
+          <div className="policyLinks">
+            <a href="#bao-mat">Quyền riêng tư</a> · <a href="#dieu-khoan">Điều khoản</a> ·{" "}
+            <a href="#rui-ro">Rủi ro</a>
           </div>
         </section>
       </div>
       {detail && suggest && (
-        <Modal title="Vì sao có gợi ý này?" close={() => show(false)}>
+        <Modal
+          title={gold ? "Vì sao có gợi ý này?" : "Cách tính mô phỏng"}
+          close={() => show(false)}
+        >
           <div className="explain">
             <Guide pose="explain">
               <b>{suggest.title}</b>

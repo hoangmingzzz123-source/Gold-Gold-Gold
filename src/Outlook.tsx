@@ -7,10 +7,12 @@ import { Item } from "./Guide";
 export function Outlook({
   tip,
   sell,
+  stock = false,
   loading = false,
 }: {
   tip: Suggestion;
   sell: boolean;
+  stock?: boolean;
   loading?: boolean;
 }) {
   const f = tip.trend;
@@ -20,7 +22,9 @@ export function Outlook({
       <div className="reviewAt">
         <Clock3 />
         <div>
-          <strong>Khi nào {sell ? "bán" : "mua"}?</strong>
+          <strong>
+            {stock ? "Khi nào kiểm tra lại giá?" : sell ? "Khi nào bán?" : "Khi nào mua?"}
+          </strong>
           <p>{tip.timing}</p>
         </div>
       </div>
@@ -134,7 +138,11 @@ export default function ModelDetails({
         <small>
           Ứng dụng chỉ nêu chiều khi có ít nhất 10 lần kiểm tra cho vàng hoặc 30 cho cổ phiếu, MAE
           thấp hơn đối chứng và độ lệch dự báo lớn hơn MAE. Đây là quy ước thận trọng của ứng dụng.
-          Chỉ gợi ý đợi giá tốt hơn khi chênh lệch so với báo giá cũng vượt MAE.
+          {f?.stock
+            ? "Kịch bản mô phỏng không xác định điểm mua, bán hay nắm giữ cổ phiếu."
+            : f
+              ? "Với vàng, chỉ gợi ý đợi giá tốt hơn khi chênh lệch so với báo giá cũng vượt MAE."
+              : ""}
         </small>
         <a href={methodURL} target="_blank" rel="noreferrer">
           Hyndman &amp; Athanasopoulos · Chương 5 <ExternalLink />

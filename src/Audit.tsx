@@ -41,7 +41,13 @@ export default function Audit({
         <b>
           {goal
             ? "Ngưỡng giá và chênh lệch Phú Quý"
-            : (sell ? "Bán từ" : "Mua dưới hoặc bằng") +
+            : (stock
+                ? sell
+                  ? "Mô phỏng bán khi giá ≥"
+                  : "Mô phỏng mua khi giá ≤"
+                : sell
+                  ? "Bán từ"
+                  : "Mua dưới hoặc bằng") +
               " trung bình " +
               (stock ? "20 phiên" : "7 ngày")}
         </b>
