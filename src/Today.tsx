@@ -1,4 +1,5 @@
-import { useEffect, useState, useRef } from "react";
+import { lazy, Suspense, useEffect, useState, useRef } from "react";
+import CatCard, { CatInstaller } from "./CatCard";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -32,6 +33,7 @@ import Reminders, { ReminderLine } from "./Reminders";
 import { dueDate } from "./insights";
 import ToolsPanel from "./ToolsPanel";
 import Rehearsal from "./Rehearsal";
+const CatGame = import.meta.env.MODE === "academy" ? () => null : lazy(() => import("./CatGame"));
 export const routes = [
   "#hom-nay",
   "#canh-gia",
@@ -43,6 +45,7 @@ export const routes = [
   "#hana",
   "#gop-deu",
   "#lich-gop",
+  "#meo-than-tai",
 ];
 
 const names = ["Hana", "Bông", "Luna", "Airi", "Mika"];
@@ -212,9 +215,10 @@ function Install({ plan, edit }: { plan: ReturnType<typeof buyWatch>; edit: () =
         Khi mất mạng có thể dùng máy tính, bài mẫu và sổ cơ bản nếu còn bộ nhớ đệm. Giá mới, lịch sử
         và xác thực Plus cần mạng.
       </small>
+      <CatInstaller />
       <h2>
         <Item id={15} />
-        Widget cho iPhone
+        Widget giá vàng cho iPhone
       </h2>
       <p>
         Thẻ giá trong web có sẵn. Muốn có widget ở màn hình chính, bạn có thể dùng Scriptable, ứng
@@ -653,6 +657,7 @@ export default function Today({
               </a>
             ))}
           </div>
+          {pane === 0 && page === 7 && <CatCard today={today} />}
           <a href="#canh-gia" className="pRow">
             <span className="pMedal">
               <Bell />
@@ -719,7 +724,15 @@ export default function Today({
             </a>
           </div>
         </div>
-        <div hidden={pane === 0} className="card stack pocketCard">
+        {pane === 10 && page === 7 && (
+          <section className="catPage" aria-label="Mèo Thần Tài">
+            <Suspense fallback={<p role="status">Đang mở phòng mèo…</p>}>
+              <CatGame />
+            </Suspense>
+            <CatInstaller />
+          </section>
+        )}
+        <div hidden={pane === 0 || pane === 10} className="card stack pocketCard">
           {pane === 1 && (
             <Rules
               initial={

@@ -4,6 +4,12 @@ Bảng giá vàng, sổ tích lũy nhẫn Phú Quý, công cụ tính chi phí v
 
 [Các mốc V1.1–V1.6](docs/V1.6.md) gồm so giá, hòa vốn từng lô, Hana, mô phỏng góp đều, lịch nhắc, gộp sổ mã hóa và giao diện tối.
 
+## Mèo Thần Tài
+
+Vào **Hôm nay → Mèo Thần Tài** hoặc mở `/#meo-than-tai`. Chăm Bông, thử Nhớ nhịp, mở 9 tạo hình và 4 khung cảnh. [Cài widget mèo](docs/THIET-BI.md#mèo-thần-tài) hoặc lấy [MeoThanTai.js](public/MeoThanTai.js). Web và Scriptable lưu tiến độ riêng tại máy.
+
+Mã dùng chung cho hai bản ở `src/cat/`. Sau khi sửa trò chơi, ảnh `public/bong.webp` hoặc mẫu `scripts/MeoThanTai.template`, chạy `npm run build:cat` rồi `npm test`. Đưa tệp đã tạo `public/MeoThanTai.js` vào cùng commit. Bản học tập không phân phối trò chơi hay widget.
+
 ## Hôm nay và thiết bị cá nhân
 
 Xem [hướng dẫn cài web app, widget, nhập CSV/TSV và sao lưu mã hóa](docs/THIET-BI.md). Màn hình `/#hom-nay` có thẻ giá, canh giá tại máy, ba máy tính, luyện tập bằng vốn giả định, thử thách và năm bạn đồng hành. Web không tự gửi lệnh. Widget tùy chọn dùng Scriptable, tách khỏi sổ cá nhân.

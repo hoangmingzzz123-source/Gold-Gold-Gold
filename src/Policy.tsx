@@ -114,9 +114,9 @@ function Device() {
           <b>Xóa dữ liệu Sổ Vàng trên trình duyệt này?</b>
           <p>
             Sao lưu sổ và giữ mã khôi phục hoặc mã quà tặng trước. Bạn sẽ đăng xuất Plus, mất sổ mã
-            hóa trên máy, đáp án manga đã lưu, kế hoạch, ngưỡng canh giá, thử thách, cài đặt và dữ
-            liệu đang nhập trong thẻ này. Trang sẽ tải lại. Không xóa đơn hàng, tệp đã tải, nhật ký
-            máy chủ hay dữ liệu trên thiết bị khác.
+            hóa trên máy, đáp án manga đã lưu, kế hoạch, ngưỡng canh giá, thử thách, tiến độ nuôi
+            mèo, cài đặt và dữ liệu đang nhập trong thẻ này. Trang sẽ tải lại. Không xóa đơn hàng,
+            tệp đã tải, nhật ký máy chủ hay dữ liệu trên thiết bị khác.
           </p>
           <div className="row wrap">
             <button className="borderBtn" onClick={() => confirm(false)}>
@@ -217,6 +217,13 @@ function Privacy() {
           </section>
           <section>
             <h3>Tiện ích trên thiết bị</h3>
+            <p>
+              Mèo Thần Tài lưu tên mèo, lượt chăm, sao, trang phục và cảnh đã chọn tại trình duyệt,
+              không mã hóa. Không nhập thông tin cá nhân vào tên mèo. Trò chơi không gửi tiến độ lên
+              máy chủ và không dùng dữ liệu sổ. Bản sao sổ không gồm tiến độ mèo. Xóa dữ liệu trang
+              sẽ xóa tiến độ web. Widget mèo lưu riêng trong Scriptable. Tim và sao chỉ dùng trong
+              trò chơi, không đổi ra tiền hay quyền lợi Plus.
+            </p>
             <p>
               Khi gộp sổ, ứng dụng mở tệp trên máy, chỉ ghi các mục bạn xác nhận và giữ mật khẩu của
               sổ hiện tại. Việc chuyển tệp giữa hai máy do bạn thực hiện. Khi chọn ứng dụng lưu trữ

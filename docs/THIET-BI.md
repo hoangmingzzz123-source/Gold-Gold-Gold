@@ -18,6 +18,21 @@ Bản phát triển ngày 28/12/2026. Thử bằng dữ liệu giả. Tính năn
 - Dòng giống nhau được bỏ qua. Mục cùng mã khác nội dung và mục khác mã trùng tên, ngày với sổ đang mở mặc định bỏ chọn. Chọn mục cùng mã sẽ thay cả bản ghi, gồm ghi chú, giá và phí. Xem mốc thay đổi trước khi gộp. Kiểm tra cả mục tiêu liên kết. Các mục vắng trong tệp không tự bị xóa. Mục từng xóa trên máy nhận có thể xuất hiện lại nếu chọn thêm từ tệp.
 - Tải bản sao mới và dùng mật khẩu **máy nhận** để mở bản gộp. Muốn cập nhật máy thứ hai, chuyển tệp ngược lại rồi so sánh. Không tự đồng bộ qua mạng, không chuyển cài đặt, lịch, quyền Plus hoặc kế hoạch ngoài sổ. Xóa tệp thừa và lịch đã nhập riêng nếu cần.
 
+## Mèo Thần Tài
+
+Vào **Hôm nay → Mèo Thần Tài** để chơi. Mở Tủ đồ để xem các mốc, chọn bộ đã mở để ghim hoặc bật tự mặc bộ mới. Chạm tên để đổi tên. Không đặt thông tin cá nhân vào tên mèo.
+
+- Cho ăn, vuốt ve và chơi bóng. Mỗi kiểu nhận tối đa hai tim mỗi ngày. Đủ ba kiểu nhận một sao, thắng Nhớ nhịp lần đầu trong ngày nhận thêm một sao. Chơi lại tùy thích. Đổi ngày theo giờ Việt Nam. Nghỉ chơi vẫn giữ tiến độ.
+- Mèo thay đổi kích thước ở 9, 30 và 90 tim. Chín tạo hình mở ở 0, 3, 9, 18, 30, 45, 66, 90 và 120 tim. Bốn khung cảnh mở ở 0, 2, 6 và 12 sao. Không có giao dịch tiền thật hay phần thưởng liên quan quyết định đầu tư.
+- Tiến độ web lưu tại trình duyệt với khóa `sv-cat-v1` khi bạn chơi và không nằm trong bản sao sổ. Xóa dữ liệu Sổ Vàng sẽ xóa cả mèo trong trình duyệt. Khi thiết bị chặn lưu, chỉ chơi được trong phiên hiện tại. Đổi tên miền hoặc trình duyệt có thể tạo tiến độ riêng.
+
+### Widget mèo trên iPhone
+
+1. Mở **Hôm nay → Cài đặt & widget → Widget Mèo Thần Tài cho iPhone** hoặc mở phần cùng tên dưới trò chơi. Nhấn **Sao chép mã mèo** khi có mạng. Có thể tải [MeoThanTai.js](../public/MeoThanTai.js).
+2. Tạo script riêng trong Scriptable, dán toàn bộ mã, đặt tên Mèo Thần Tài, lưu và chạy thử. Giữ script giá vàng riêng.
+3. Thêm widget Scriptable cỡ vừa hoặc lớn. Trong Sửa tiện ích chọn script Mèo Thần Tài, để trống Parameter và chọn Run Script khi chạm. [Nút tương tác](https://scriptable.app/docs/reference/widgetstack/#addbuttontitle-options) cần bản Scriptable hỗ trợ trên iOS hoặc iPadOS 17 trở lên. Số cạnh nút là lượt còn lại. Cỡ nhỏ chỉ hiện tiến độ. Chạm nền để chơi trong Scriptable.
+4. Ảnh đã nhúng trong script. Widget và màn chơi Scriptable dùng chung hai tệp cục bộ luân phiên `bong-meo-v1-a.json` và `bong-meo-v1-b.json`. Bản web, bản HTML độc lập và Scriptable không tự chuyển dữ liệu cho nhau. Hệ điều hành quyết định lịch làm mới widget.
+
 ## Widget màn hình chính iOS
 
 Thẻ giá trong web có sẵn. Widget ngoài màn hình chính dùng [Scriptable](https://apps.apple.com/vn/app/scriptable/id1405459188) của bên thứ ba. Bạn có thể bỏ qua bước này. Ứng dụng web không tự cài tiện ích WidgetKit.

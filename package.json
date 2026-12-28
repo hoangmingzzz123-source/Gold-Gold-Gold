@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:cat": "node scripts/build-cat.mjs",
     "build": "vite build && node scripts/pwa.mjs",
     "build:academy": "vite build --mode academy --outDir dist-academy && node scripts/check-academy.mjs",
     "check:commercial": "node scripts/check-commercial.mjs",

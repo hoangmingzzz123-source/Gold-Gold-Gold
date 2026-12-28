@@ -3,7 +3,9 @@ import { validGoal, type Goal } from "./finance.ts";
 export const goalKey = "landosol-goal-v2";
 export const ttlKey = "gold-ttl";
 export const legacyKey = "landosol-settings";
+export const catKey = "sv-cat-v1";
 export const localKeys = [
+  catKey,
   goalKey,
   ttlKey,
   legacyKey,

@@ -1,0 +1,151 @@
+// Variables used by Scriptable.
+// icon-color: orange; icon-glyph: cat;
+// Mèo Thần Tài • Sổ Vàng • 1.0
+// Dán toàn bộ vào Scriptable rồi chạy một lần. Dùng widget Medium và chọn Run Script.
+// Lưu ở bộ nhớ cục bộ. Không cần mạng hay tham số. Chạm nền mở tủ đồ và trò chơi.
+// Giữ cùng tên tệp lưu khi nâng cấp để không mất mèo.
+__MODEL__
+const g=catGame()
+const fm=FileManager.local()
+const locationOf=name=>fm.joinPath(fm.documentsDirectory(),"bong-meo-v1-"+name+".json")
+const slots=["a","b"].map(locationOf)
+function readState(){
+  const good=[]
+  let found=false
+  for(const path of slots){
+    if(!fm.fileExists(path)) continue
+    found=true
+    try{
+      const obj=JSON.parse(fm.readString(path))
+      if(g.valid(obj))good.push(obj)
+    }catch(e){}
+  }
+  if(!good.length && found)throw Error("Không mở được tiến độ. Hai tệp lưu cũ vẫn được giữ.")
+  return g.roll(good.sort((a,b)=>b.rev-a.rev)[0]||g.fresh())
+}
+function savedRevision(path){try{const x=JSON.parse(fm.readString(path));return g.valid(x)?x.rev:-1}catch(e){return -1}}
+function update(a){
+  const prev=readState()
+  const result=g.step(prev,a)
+  if(result.s!==prev){
+    try{
+      const file=slots.slice().sort((a,b)=>savedRevision(a)-savedRevision(b))[0]
+      fm.writeString(file,JSON.stringify(result.s))
+      if(fm.readString(file)!==JSON.stringify(result.s))throw Error()
+    }catch(e){return {s:prev,msg:"Chưa lưu được",warning:"Chưa lưu được. Kiểm tra dung lượng máy."}}
+  }
+  return result
+}
+function sprite(i){
+  const [x,y,w,h]=g.bounds[i],side=Math.max(w,h),ctx=new DrawContext()
+  ctx.opaque=false;ctx.respectScreenScale=false;ctx.size=new Size(w,h)
+  const image=Image.fromData(Data.fromBase64String(assets()))
+  ctx.drawImageInRect(image,new Rect(-x,-y,1254,1254))
+  const dst=new DrawContext()
+  dst.opaque=false;dst.respectScreenScale=false;dst.size=new Size(256,256)
+  const scale=256/side
+  dst.drawImageInRect(ctx.getImage(),new Rect((256-w*scale)/2,(256-h*scale)/2,w*scale,h*scale))
+  return dst.getImage()
+}
+function textLine(parent,value,sz,col){
+  const t=parent.addText(value)
+  t.font=Font.boldSystemFont(sz);t.textColor=new Color(col);t.lineLimit=1;t.minimumScaleFactor=.69
+  return t
+}
+function widget(result){
+  const s=result.s,m=g.info(s)
+  const small=config.widgetFamily==="small"
+  const big=["large","extraLarge","extraLargePortrait"].includes(config.widgetFamily)
+  const colors=[["#fff4d8","#ffc9a8","#5e303c","#933c38"],["#fff0f2","#ffc1dc","#612443","#962653"],["#e2fff4","#94e5df","#134641","#175761"],["#443979","#201b42","#fff5fd","#ffdf97"]][s.room]
+  const [, ,ink,accent]=colors
+  const w=new ListWidget()
+  w.setPadding(10,12,10,12)
+  const bg=new LinearGradient()
+  bg.colors=colors.slice(0,2).map(v=>new Color(v));bg.locations=[0,1]
+  w.backgroundGradient=bg
+  w.refreshAfterDate=new Date((g.today()+1)*86400000-25200000+1500)
+  const center=w.addStack()
+  center.centerAlignContent()
+  if(small)center.addSpacer();const left=center.addStack();left.layoutVertically()
+  const size=(small?70:big?140:82)*[.87,.93,.97,1][m.age]
+  try{
+    const art=left.addImage(sprite(s.skin))
+    art.imageSize=new Size(size,size)
+    art.applyFittingContentMode()
+  }catch(e){textLine(left,"🐱",48,ink)}
+  if(small){
+    center.addSpacer()
+    textLine(w,s.name+"  ·  "+s.score+" ♥",14,ink)
+    textLine(w,m.next,11,accent)
+    w.addSpacer()
+    textLine(w,"Chạm để chăm mèo",10,ink)
+    return w
+  }
+  center.addSpacer(9)
+  const right=center.addStack();right.layoutVertically()
+  textLine(right,s.name+"  ·  "+s.score+" ♥   "+s.stars+" ★",big?20:16,ink)
+  right.addSpacer(3)
+  textLine(right,m.adult+"  ·  "+g.outfits[s.skin],big?15:12,accent)
+  right.addSpacer(3)
+  textLine(right,m.next,big?14:12,ink)
+  right.addSpacer(3)
+  const note=result.unlock>0?"Mở khóa "+g.outfits[result.unlock]+"!":result.msg
+  textLine(right,note||("Hôm nay "+m.used+"/6  ·  "+(m.used===6?"Đủ lượt!":"Chăm tớ nhé!")),big?14:11,accent)
+  w.addSpacer()
+  if(big){
+    textLine(w,"Hôm nay  ·  "+m.used+"/6     "+(s.counts.every(Boolean)?"Đã nhận 1 ★":"Chăm đủ 3 kiểu để nhận 1 ★"),13,ink)
+    w.addSpacer(6)
+    textLine(w,s.played?"Đã thắng Nhớ nhịp":"Chạm nền để chơi Nhớ nhịp",13,accent)
+    w.addSpacer()
+  }
+  const row=w.addStack();row.centerAlignContent()
+  if(typeof row.addButton==="function"&&parseInt(Device.systemVersion(),10)>=17){
+    const ops=["eat","hug","ball"]
+    for(let i=0;i<3;i++){
+      if(i)row.addSpacer()
+      const name=["Ăn","Ôm","Chơi"][i]
+      if(s.counts[i]<2)row.addButton(name+" "+(2-s.counts[i]),{id:g.key(s)+":"+ops[i]})
+      else textLine(row,"✓ "+name,13,accent)
+    }
+  }else textLine(row,"Chạm để mở trò chơi →",13,accent)
+  return w
+}
+async function playApp(){
+ const web=new WebView()
+ await web.loadHTML(page().replace("__ATLAS__",assets()))
+ const show=async(result,op)=>{await web.evaluateJavaScript("window.push("+JSON.stringify(result)+","+JSON.stringify(op)+");true",false)}
+ await show({s:readState()},"load")
+ let closed=false
+ const closing=web.present().then(()=>{closed=true;return null})
+ while(!closed){
+   const req=await Promise.race([web.evaluateJavaScript("window.pull(completion)",true),closing])
+   if(closed||!req)break
+   let result
+   try {result=update(req)} catch(e){result={s:readState(),msg:"Chưa lưu được"}}
+   if(!closed)await show(result,req.op)
+ }
+}
+async function main(){
+ const action=args.widgetAction
+ if(config.runsInWidget||action){
+   try{
+    const result={s:readState()}
+    if(action&&action.id){
+      const [key,op]=String(action.id).split(":")
+      if(["eat","hug","ball"].includes(op))Object.assign(result,update({key,op}))
+    }
+    Script.setWidget(widget(result))
+   }catch(e){
+    const w=new ListWidget();w.addText("Mèo Thần Tài");w.addText("Chưa mở được. Hãy chạy trong Scriptable để kiểm tra.")
+    Script.setWidget(w)
+   }
+ }else{
+   try{await playApp()}
+   catch(e){const alert=new Alert();alert.title="Mèo Thần Tài";alert.message=String(e);alert.addAction("Đóng");await alert.presentAlert()}
+ }
+}
+await main()
+Script.complete()
+// Giao diện và minh họa được nhúng để dùng ngoại tuyến.
+function page(){return __PAGE__}
+function assets(){return "__ART__"}

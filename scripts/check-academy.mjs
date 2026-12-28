@@ -2,7 +2,13 @@ import { readFileSync, readdirSync, existsSync, writeFileSync, rmSync } from "no
 import { strict as assert } from "node:assert";
 const dir = "dist-academy";
 for (const f of readdirSync(dir)) if (/^story-\d+\.webp$/.test(f)) rmSync(dir + "/" + f);
-for (const file of ["so-vang.webmanifest", "SoVangWidget.js", "party.webp"])
+for (const file of [
+  "so-vang.webmanifest",
+  "SoVangWidget.js",
+  "MeoThanTai.js",
+  "bong.webp",
+  "party.webp",
+])
   rmSync(dir + "/" + file, { force: true });
 writeFileSync(
   dir + "/index.html",

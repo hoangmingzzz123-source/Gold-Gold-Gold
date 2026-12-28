@@ -48,7 +48,8 @@ export default function App() {
   const [stockCode, setStockCode] = useState("");
   const showBoard = page === 0 || page === 1;
   const [watch, monitor] = useState(false);
-  const livePanel = page === 7 || watch;
+  const [inCatRoom, setCatRoom] = useState(() => location.hash === "#meo-than-tai");
+  const livePanel = (page === 7 && !inCatRoom) || watch;
   const [id, pick] = useState("PQ");
   const [now, tick] = useState(Date.now);
   const [modal, show] = useState<"" | "goal" | "config" | "manual">("");
@@ -201,6 +202,7 @@ export default function App() {
   const problem = actual === "PQ" ? error : boardError;
   useEffect(() => {
     const openReader = () => {
+      setCatRoom(location.hash === "#meo-than-tai");
       if (!offline && routes.includes(location.hash)) {
         go(7);
         window.scrollTo(0, 0);
