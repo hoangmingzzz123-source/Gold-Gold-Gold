@@ -26,6 +26,7 @@ import {
   type AlertRule,
   type Prefs,
 } from "./pocket";
+import { buyWatch, buyMessage, widgetParameter } from "./widget";
 import ToolsPanel from "./ToolsPanel";
 import Rehearsal from "./Rehearsal";
 export const routes = [
@@ -62,7 +63,79 @@ function Face({ index }: { index: number }) {
     />
   );
 }
-function Install() {
+function WidgetGoal({ plan, edit }: { plan: ReturnType<typeof buyWatch>; edit: () => void }) {
+  const [msg, say] = useState("");
+  const param = plan ? widgetParameter(plan) : "";
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(param);
+      say("Đã sao chép. Dán vào Parameter của tiện ích Sổ Vàng.");
+    } catch {
+      say("Nhấn giữ chuỗi bên dưới để sao chép thủ công.");
+    }
+  }
+  return (
+    <section className="bkItem stack">
+      <h3>Hôm nay có đạt giá mua?</h3>
+      {plan ? (
+        <>
+          <p>
+            <b>{plan.source}</b> ·{" "}
+            {plan.done
+              ? "Đã đủ số chỉ. Thay tham số cũ để ngừng nhắc mua."
+              : "Tiệm bán dưới " +
+                money(plan.limit) +
+                "/chỉ, chênh tối đa " +
+                money(plan.gap) +
+                "/chỉ."}
+          </p>
+          {!plan.done && (
+            <small>
+              {plan.cap === null
+                ? "Chỉ xét giá. Để xét cả ngân sách, điền Đã mua và Ngân sách còn lại trong kế hoạch."
+                : "Có xét sức mua trước phí. Tham số chứa trần giá suy ra từ ngân sách, có thể tiết lộ sức mua của bạn."}{" "}
+              Giá phải cùng ngày và dưới {plan.ttl} phút.
+            </small>
+          )}
+          <p>
+            Nhấn giữ widget → Sửa tiện ích → dán vào <b>Parameter</b> (Tham số). Dán lại sau khi mua
+            hoặc đổi kế hoạch. Xóa tham số để chỉ xem giá.
+          </p>
+          <small>
+            Tham số không mã hóa. Bộ nhớ tạm của thiết bị có thể đồng bộ. Sổ Vàng không gửi tham số
+            lên máy chủ.
+          </small>
+          <button className="solid" onClick={copy}>
+            Sao chép điều kiện mua
+          </button>
+          {msg && <p role="status">{msg}</p>}
+          <details open={msg.startsWith("Nhấn giữ") || undefined}>
+            <summary>Xem tham số</summary>
+            <input
+              aria-label="Tham số widget"
+              readOnly
+              value={param}
+              onFocus={(e) => e.target.select()}
+            />
+          </details>
+        </>
+      ) : (
+        <p>
+          Đặt mục tiêu mua nhẫn để hiện trạng thái cùng giá trên widget. Khi chưa đặt, widget chỉ
+          báo giá.
+        </p>
+      )}
+      <button className="borderBtn" onClick={edit}>
+        {plan?.source === "Tích lũy" ? "Chỉnh kế hoạch" : "Đặt mục tiêu mua"}
+      </button>
+      <small>
+        Ưu tiên kế hoạch Tích lũy. Nếu chưa có, dùng điều kiện mua trong Canh giá. Widget không tự
+        đồng bộ với web.
+      </small>
+    </section>
+  );
+}
+function Install({ plan, edit }: { plan: ReturnType<typeof buyWatch>; edit: () => void }) {
   const [ready, enable] = useState(false);
   const [msg, feedback] = useState("");
   const [code, setCode] = useState("");
@@ -139,8 +212,8 @@ function Install() {
       </h2>
       <p>
         Thẻ giá trong web có sẵn. Muốn có widget ở màn hình chính, bạn có thể dùng Scriptable, ứng
-        dụng bên thứ ba. Widget chỉ lấy giá công khai từ website chính, không đọc sổ hoặc cảnh báo
-        riêng.
+        dụng bên thứ ba. Widget lấy giá công khai, không đọc sổ. Nếu đã cài bản cũ, hãy thay mã
+        script trước khi thêm điều kiện mua.
       </p>
       <ol className="pSteps">
         <li>
@@ -181,6 +254,7 @@ function Install() {
           />
         </details>
       )}
+      <WidgetGoal key={plan ? widgetParameter(plan) : "none"} plan={plan} edit={edit} />
       <small>
         iOS quyết định thời gian làm mới. Xem giờ trên thẻ và kiểm tra giá trong web. Chạm widget mở
         website chính, có thể trong Safari. Bản thử nghiệm ở tên miền khác dùng kho dữ liệu riêng.
@@ -305,6 +379,8 @@ type Props = {
   ttl: number;
   reload: () => void;
   goal: Goal;
+  hasGoal: boolean;
+  edit: () => void;
   watch: (on: boolean) => void;
 };
 export default function Today({
@@ -317,6 +393,8 @@ export default function Today({
   ttl,
   reload,
   goal,
+  hasGoal,
+  edit,
   watch,
 }: Props) {
   const today = dayVN(now);
@@ -332,6 +410,8 @@ export default function Today({
   const live = failed || pending ? undefined : q;
   const status = rule ? inspect(live, rule, now, ttl) : null;
   const valid = verified(live, now, ttl);
+  const plan = buyWatch(hasGoal ? goal : undefined, rule, ttl);
+  const signal = plan ? buyMessage(plan, live, now) : null;
   const h = habits[habit],
     pos = slot(start, today, habit);
   const done = days.some((d) => slot(start, d, habit) === pos);
@@ -466,7 +546,13 @@ export default function Today({
                 <RefreshCw className={pending ? "spin" : ""} />
               </button>
             </div>
-            <button className="pPrice" onClick={() => jump(0)}>
+            <button
+              className="pPrice"
+              onClick={() => {
+                if (plan?.source === "Canh giá") location.hash = "canh-gia";
+                else jump(plan ? 1 : 0);
+              }}
+            >
               <span className="pRate">
                 <span>Tiệm bán ra</span>
                 <strong>{valid ? fmt(live.sell, 0) : "—"}</strong>
@@ -488,6 +574,15 @@ export default function Today({
                           ? "Giá quá hạn hoặc khác ngày"
                           : "Hai bảng chưa khớp giá và giờ"}
               </span>
+              {signal && plan && (valid || plan.done) && (
+                <span className="pSignal" data-ok={signal.ok}>
+                  <strong>{signal.text}</strong>
+                  <small>
+                    {plan.source}
+                    {signal.ok ? " · Trước phí" : ""}
+                  </small>
+                </span>
+              )}
               <span className="pEnd">
                 <span>
                   {q && !failed && !pending
@@ -703,7 +798,7 @@ export default function Today({
               </p>
             </>
           )}
-          {pane === 6 && <Install />}
+          {pane === 6 && <Install plan={plan} edit={edit} />}
           {[1, 4, 5].includes(pane) && keepOption}
         </div>
         <div className="pFoot">

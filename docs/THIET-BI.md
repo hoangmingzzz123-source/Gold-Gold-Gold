@@ -20,7 +20,27 @@ Thẻ giá trong web có sẵn. Widget ngoài màn hình chính dùng [Scriptabl
 3. Nhấn giữ màn hình chính, thêm tiện ích Scriptable cỡ nhỏ hoặc vừa. Sửa tiện ích, chọn script **Sổ Vàng**. Kiểm tra khi chạm mở đúng website. Safari có thể mở thay cho biểu tượng đã cài. Đường dẫn chính chỉ hiển thị trang Hôm nay sau khi cập nhật bản chính.
 4. Khi ngừng dùng, gỡ tiện ích và xóa script. Nếu đổi nguồn giá, đọc và thay script thủ công.
 
-Giá bán là giá tiệm bán cho bạn, giá mua là giá tiệm mua lại. Thẻ hiển thị đồng/chỉ, chênh hai chiều và giờ Việt Nam. Mỗi lần tải, script chỉ dùng báo giá hợp lệ của nhẫn Phú Quý 999.9, khớp giá và giờ giữa hai bảng cùng hãng, trong ngày và dưới 30 phút. Script đề nghị làm mới sau 15 phút. iOS có thể giữ ảnh cũ lâu hơn, kể cả qua ngày. Kiểm tra giờ niêm yết tại nguồn trước khi sử dụng.
+Giá bán là giá tiệm bán cho bạn, giá mua là giá tiệm mua lại. Thẻ hiển thị đồng/chỉ, chênh hai chiều và giờ Việt Nam. Mỗi lần tải, script chỉ dùng báo giá hợp lệ của nhẫn Phú Quý 999.9, khớp giá và giờ giữa hai bảng cùng hãng, trong ngày và dưới 30 phút. Script đề nghị làm mới sau tối đa 15 phút, sớm hơn khi báo giá sắp hết hạn hoặc gần nửa đêm theo giờ Việt Nam. iOS có thể giữ ảnh cũ lâu hơn, kể cả qua ngày. Kiểm tra giờ niêm yết tại nguồn trước khi sử dụng.
+
+## Hiện điều kiện mua ngay trên widget
+
+1. Trong **Hôm nay → Cài đặt & widget**, thay mã Scriptable nếu bạn đã dùng phiên bản cũ. Tiện ích cần chạy mã mới nhất để hiểu tham số.
+2. Chọn **Đặt mục tiêu mua** hoặc **Chỉnh kế hoạch**. Đặt mục tiêu theo chỉ, giá trần, mức ưu tiên và chênh tối đa. Điền số đã mua (0 nếu chưa mua) và ngân sách còn lại nếu muốn xét sức mua trước phí. Áp dụng. Nếu chưa có kế hoạch Tích lũy, web dùng quy tắc mua của Canh giá nếu có. Quy tắc bán không tạo tín hiệu mua.
+3. Nhấn **Sao chép điều kiện mua**. Nhấn giữ widget trên màn hình chính → Sửa tiện ích → dán chuỗi vào **Parameter** (Tham số). Không dán vào mã script hoặc URL. Xem [tài liệu Scriptable](https://scriptable.app/docs/reference/args/). Tham số trống giữ chế độ chỉ xem giá. Nếu chạy thử trực tiếp trong trình soạn Scriptable, tham số của màn hình chính có thể không có.
+4. **Dán lại sau khi mua, đổi kế hoạch, ngân sách hoặc hạn giá**. Widget dùng bản sao tĩnh. Khi đã mua đủ, sao chép lại để hiện “Đã đủ mục tiêu” hoặc xóa tham số. Xóa mục tiêu trên web không tự xóa tham số. Tên miền chính và bản xem trước không dùng chung dữ liệu.
+
+| Trạng thái khi widget làm mới | Cách hiểu |
+| --- | --- |
+| Cân nhắc mua · Ưu tiên | Giá tiệm bán ở hoặc dưới mức ưu tiên và thỏa mọi điều kiện mua đã sao chép |
+| Có thể cân nhắc mua | Giá bán dưới trần, chênh không vượt giới hạn, đủ tiền cho lượt dự kiến trước phí |
+| Đạt giá mua · Kiểm tra vốn | Giá và chênh đã đạt, chưa có đủ dữ kiện xét ngân sách |
+| Chờ giá bán thấp hơn hoặc chờ chênh lệch giảm | Ít nhất một điều kiện chưa đạt |
+| Chưa đủ ngân sách hoặc đã đủ mục tiêu | Lượt mua hiện tại không phù hợp với kế hoạch đã chép |
+| Chờ giá xác minh hoặc kiểm tra tham số | Chưa đánh giá, cần xem lại báo giá hoặc cài đặt |
+
+Kế hoạch Tích lũy xét một chỉ mỗi lượt, riêng khi còn thiếu nửa chỉ thì xét nửa chỉ. Canh giá dùng lượng tự đặt. Không tính phí cửa hàng. Đây là so sánh với quy tắc cá nhân, không dự báo giá hoặc bảo đảm có lợi. Kiểm tra ngày giờ niêm yết, giá, phí và kế hoạch mới nhất trước khi quyết định.
+
+Tham số chỉ mang các ngưỡng, hạn giá và mức giá tối đa có thể chi cho một chỉ theo lượt mua, hoặc trạng thái đã đủ. Không có số lượng đang giữ, tên tài khoản hay lịch sử sổ. Mức trần có thể tiết lộ sức mua. Tham số ở dạng rõ và bộ nhớ tạm có thể đồng bộ giữa các thiết bị. Nếu muốn giữ kín ngân sách, bỏ trống ngân sách lúc tạo tham số hoặc chỉ dùng thẻ trong web. Widget chỉ truy vấn bảng giá công khai, không gửi tham số đến máy chủ.
 
 ## Canh giá và luyện tập
 

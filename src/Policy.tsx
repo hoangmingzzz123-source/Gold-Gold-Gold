@@ -13,7 +13,7 @@ const names = {
   "ho-tro": "Hỗ trợ",
 };
 type Page = keyof typeof names;
-const version = "1.3 · 28/12/2026";
+const version = "1.4 · 28/12/2026";
 function page() {
   const key = window.location.hash.slice(1);
   return Object.hasOwn(names, key) ? (key as Page) : null;
@@ -232,7 +232,11 @@ function Privacy() {
             <p>
               Widget tùy chọn chạy qua Scriptable, ứng dụng bên thứ ba có chính sách riêng. Mã
               widget chỉ tải bảng giá công khai, không đọc sổ. Máy chủ vẫn nhận yêu cầu mạng khi
-              widget làm mới. Gỡ widget và xóa script trong Scriptable để ngừng dùng.
+              widget làm mới. Nếu bạn sao chép điều kiện mua sang Scriptable, tham số có thể chứa
+              ngưỡng giá suy ra từ ngân sách hoặc trạng thái hoàn thành. Tham số không mã hóa, có
+              thể xuất hiện trong bộ nhớ tạm dùng chung giữa các thiết bị. Widget chỉ so giá ngay
+              trên thiết bị. Khi mua hoặc sửa kế hoạch, hãy cập nhật thủ công. Xóa dữ liệu web không
+              xóa tham số. Hãy xóa tham số, gỡ widget và xóa script trong Scriptable để ngừng dùng.
             </p>
           </section>
           <section>

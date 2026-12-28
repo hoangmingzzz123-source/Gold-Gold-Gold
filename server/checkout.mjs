@@ -1,6 +1,6 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
 export const price = 19000;
-export const terms = "1.3";
+export const terms = "1.4";
 export const digest = (value) => createHash("sha256").update(value).digest("hex");
 const validKey = /^SV1-[0-9a-f]{48}$/;
 export class Fault extends Error {

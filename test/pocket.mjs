@@ -19,6 +19,9 @@ import { emptyBook, validate } from "../src/ledger.ts";
 import { clearLocal } from "../src/privacy.ts";
 import { derive, seal, unseal } from "../src/vault.ts";
 
+import { buyWatch, widgetParameter, buyMessage } from "../src/widget.ts";
+import { initial, advise } from "../src/finance.ts";
+
 const date = "2026-12-27";
 const now = Date.parse(date + "T09:00+07:00");
 const q = {
@@ -177,6 +180,35 @@ test("khôi phục bản sao có cả số dư và lô nhập", async () => {
   const out = await seal(b, await derive(key));
   assert.deepEqual((await unseal(out, key, date)).book, b);
 });
+test("widget chỉ dùng mục tiêu đã đặt hoặc điều kiện mua, không suy đoán số đã giữ", () => {
+  assert.equal(buyWatch(undefined, undefined, 30), null);
+  assert.equal(buyWatch(undefined, { ...rule, direction: "sell" }, 30), null);
+  assert.equal(buyWatch(undefined, rule, -1), null);
+  const watch = buyWatch(undefined, rule, 90);
+  assert.equal(watch.ttl, 30);
+  assert.equal(buyMessage(watch, q, now).ok, true);
+  assert.equal(
+    buyMessage(buyWatch(undefined, { ...rule, budget: rule.budget - 1 }, 30), q, now).ok,
+    false,
+  );
+  assert.equal(buyMessage(buyWatch(undefined, { ...rule, budget: 0 }, 30), q, now).ok, false);
+  assert.equal(buyMessage(buyWatch(initial, rule, 30), q, now).ok, false);
+  assert.equal(widgetParameter(buyWatch({ ...initial, held: 3 }, rule, 30)), "SV1|done");
+});
+test("widget và Tích lũy nhất quán tại biên 0,5 chỉ, giá trần, chênh, ưu tiên và ngân sách", () => {
+  for (const held of [null, 0, 2, 2.5, 3, 4]) {
+    for (const budget of [null, 0, 6650000, 6650001, 13299999, 13300000, 30000000]) {
+      const goal = { ...initial, held, budget };
+      const watch = buyWatch(goal, undefined, 30);
+      for (const sell of [13200000, 13300000, 13300001, 13400000]) {
+        for (const spread of [350000, 350001]) {
+          const quote = { ...q, sell, buy: sell - spread };
+          assert.equal(buyMessage(watch, quote, now).ok, advise(quote, goal, now, 30).ok);
+        }
+      }
+    }
+  }
+});
 test("widget Scriptable chỉ tải báo giá công khai và ẩn giá không đạt yêu cầu", async () => {
   const script = readFileSync(new URL("../public/SoVangWidget.js", import.meta.url), "utf8");
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
@@ -189,9 +221,16 @@ test("widget Scriptable chỉ tải báo giá công khai và ẩn giá không đ
     "Font",
     "Request",
     "Date",
+    "args",
     script,
   );
-  async function widget(diff, widgetFamily = "small") {
+  async function widget(
+    diff,
+    widgetFamily = "small",
+    widgetParameter = null,
+    clock = now,
+    expectedRefresh,
+  ) {
     const lines = [],
       urls = [];
     class Box {
@@ -214,22 +253,72 @@ test("widget Scriptable chỉ tải báo giá công khai và ẩn giá không đ
     await run(
       Box,
       { widgetFamily, runsInWidget: true },
-      { setWidget() {}, complete() {} },
+      {
+        setWidget(box) {
+          if (expectedRefresh) assert.equal(box.refreshAfterDate.getTime(), expectedRefresh);
+        },
+        complete() {},
+      },
       class {},
       class {},
       { boldSystemFont() {}, mediumSystemFont() {} },
       Request,
       class extends Date {
         static now() {
-          return now;
+          return clock;
         }
       },
+      { widgetParameter },
     );
     assert.deepEqual(urls, ["https://gold-gold-gold-psi.vercel.app/api/phu-quy"]);
     return lines.join(" ");
   }
   assert.match(await widget({}), /13\.300\.000.*13\.000\.000.*300\.000.*09:00/);
   assert.match(await widget({}, "medium"), /Nhẫn Phú Quý/);
+  assert.doesNotMatch(await widget({}), /cân nhắc|Đạt giá/i);
+  const plan = { ...initial, held: 0, budget: 14000000 };
+  const token = widgetParameter(buyWatch(plan, undefined, 30));
+  const midnight = Date.parse(date + "T00:00+07:00");
+  await widget({ asOf: now - 29 * 60000 }, "small", token, now, now + 60000);
+  await widget({ asOf: midnight - 60000 }, "small", token, midnight - 60000, midnight);
+  assert.match(
+    await widget({ asOf: midnight - 60000 }, "small", token, midnight),
+    /Chờ giá xác minh/,
+  );
+  for (const [goal, diff, expected] of [
+    [plan, {}, "Có thể cân nhắc mua"],
+    [plan, { sell: 13200000 }, "Cân nhắc mua · Ưu tiên"],
+    [plan, { sell: 13400000, buy: 13100000 }, "Chờ giá bán thấp hơn"],
+    [plan, { buy: 12949999 }, "Chờ chênh lệch giảm"],
+    [{ ...plan, budget: 13299999 }, {}, "Chưa đủ ngân sách"],
+    [{ ...plan, held: 2.5, budget: 6650000 }, {}, "Có thể cân nhắc mua"],
+    [{ ...plan, held: 3 }, {}, "Đã đủ mục tiêu"],
+    [initial, {}, "Đạt giá mua · Kiểm tra vốn"],
+    [plan, { asOf: now - 300000 }, "Chờ giá xác minh"],
+    [plan, { check: "conflict" }, "Chờ giá xác minh"],
+    [plan, { asOf: now + 1 }, "Chờ giá xác minh"],
+    [undefined, {}, "Có thể cân nhắc mua"],
+  ]) {
+    const watch = buyWatch(goal, rule, 5);
+    assert.equal(buyMessage(watch, { ...q, ...diff }, now).text, expected);
+    for (const size of ["small", "medium"]) {
+      const lines = await widget(diff, size, widgetParameter(watch));
+      assert.ok(lines.includes(expected), lines);
+      if (expected === "Chờ giá xác minh") assert.doesNotMatch(lines, /cân nhắc|13\.300/i);
+    }
+  }
+  for (const param of [
+    "SV1|",
+    "SV1|13400000|13200000|350000|31|13399999",
+    "SV1|13400000|0|350000|5|",
+    "SV1|13400000|0|350000|5|13400000",
+    "SV1|13400000|0|350000|5|1e5",
+    "anything",
+  ]) {
+    const lines = await widget({}, "small", param);
+    assert.match(lines, /Kiểm tra tham số/);
+    assert.doesNotMatch(lines, /cân nhắc/i);
+  }
   for (const change of [{ check: "single" }, { asOf: now - 1800000 }, { source: "unknown" }]) {
     const lines = await widget(change);
     assert.match(lines, /kiểm tra lại/);

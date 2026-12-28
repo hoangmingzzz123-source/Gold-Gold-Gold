@@ -51,6 +51,7 @@ export default function App() {
   const [modal, show] = useState<"" | "goal" | "config" | "manual">("");
   const [stored] = useState(currentLocal);
   const [remember, keep] = useState(!!stored?.goal);
+  const [hasGoal, setHasGoal] = useState(!!stored?.goal);
   const [goal, update] = useState<Goal>(stored?.goal ?? initial);
   const [ttl, limit] = useState(stored?.ttl ?? 30);
   const [keepTTL, setKeepTTL] = useState(!!stored?.ttl);
@@ -79,6 +80,7 @@ export default function App() {
         const data = currentLocal();
         if (e.key === null || e.oldValue !== null || data?.goal) {
           keep(!!data?.goal);
+          setHasGoal(!!data?.goal);
           update(data?.goal ?? initial);
           show((open) => (open === "goal" ? "" : open));
         }
@@ -340,6 +342,8 @@ export default function App() {
           failed={error}
           reload={reload}
           watch={monitor}
+          hasGoal={hasGoal}
+          edit={edit}
         />
       )}
       {page === 6 || page === 7 ? null : page === 5 ? (
@@ -592,7 +596,7 @@ export default function App() {
           </div>
         </main>
       )}
-      {page === 4 && notice && (
+      {(page === 4 || page === 7) && notice && (
         <p role="status" className="alert">
           {notice}
         </p>
@@ -608,6 +612,7 @@ export default function App() {
               remember={remember}
               save={(g, r) => {
                 update(g);
+                setHasGoal(true);
                 keep(r);
                 notify("");
                 try {
