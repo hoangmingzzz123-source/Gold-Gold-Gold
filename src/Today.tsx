@@ -167,7 +167,7 @@ function Install({ plan, edit }: { plan: ReturnType<typeof buyWatch>; edit: () =
   return (
     <div className="stack">
       <h2>
-        <Item id={7} />
+        <img className="installIcon" src="/icon-180.png" alt="" width="56" height="56" />
         Mang Sổ Vàng theo bạn
       </h2>
       <div className="pNote">

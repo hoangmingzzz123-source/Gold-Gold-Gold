@@ -5,7 +5,7 @@ import Quick from "./Quick";
 import { Hero, Board } from "./GoldBoard";
 import { Modal, Manual, Config } from "./Dialogs";
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Clock3, Info, Crown, Gem, RefreshCw, Settings2, ExternalLink } from "lucide-react";
+import { Clock3, Info, Crown, RefreshCw, Settings2, ExternalLink } from "lucide-react";
 import { CalculatorPanel, PlanSummary, Portfolio, GoalEditor } from "./Planner";
 import { getGold, type GoldFeed } from "./market";
 import { dayVN, initial, isRecent, money, fmt, stepQty, type Goal, type Quote } from "./finance";
@@ -277,9 +277,7 @@ export default function App() {
       <header>
         <div className="shell bar">
           <button className="brand" onClick={() => jump(4)}>
-            <span>
-              <Gem />
-            </span>
+            <img src="/favicon.png" alt="" width="40" height="40" />
             Sổ Vàng
           </button>
           <nav>

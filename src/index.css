@@ -247,18 +247,9 @@
     align-items: center;
     gap: 10px;
   }
-  .brand span {
-    border-radius: 13px;
+  .brand img {
     width: 40px;
     height: 40px;
-    display: grid;
-    place-items: center;
-    background: #133f36;
-    color: #ffd17b;
-  }
-  .brand svg {
-    width: 26px;
-    height: 26px;
   }
   nav {
     display: flex;
@@ -979,7 +970,7 @@
     .brand {
       font-size: 21px;
     }
-    .brand span {
+    .brand img {
       width: 35px;
       height: 35px;
     }

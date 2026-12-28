@@ -15,21 +15,13 @@
     color: var(--navy);
     letter-spacing: -0.045em;
   }
-  .bar .brand span {
-    color: #fff3a6;
-    background: linear-gradient(150deg, #9584e7, #5450a1);
+  .bar .brand img,
+  .installIcon {
+    flex: none;
+    border-radius: 25%;
     box-shadow:
-      inset 0 0 0 2px #fff8c5,
-      0 0 0 1px #e8c476,
+      0 0 0 1px #f1d18a,
       0 3px 6px #42378329;
-    border-radius: 14px;
-    transform: rotate(-7deg);
-  }
-  .bar .brand span svg {
-    width: 24px;
-    height: 24px;
-    stroke-width: 2;
-    fill: #ffffff24;
   }
   .bar nav button {
     color: #626380;
