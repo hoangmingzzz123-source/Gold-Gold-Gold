@@ -388,6 +388,11 @@ export default function Quick({ goal, ttl, now, edit, view, log }: Props) {
                 : "Tính thử chi phí · Không khuyến nghị giao dịch"}
           </div>
           <div className="policyLinks">
+            {!offline && (
+              <>
+                <a href="#hom-nay">Hôm nay</a> ·{" "}
+              </>
+            )}
             <a href="#so">Sổ của tôi</a> · <a href="#bao-mat">Quyền riêng tư</a> ·{" "}
             <a href="#dieu-khoan">Điều khoản</a> · <a href="#rui-ro">Rủi ro</a>
           </div>

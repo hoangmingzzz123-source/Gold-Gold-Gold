@@ -1,4 +1,5 @@
 {
+  "buildCommand": "npm run build",
   "functions": { "api/plus.mjs": { "includeFiles": "server/so-vang.xlsx" } },
   "headers": [
     {
@@ -16,6 +17,7 @@
           "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
         }
       ]
-    }
+    },
+    {"source":"/sw.js","headers":[{"key":"Cache-Control","value":"no-cache"}]}
   ]
 }

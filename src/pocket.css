@@ -1,0 +1,738 @@
+@layer components {
+  .pocket[hidden],
+  .pocket [hidden] {
+    display: none !important;
+  }
+  body:has(.pocket:not([hidden])) {
+    background:
+      linear-gradient(166deg, #eff1ff66, #fbf5ffad 48%, #fff4e8 84%),
+      url(/sky.webp) center top/cover fixed;
+  }
+  .shell.pocket {
+    max-width: 990px;
+    display: grid;
+    gap: 18px;
+    padding-bottom: 52px;
+    grid-template-columns: minmax(0, 1fr);
+    color: #34335e;
+    font-variant-numeric: tabular-nums;
+  }
+  .pocket p,
+  .importBox p {
+    font-size: 14px;
+    line-height: 1.55;
+    color: #545274;
+  }
+  .pocket h1 {
+    font-size: 32px;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+  }
+  .pocket a:not(.pBack, .pInstall, .pRow, .pMenu a, .borderBtn),
+  .pToast a {
+    color: #5f42a5;
+    font-weight: 800;
+  }
+  .pTop small {
+    color: #544579;
+    font-size: 13px;
+    font-weight: 750;
+    text-transform: capitalize;
+  }
+  .pBack,
+  .pInstall {
+    background: #fffffff2;
+    display: inline-flex;
+    border: 1px solid white;
+    box-shadow: 0 3px 10px #64598b0f;
+    gap: 7px;
+    align-items: center;
+    color: #574590;
+    border-radius: 24px;
+    min-height: 44px;
+    padding: 0 14px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 800;
+  }
+  .pTop svg,
+  .pRow svg {
+    width: 19px;
+    flex: none;
+  }
+  .pGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 16px;
+  }
+  .pGrid > *,
+  .pocketCard,
+  .importBox,
+  .importBox > * {
+    min-width: 0;
+  }
+  .pRow,
+  .pMenu a,
+  .pPal,
+  .spot,
+  .playField,
+  .pToast {
+    border-radius: 24px;
+    background: #fffffff5;
+    box-shadow:
+      0 5px 18px #3e366713,
+      inset 0 0 0 1px #fff;
+  }
+  .spot {
+    grid-row: span 2;
+    background:
+      linear-gradient(120deg, #241b46f5 15%, #2f2453df 68%, #5c3476a8),
+      url(/vault.webp) center/cover;
+    color: #fff;
+    padding: 12px 22px 19px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow:
+      0 7px 23px #31206533,
+      inset 0 0 0 1px #f4d698;
+  }
+  .spot .between {
+    font-size: 12px;
+    letter-spacing: 0.09em;
+    font-weight: 850;
+    color: #ffdf9b;
+  }
+  .spot .between button {
+    height: 44px;
+    width: 44px;
+    display: grid;
+    place-items: center;
+    margin-right: -10px;
+  }
+  .pPrice {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px 0;
+    text-align: left;
+  }
+  .pRate {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    font-size: 14px;
+    color: #f5eafa;
+  }
+  .pRate + .pRate {
+    border-left: 1px solid #ffffff4d;
+    padding-left: 14px;
+  }
+  .pRate strong {
+    font-size: clamp(21px, 3.5vw, 31px);
+    letter-spacing: -0.045em;
+    color: #ffe2a1;
+    line-height: 1.35;
+  }
+  .pRate + .pRate strong {
+    color: #a2f2e2;
+  }
+  .pSpread,
+  .pEnd {
+    grid-column: span 2;
+  }
+  .pSpread {
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.45;
+  }
+  .pEnd {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    border-top: 1px solid #ffffff42;
+    padding-top: 12px;
+    font-size: 13px;
+    color: #e4dcff;
+  }
+  .pEnd b {
+    display: flex;
+    gap: 3px;
+    color: white;
+    align-items: center;
+  }
+  .pMenu {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .pMenu a {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    gap: 6px;
+    justify-content: center;
+    font-size: 13px;
+    line-height: 1.3;
+    font-weight: 850;
+    flex-direction: column;
+    text-align: center;
+    color: #413468;
+    padding: 12px 0;
+    border-radius: 20px;
+  }
+  .pMenu a:nth-child(2) {
+    background: #fff9e9;
+  }
+  .pMenu a:nth-child(3) {
+    background: #f1fffa;
+  }
+  .pMenu a:nth-child(4) {
+    background: #fff4fa;
+  }
+  .pMenu .itemArt {
+    width: 42px;
+  }
+  .pRow {
+    display: flex;
+    align-items: center;
+    padding: 17px;
+    gap: 14px;
+    color: inherit;
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .pRow > span:nth-child(2) {
+    flex: 1;
+    min-width: 0;
+  }
+  .pRow small {
+    margin-top: 3px;
+  }
+  .pMedal {
+    border-radius: 16px;
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    color: #764ea7;
+    background: #efe9ff;
+    flex: none;
+  }
+  .pRow .itemArt {
+    width: 45px;
+  }
+  .pRow progress {
+    width: 100%;
+    display: block;
+    height: 7px;
+    accent-color: #8463d7;
+    margin-top: 7px;
+  }
+  .pPal {
+    grid-area: 3/1/5/2;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 18px 20px;
+    font-size: 14px;
+    background: linear-gradient(120deg, #fff4db, #fffbfc 65%);
+  }
+  .pPal p {
+    margin: 4px 0 7px;
+  }
+  .pPal > button {
+    flex: none;
+  }
+  .pPal .link {
+    display: inline-flex;
+  }
+  .pPal .portrait,
+  .pFace {
+    display: block;
+    flex: none;
+    width: 108px;
+    aspect-ratio: 1;
+  }
+  .pFace {
+    background-image: url(/party.webp);
+    background-size: 202% 202%;
+    border-radius: 26%;
+  }
+  .pFriends {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(104px, 1fr));
+    gap: 10px;
+  }
+  .pFriends button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    background: #fff9e9;
+    min-height: 44px;
+    border: 2px solid transparent;
+    padding: 10px 6px;
+    border-radius: 20px;
+  }
+  .pFriends .pFace,
+  .pFriends .portrait {
+    width: 88px;
+  }
+  .pFriends button[aria-pressed="true"] {
+    border-color: #8756d3;
+    background: #f6f0ff;
+  }
+  .pActions,
+  .twoWays,
+  .paperButtons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .pActions a {
+    text-decoration: none;
+    justify-content: center;
+    display: flex;
+    align-items: center;
+  }
+  .pFoot {
+    display: flex;
+    gap: 7px;
+    justify-content: center;
+    align-items: flex-start;
+    font-size: 12px;
+    color: #615570;
+    line-height: 1.8;
+    padding: 8px 0;
+  }
+  .pFoot svg {
+    width: 18px;
+    flex: none;
+  }
+  .pocketCard {
+    width: 100%;
+    max-width: 730px;
+    margin: auto;
+  }
+  .pocketCard .bkPair {
+    align-items: end;
+  }
+  .pocketCard .bkCheck {
+    font-size: 13px;
+    line-height: 1.55;
+    cursor: pointer;
+  }
+  .pocketCard button,
+  .importBox button {
+    min-height: 44px;
+  }
+  .pocket .bkItem {
+    gap: 10px;
+  }
+  .twoWays,
+  .paperButtons {
+    background: #f4f0fc;
+    padding: 5px;
+    border-radius: 18px;
+  }
+  .twoWays button,
+  .paperButtons button {
+    border-radius: 14px;
+    font-weight: 800;
+    font-size: 14px;
+  }
+  .twoWays [aria-pressed="true"] {
+    background: #6044a5;
+    color: white;
+  }
+  .paperButtons {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .paperButtons button {
+    background: white;
+  }
+  .paperButtons button:first-child {
+    background: #146e61;
+    color: white;
+  }
+  .paperButtons button:nth-child(2) {
+    background: #81436e;
+    color: white;
+  }
+  .playField {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+    background: linear-gradient(135deg, #423678, #27233e);
+    color: white;
+    font-size: 13px;
+  }
+  .playField small,
+  .playField strong {
+    color: #ffe2a1;
+  }
+  .playField strong {
+    font-size: 24px;
+  }
+  .priceLine {
+    width: 100%;
+    max-height: 166px;
+    background: repeating-linear-gradient(transparent 0 32%, #ffffff20 32% 33%);
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+  .pDots {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+    gap: 6px;
+  }
+  .pDots span {
+    border-radius: 12px;
+    padding: 10px 0;
+    text-align: center;
+    font-weight: 850;
+    background: #f6f4ff;
+    font-size: 12px;
+  }
+  .pDots span[data-current="true"] {
+    box-shadow: inset 0 0 0 2px #ae84e3;
+  }
+  .pDots span[data-done="true"] {
+    background: #167465;
+    color: #fff;
+  }
+  .pSteps {
+    list-style: decimal;
+    padding-left: 22px;
+    font-size: 14px;
+  }
+  .pSteps li {
+    margin: 7px 0;
+  }
+  .pNote {
+    padding: 14px;
+    background: #fff7de;
+    border-radius: 16px;
+    color: #604929;
+  }
+  .pToast {
+    position: fixed;
+    top: calc(9px + env(safe-area-inset-top));
+    width: min(94vw, 430px);
+    left: 50%;
+    transform: translateX(-50%);
+    max-height: 85dvh;
+    overflow: auto;
+    background: #fffdf6;
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    padding: 13px;
+    gap: 10px;
+    z-index: 17;
+    font-size: 14px;
+    box-shadow: 0 8px 30px #37255b3d;
+    border: 1px solid #ecc66f;
+  }
+  .pToast > svg {
+    color: #bd7e16;
+    flex: none;
+  }
+  .pToast button,
+  .pToast a {
+    font-weight: 800;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .pToast > button {
+    padding: 0 10px;
+  }
+  .importBox {
+    padding: 5px 14px;
+    border-radius: 16px;
+    background: #f3f0ff;
+  }
+  .importBox[open] {
+    padding-bottom: 16px;
+  }
+  .importBox summary svg {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 6px;
+    width: 19px;
+  }
+  .peek {
+    max-height: 220px;
+    overflow: auto;
+  }
+  .peek p {
+    padding: 7px 0;
+    border-bottom: 1px solid #e3daf2;
+  }
+  .importBox input,
+  .pocket input,
+  .pocket select {
+    font-size: 16px;
+    max-width: 100%;
+  }
+  body header {
+    padding-top: env(safe-area-inset-top);
+  }
+  body {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+  @media (pointer: coarse) {
+    body input:not([type="checkbox"]),
+    body select,
+    body textarea {
+      font-size: 16px !important;
+    }
+    .bar .iconBtn,
+    .bar .plusBtn {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .bar nav button {
+      min-height: 44px;
+    }
+  }
+  @media (min-width: 681px) and (max-width: 1080px) {
+    .bar nav .itemArt {
+      display: none;
+    }
+    .bar nav button {
+      font-size: 12px;
+      padding: 4px 6px;
+    }
+    .shell.bar {
+      width: 97%;
+    }
+    .bar {
+      gap: 5px;
+    }
+    .bar nav {
+      gap: 2px;
+    }
+    .bar .brand {
+      gap: 6px;
+      font-size: 19px;
+    }
+    .bar .brand span {
+      width: 30px;
+      height: 30px;
+    }
+    .bar .plusBtn {
+      padding-inline: 9px;
+    }
+  }
+  @media (max-width: 840px) {
+    .shell.pocket {
+      max-width: 660px;
+    }
+    .pGrid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .spot {
+      grid-row: auto;
+    }
+    .pPal {
+      grid-area: auto;
+    }
+    .pRate strong {
+      font-size: clamp(20px, 5.9vw, 29px);
+    }
+  }
+  @media (max-width: 680px) {
+    body .bar nav {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 1px;
+      padding: 6px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom))
+        max(4px, env(safe-area-inset-left));
+      background: #fffffffa;
+      border-radius: 19px 19px 0 0;
+      box-shadow: 0 -3px 20px #4433660e;
+    }
+    body .bar nav:has(> :last-child:nth-child(5)) {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    body .bar nav button {
+      font-size: clamp(9px, 2.69vw, 11px);
+      gap: 2px;
+      letter-spacing: -0.025em;
+      min-width: 0;
+      min-height: 51px;
+      padding-inline: 0;
+    }
+    .bar nav .itemArt {
+      width: 25px;
+    }
+    .shell.pocket {
+      gap: 13px;
+      padding-top: 14px;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+    .pTop h1 {
+      font-size: 26px;
+    }
+    .pTop small {
+      font-size: 11px;
+    }
+    .pInstall,
+    .pBack {
+      font-size: 12px;
+      padding-inline: 11px;
+      gap: 5px;
+    }
+    .pInstall svg {
+      width: 16px;
+    }
+    .pMenu a {
+      padding: 9px 0;
+      font-size: 12px;
+      border-radius: 17px;
+    }
+    .pMenu .itemArt {
+      width: 36px;
+    }
+    .spot {
+      padding: 5px 16px 14px;
+      border-radius: 22px;
+    }
+    .spot .between {
+      font-size: 11px;
+    }
+    .pPrice {
+      gap: 9px 0;
+    }
+    .pRate {
+      font-size: 12px;
+    }
+    .pSpread,
+    .pEnd {
+      font-size: 12px;
+    }
+    .pEnd {
+      padding-top: 8px;
+    }
+    .pRow,
+    .pPal {
+      gap: 11px;
+      font-size: 14px;
+      padding: 13px;
+      border-radius: 19px;
+    }
+    .pPal .portrait,
+    .pPal .pFace {
+      width: 78px;
+    }
+    .pPal p,
+    .pPal a {
+      font-size: 13px;
+    }
+    .pRow .itemArt,
+    .pMedal {
+      width: 35px;
+      height: 35px;
+    }
+    .pGrid {
+      gap: 10px;
+    }
+    .pFoot {
+      padding-top: 3px;
+    }
+    .pocketCard .bkPair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pocketCard label {
+      font-size: 12px;
+    }
+    .pocketCard .bkItem .between {
+      font-size: 13px;
+    }
+    .pocketCard .bkItem .between strong {
+      font-size: 15px;
+    }
+  }
+  @media (max-width: 360px) {
+    .pocketCard .bkPair {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pRate + .pRate {
+      padding-left: 7px;
+    }
+    .spot {
+      padding-inline: 13px;
+    }
+    .pMenu a {
+      font-size: 11px;
+    }
+    .pEnd {
+      font-size: 11px;
+    }
+    .pRow {
+      font-size: 13px;
+    }
+    .pPal .pFace,
+    .pPal .portrait {
+      width: 61px;
+    }
+    .pActions > * {
+      padding-inline: 4px;
+      font-size: 13px;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .pGrid,
+    .pocketCard:not([hidden]) {
+      animation: pShow 0.24s ease-out;
+    }
+    .pPal .portrait,
+    .pPal .pFace {
+      animation: pBob 5s ease-in-out infinite;
+    }
+    .pMenu a,
+    .pRow,
+    .pFriends button {
+      transition: transform 0.18s ease;
+    }
+    .pMenu a:active,
+    .pRow:active,
+    .pFriends button:active {
+      transform: scale(0.965);
+    }
+  }
+  @keyframes pShow {
+    from {
+      opacity: 0.2;
+      transform: translateY(5px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pBob {
+    0%,
+    100% {
+      transform: translateY(2px);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+  @media print {
+    .pToast {
+      display: none !important;
+    }
+  }
+}

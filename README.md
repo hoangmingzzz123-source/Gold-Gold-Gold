@@ -2,6 +2,12 @@
 
 Bảng giá vàng, sổ tích lũy nhẫn Phú Quý, công cụ tính chi phí và theo dõi cổ phiếu Việt Nam. React 19, TypeScript, Vite, Tailwind CSS 4. Font chữ và hình minh họa được phục vụ trong ứng dụng.
 
+## Hôm nay và thiết bị cá nhân
+
+Xem [hướng dẫn cài web app, widget, nhập CSV/TSV và sao lưu mã hóa](docs/THIET-BI.md). Màn hình `/#hom-nay` có thẻ giá, canh giá tại máy, ba máy tính, luyện tập bằng vốn giả định, thử thách và năm bạn đồng hành. Web không tự gửi lệnh. Widget tùy chọn dùng Scriptable, tách khỏi sổ cá nhân.
+
+Bản phát triển cần thử trên thiết bị thật và hoàn tất [bảng kiểm phát hành](docs/THUONG-MAI.md). Không dùng sổ thật ở bản xem trước. Các liên kết đến tên miền chính bên dưới có thể chạy phiên bản trước.
+
 ## Truyện và bản thử nghiệm
 
 Mở [Hana & Bông](https://gold-gold-gold-psi.vercel.app/#manga) trong **Kiến thức**. Sáu tập có 18 khung tranh, lời thoại bằng chữ và câu hỏi tự kiểm tra. Điểm chỉ nằm trong phần học đang mở. Xem [hồ sơ chuẩn bị thương mại hóa tại Việt Nam](docs/THUONG-MAI.md) trước khi mở dịch vụ có phí. Mặc định chỉ mở dùng thử và không thu tiền.

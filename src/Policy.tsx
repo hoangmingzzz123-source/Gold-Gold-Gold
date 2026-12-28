@@ -13,7 +13,7 @@ const names = {
   "ho-tro": "Hỗ trợ",
 };
 type Page = keyof typeof names;
-const version = "1.2 · 28/12/2026";
+const version = "1.3 · 28/12/2026";
 function page() {
   const key = window.location.hash.slice(1);
   return Object.hasOwn(names, key) ? (key as Page) : null;
@@ -48,8 +48,9 @@ function Device() {
     return data;
   }
   async function erase() {
+    let cleared = false;
     try {
-      const cleared = clearLocal(window.localStorage);
+      cleared = clearLocal(window.localStorage);
       const result = await fetch("/api/plus?op=logout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -62,7 +63,9 @@ function Device() {
       }
     } catch {}
     fail(
-      "Chưa xác nhận xóa hết. Vào cài đặt trình duyệt để xóa dữ liệu trang này rồi đóng các thẻ Sổ Vàng.",
+      cleared
+        ? "Đã xóa bản lưu cục bộ. Đóng tất cả thẻ ngay để xóa dữ liệu tạm. Hãy đăng xuất Plus khi có mạng hoặc xóa dữ liệu trang trong trình duyệt."
+        : "Chưa xác nhận xóa hết. Vào cài đặt trình duyệt để xóa dữ liệu trang này rồi đóng các thẻ Sổ Vàng.",
     );
   }
   return (
@@ -111,9 +114,9 @@ function Device() {
           <b>Xóa dữ liệu Sổ Vàng trên trình duyệt này?</b>
           <p>
             Sao lưu sổ và giữ mã khôi phục hoặc mã quà tặng trước. Bạn sẽ đăng xuất Plus, mất sổ mã
-            hóa trên máy, đáp án manga đã lưu, kế hoạch, cài đặt và dữ liệu đang nhập trong thẻ này.
-            Trang sẽ tải lại. Không xóa đơn hàng, tệp đã tải, nhật ký máy chủ hay dữ liệu trên thiết
-            bị khác.
+            hóa trên máy, đáp án manga đã lưu, kế hoạch, ngưỡng canh giá, thử thách, cài đặt và dữ
+            liệu đang nhập trong thẻ này. Trang sẽ tải lại. Không xóa đơn hàng, tệp đã tải, nhật ký
+            máy chủ hay dữ liệu trên thiết bị khác.
           </p>
           <div className="row wrap">
             <button className="borderBtn" onClick={() => confirm(false)}>
@@ -210,6 +213,26 @@ function Privacy() {
               Bạn có thể sửa kế hoạch trong Tích lũy, bỏ chọn lưu rồi áp dụng, hoặc xóa ở trên. Hãy
               đóng các thẻ khác khi dùng máy chung. Nếu từng dùng khóa API ở phiên bản cũ, hãy thu
               hồi hoặc đổi khóa tại nhà cung cấp.
+            </p>
+          </section>
+          <section>
+            <h3>Tiện ích trên thiết bị</h3>
+            <p>
+              Tệp CSV, TSV, lô tài sản, số dư tiết kiệm, ngưỡng, bài tính và quyết định luyện tập
+              được xử lý trên máy. Không liên kết tài khoản ngân hàng hoặc công ty chứng khoán.
+              Ngưỡng, ngân sách canh giá, nhân vật và tiến độ thử thách chỉ lưu khi bật ghi nhớ,
+              tách khỏi sổ mã hóa và không được mã hóa riêng. Bỏ chọn để xóa bản lưu.
+            </p>
+            <p>
+              Trình duyệt có thể lưu giao diện, mã và hình ảnh để mở lại khi mất mạng. Bộ nhớ đệm
+              của ứng dụng không chứa phản hồi API. Xóa dữ liệu trang trong trình duyệt để xóa cả bộ
+              nhớ đệm. Bản cài, tên miền khác và trình duyệt có thể giữ kho dữ liệu riêng. Kiểm tra
+              nơi lưu và chế độ sao lưu đám mây của hệ điều hành khi xuất tệp.
+            </p>
+            <p>
+              Widget tùy chọn chạy qua Scriptable, ứng dụng bên thứ ba có chính sách riêng. Mã
+              widget chỉ tải bảng giá công khai, không đọc sổ. Máy chủ vẫn nhận yêu cầu mạng khi
+              widget làm mới. Gỡ widget và xóa script trong Scriptable để ngừng dùng.
             </p>
           </section>
           <section>
@@ -311,6 +334,14 @@ function Terms() {
           Sổ Vàng dành cho người trưởng thành tại Việt Nam muốn tự học và tính thử. Ứng dụng không
           nhận vốn đầu tư, giữ tài sản, chuyển lệnh, môi giới, mua bán vàng hay quản lý danh mục.
         </p>
+        {!academy && (
+          <p>
+            Canh giá chỉ so điều kiện bạn tự đặt khi trang đang hiển thị. Widget có thể cập nhật
+            trễ. Hãy đối chiếu giờ và giá tại nguồn. Việc nhập tệp chỉ ghi vào sổ riêng, không đồng
+            bộ liên tục. Bài tập dùng vốn giả định, không gửi lệnh, không hứa hẹn độ chính xác hay
+            lợi nhuận.
+          </p>
+        )}
         <p>
           {academy
             ? "Bản học tập này miễn phí, không có đặt hàng hay thanh toán."

@@ -1,5 +1,6 @@
 import { Portrait, Item } from "./Guide";
 import type { Seed } from "./Book";
+import Today, { routes } from "./Today";
 import Quick from "./Quick";
 import { Hero, Board } from "./GoldBoard";
 import { Modal, Manual, Config } from "./Dialogs";
@@ -29,18 +30,22 @@ export default function App() {
     version: location.hash === "#so" ? 1 : 0,
   }));
   const [page, go] = useState(() =>
-    location.hash === "#so"
-      ? 6
-      : !offline &&
-          (["#gift", "#plus"].includes(location.hash) ||
-            new URLSearchParams(location.search).has("plus"))
-        ? 5
-        : location.hash === "#manga"
-          ? 3
-          : 4,
+    !offline && routes.includes(location.hash)
+      ? 7
+      : location.hash === "#so"
+        ? 6
+        : !offline &&
+            (["#gift", "#plus"].includes(location.hash) ||
+              new URLSearchParams(location.search).has("plus"))
+          ? 5
+          : location.hash === "#manga"
+            ? 3
+            : 4,
   );
   const [stockCode, setStockCode] = useState("");
   const showBoard = page === 0 || page === 1;
+  const [watch, monitor] = useState(false);
+  const livePanel = page === 7 || watch;
   const [id, pick] = useState("PQ");
   const [now, tick] = useState(Date.now);
   const [modal, show] = useState<"" | "goal" | "config" | "manual">("");
@@ -96,9 +101,19 @@ export default function App() {
     };
   }, []);
   useEffect(() => {
-    if (!showBoard) return;
-    let stop = false;
+    if (!showBoard && !livePanel) return;
+    let stop = false,
+      fetching = false;
+    const disconnect = () => {
+      if (!offline) {
+        fail(true);
+        report(true);
+        setPQ(undefined);
+      }
+    };
     const run = () => {
+      if (fetching || document.hidden) return;
+      fetching = true;
       wait(true);
       load(true);
       official()
@@ -113,8 +128,13 @@ export default function App() {
           if (!stop) fail(true);
         })
         .finally(() => {
+          fetching = false;
           if (!stop) wait(false);
         });
+      if (!showBoard) {
+        load(false);
+        return;
+      }
       (offline ? Promise.resolve().then(storedBoard) : getGold(ttl))
         .then((v) => {
           if (!stop) {
@@ -130,16 +150,22 @@ export default function App() {
           if (!stop) load(false);
         });
     };
+    document.addEventListener("visibilitychange", run);
+    window.addEventListener("online", run);
+    window.addEventListener("offline", disconnect);
     const start = setTimeout(run, 0),
       timer = setInterval(() => {
         if (!document.hidden) run();
       }, 300000);
     return () => {
       stop = true;
+      document.removeEventListener("visibilitychange", run);
+      window.removeEventListener("online", run);
+      window.removeEventListener("offline", disconnect);
       clearInterval(timer);
       clearTimeout(start);
     };
-  }, [retry, ttl, today, showBoard]);
+  }, [retry, ttl, today, showBoard, livePanel]);
   const rows: Quote[] = [
     ...(pq ? [pq] : []),
     ...(board?.rows ?? []).map((r) => ({
@@ -158,6 +184,16 @@ export default function App() {
   const problem = actual === "PQ" ? error : boardError;
   useEffect(() => {
     const openReader = () => {
+      if (!offline && routes.includes(location.hash)) {
+        go(7);
+        window.scrollTo(0, 0);
+        return;
+      }
+      if (location.hash === "#goi-y" || !location.hash) {
+        go(4);
+        window.scrollTo(0, 0);
+        return;
+      }
       if (location.hash === "#so") {
         enter((v) => ({ version: v.version + 1 }));
         go(6);
@@ -173,11 +209,17 @@ export default function App() {
     return () => window.removeEventListener("hashchange", openReader);
   }, []);
   const jump = (n: number) => {
+    if (n === 7) {
+      if (location.hash !== routes[0]) location.hash = routes[0];
+      go(7);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (
       n === 6 ||
       n === 5 ||
       n === 3 ||
-      ["#so", "#manga", "#plus", "#gift"].includes(location.hash)
+      [...routes, "#goi-y", "#so", "#manga", "#plus", "#gift"].includes(location.hash)
     )
       history.replaceState(
         history.state,
@@ -239,8 +281,8 @@ export default function App() {
             Sổ Vàng
           </button>
           <nav>
-            {[4, 0, 1, 2, 3].map((i) => {
-              const [title, art] = nav[i];
+            {(offline ? [4, 0, 1, 2, 3] : [7, 4, 0, 1, 2, 3]).map((i) => {
+              const [title, art] = i === 7 ? (["Hôm nay", 8] as const) : nav[i];
               return (
                 <button
                   key={i}
@@ -283,7 +325,24 @@ export default function App() {
           />
         </Suspense>
       )}
-      {page === 6 ? null : page === 5 ? (
+      {!offline && (
+        <Today
+          page={page}
+          jump={(n) => {
+            if (n === 0) pick("PQ");
+            jump(n);
+          }}
+          now={now}
+          q={pq}
+          ttl={ttl}
+          goal={goal}
+          pending={pending}
+          failed={error}
+          reload={reload}
+          watch={monitor}
+        />
+      )}
+      {page === 6 || page === 7 ? null : page === 5 ? (
         <Suspense fallback={<main className="shell">Đang mở Plus…</main>}>
           <Plus />
         </Suspense>
@@ -593,7 +652,19 @@ export default function App() {
           )}
         </Modal>
       )}
-      <Policy returnHash={page === 6 ? "#so" : page === 5 ? "#plus" : page === 3 ? "#manga" : ""} />
+      <Policy
+        returnHash={
+          page === 7
+            ? "#hom-nay"
+            : page === 6
+              ? "#so"
+              : page === 5
+                ? "#plus"
+                : page === 3
+                  ? "#manga"
+                  : ""
+        }
+      />
     </>
   );
 }

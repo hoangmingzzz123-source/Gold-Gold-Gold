@@ -27,7 +27,14 @@ export type Review = {
   note: string;
   exit?: Mark;
 };
-export type Book = { v: 1; lots: Lot[]; targets: Target[]; reviews: Review[] };
+export type Deposit = { id: string; name: string; shop: string; date: string; amount: number };
+export type Book = {
+  deposits?: Deposit[];
+  v: 1;
+  lots: Lot[];
+  targets: Target[];
+  reviews: Review[];
+};
 export const emptyBook = (): Book => ({ v: 1, lots: [], targets: [], reviews: [] });
 export const dayShift = (date: string, n: number) =>
   new Date(Date.parse(date) + 86400000 * n).toISOString().slice(0, 10);
@@ -68,6 +75,14 @@ export function validate(b: Book, today: string) {
     throw Error(
       "Sổ không đúng phiên bản, trùng mã hoặc vượt giới hạn 500 lô, 50 mục tiêu, 200 ghi chú.",
     );
+  if (
+    b.deposits !== undefined &&
+    (!group(b.deposits, 200) ||
+      !b.deposits.every(
+        (d) => text(d.name) && text(d.shop) && day(d.date) && d.date <= today && num(d.amount, 1),
+      ))
+  )
+    throw Error("Kiểm tra số dư tiết kiệm, tối đa 200 dòng.");
   if (!b.targets.every((t) => text(t.name) && num(t.amount, 1) && day(t.date)))
     throw Error("Kiểm tra lại tên, số tiền và ngày của mục tiêu.");
   if (

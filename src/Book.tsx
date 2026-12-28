@@ -10,6 +10,7 @@ import {
   FileText,
   CalendarPlus,
 } from "lucide-react";
+import ImportBook from "./ImportBook";
 import { Modal } from "./Dialogs";
 import Guide, { Item } from "./Guide";
 import { fmt, money } from "./finance";
@@ -708,7 +709,14 @@ export default function Ledger({
     }
     function changed(e: StorageEvent) {
       if (e.key === vaultKey || e.key === null) {
-        if (raw || vault || (!book.lots.length && !book.reviews.length && !book.targets.length))
+        if (
+          raw ||
+          vault ||
+          (!book.deposits?.length &&
+            !book.lots.length &&
+            !book.reviews.length &&
+            !book.targets.length)
+        )
           lock();
         else
           fail(
@@ -883,7 +891,9 @@ export default function Ledger({
             !confirm(
               "Thay toàn bộ sổ trên máy bằng bản có " +
                 opened.book.lots.length +
-                " món? Hãy tải bản sao trước nếu muốn giữ dữ liệu cũ.",
+                " món và " +
+                (opened.book.deposits?.length ?? 0) +
+                " khoản tiết kiệm? Hãy tải bản sao trước nếu muốn giữ dữ liệu cũ.",
             )
           )
             return;
@@ -1071,6 +1081,13 @@ export default function Ledger({
                     <Plus /> Ghi món đã mua
                   </button>
                 </div>
+                <ImportBook
+                  key={book.lots.length + "-" + book.deposits?.map((d) => d.id + d.date).join(",")}
+                  today={today}
+                  book={book}
+                  busy={busy}
+                  change={change}
+                />
                 <div className="labResults">
                   {stat("Vốn còn giữ", money(basis))}
                   {stat("Giá trị thu ròng", value(worth))}

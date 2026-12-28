@@ -6,6 +6,7 @@ import prices from "./api/phu-quy.mjs";
 import market from "./api/market.mjs";
 import plus from "./api/plus.mjs";
 const types = {
+  webmanifest: "application/manifest+json",
   html: "text/html; charset=utf-8",
   js: "text/javascript; charset=utf-8",
   css: "text/css",
@@ -29,7 +30,7 @@ const server = createServer(async (req, res) => {
     const file = pathname === "/" ? "/index.html" : pathname;
     if (
       req.method !== "GET" ||
-      !/^\/(?:assets\/)?[\w-]+\.(html|js|css|woff2|webp|svg|png)$/.test(file)
+      !/^\/(?:assets\/)?[\w-]+\.(html|webmanifest|js|css|woff2|webp|svg|png)$/.test(file)
     ) {
       res.writeHead(404).end();
       return;

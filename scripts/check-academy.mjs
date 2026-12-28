@@ -2,6 +2,12 @@ import { readFileSync, readdirSync, existsSync, writeFileSync, rmSync } from "no
 import { strict as assert } from "node:assert";
 const dir = "dist-academy";
 for (const f of readdirSync(dir)) if (/^story-\d+\.webp$/.test(f)) rmSync(dir + "/" + f);
+for (const file of ["so-vang.webmanifest", "SoVangWidget.js", "party.webp"])
+  rmSync(dir + "/" + file, { force: true });
+writeFileSync(
+  dir + "/index.html",
+  readFileSync(dir + "/index.html", "utf8").replace(/<link rel="manifest"[^>]*>/g, ""),
+);
 const files = readdirSync(dir + "/assets").filter((file) => file.endsWith(".js"));
 const js = files.map((file) => readFileSync(dir + "/assets/" + file, "utf8")).join("\n");
 assert.ok(files.length > 0);
@@ -14,6 +20,7 @@ assert.doesNotMatch(
 assert.equal(existsSync(dir + "/api"), false);
 const cfg = JSON.parse(readFileSync("vercel.json", "utf8"));
 delete cfg.functions;
+delete cfg.buildCommand;
 const csp = cfg.headers[0].headers.find((header) => header.key === "Content-Security-Policy");
 csp.value = csp.value.replace(/connect-src [^;]+/, "connect-src 'none'");
 assert.ok(csp.value.includes("connect-src 'none'"));

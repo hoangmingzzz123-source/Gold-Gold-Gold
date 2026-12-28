@@ -1,6 +1,6 @@
 # Sổ Vàng tại Việt Nam · Hồ sơ chuẩn bị thương mại hóa
 
-Rà soát ngày 27/12/2026 cho website tiếng Việt phục vụ người trưởng thành. Đây là đánh giá sản phẩm và kế hoạch kiểm soát để chủ ứng dụng làm việc với luật sư, kế toán và nhà cung cấp. Chưa có hồ sơ xác nhận pháp nhân, giấy phép, thông báo, hợp đồng khai thác dữ liệu hay phê duyệt thu phí trong dự án. Phải xác định nghĩa vụ từ thời điểm thực tế bắt đầu từng hoạt động, kể cả thử nghiệm miễn phí.
+Rà soát ngày 28/12/2026 cho website tiếng Việt phục vụ người trưởng thành. Đây là đánh giá sản phẩm và kế hoạch kiểm soát để chủ ứng dụng làm việc với luật sư, kế toán và nhà cung cấp. Chưa có hồ sơ xác nhận pháp nhân, giấy phép, thông báo, hợp đồng khai thác dữ liệu hay phê duyệt thu phí trong dự án. Phải xác định nghĩa vụ từ thời điểm thực tế bắt đầu từng hoạt động, kể cả thử nghiệm miễn phí.
 
 ## Quyết định sản phẩm
 
@@ -73,5 +73,17 @@ Dùng [Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15](https://vanban.chin
 | contentRights, hosting | Biên tập và kỹ thuật lưu hồ sơ quyền nội dung, điều khoản hạ tầng và vị trí xử lý |
 | billingTax | Kế toán lưu quy trình hóa đơn, đối soát, thanh toán và hoàn tiền |
 | feedLicenses, dataServices, stocks, gold | Riêng bản thị trường cần hồ sơ quyền từng nguồn, phân loại dịch vụ dữ liệu và kết luận pháp lý chuyên ngành |
+| pwaStorage, localImport | Bản thị trường cần kiểm thử lưu, xóa, khôi phục, cô lập bộ nhớ đệm và kiểm tra lưu lượng khi nhập tệp |
+| widget, practice | Rà soát quyền tái hiển thị báo giá qua tiện ích, nhà cung cấp thứ ba, cách dùng lịch sử, giới hạn mô phỏng và nội dung có thể bị hiểu là khuyến nghị |
+
+## 6. Web app, nhập dữ liệu và widget
+
+**Trạng thái ngày 28/12/2026** — Bản phát triển, chưa được duyệt phát hành mới hoặc thu phí. Điều khoản và thông tin quyền riêng tư dự thảo 1.3. Đọc [quy trình dùng thiết bị](THIET-BI.md). Bảng kiểm không tự chặn triển khai từ GitHub. Kiểm soát quyền truy cập bản xem trước, khóa thanh toán thật và duyệt riêng trước khi hợp nhất vào nhánh phát hành. Với bản đang hoạt động, rà soát ngay phạm vi công khai và tạm dừng nguồn chưa có căn cứ sử dụng.
+
+1. Ghi lại chủ thể vận hành, tên miền, đối tượng, mục đích, kênh phân phối và sơ đồ xử lý cho từng bản. Phân loại riêng bản cá nhân, trang công khai miễn phí, tiện ích bên thứ ba và dịch vụ có thu tiền. Xác minh thủ tục thông báo, đăng ký hoặc giấy phép theo hoạt động thực tế trước khi mở cho người dùng. Lưu văn bản, mã tiếp nhận và căn cứ cho từng kết luận, cả trường hợp không áp dụng.
+2. Ghi nhận thử nghiệm trên máy thật với dữ liệu giả. Kiểm tra lưu lượng truy cập khi nhập tệp và chụp bằng chứng đã che dữ liệu. Kiểm tra sổ mã hóa, xóa dữ liệu ở nhiều thẻ, xóa trên bản cài, thông tin chưa mã hóa ngoài sổ, bản sao hệ điều hành, nhật ký máy chủ, mã và ngày truy vấn. Bộ nhớ đệm của ứng dụng chỉ dành cho giao diện. Không quảng bá toàn bộ dịch vụ là ngoại tuyến hay không thu thập bất kỳ thông tin nào.
+3. Đối chiếu điều khoản nguồn giá cho từng kênh, bao gồm Scriptable và tính toán trên lịch sử. Xác nhận cách nêu nguồn, độ trễ, quyền khai thác, cách thu hồi và xử lý widget cũ. Kiểm tra ngày, giờ, sai lệch hai bảng, chế độ mất mạng và thời gian iOS giữ ảnh cũ. Không truy cập sổ, khóa tài khoản hay API đặt lệnh từ widget.
+4. Kiểm tra từng thẻ, lời thoại và thông điệp quảng cáo. Chỉ ghi nhận điều kiện người dùng tự đặt, giải thích giới hạn, phí và cơ sở mô phỏng. Không gắn tỷ lệ chính xác khi thiếu bằng chứng. Không thưởng theo số lệnh, số tiền hoặc lãi giả định. Lưu đánh giá chuyên ngành cho đầu ra thực tế.
+5. Trước khi xuất bản, lưu hồ sơ đã phê duyệt, phiên bản mã, phiên bản điều khoản, đầu mối hỗ trợ, kịch bản rút bản cập nhật và người quyết định phát hành. Không đưa hồ sơ riêng vào kho mã. Khi điều kiện thay đổi, dừng kênh liên quan và rà lại trước khi mở.
 
 **Lịch rà lại.** Kiểm tra trước mỗi lần thay đổi kênh bán, nguồn dữ liệu, đối tượng hoặc nhà cung cấp. Trước 01/03/2027 rà [Luật 26/2026/QH16 sửa Luật Chứng khoán](https://congbao.chinhphu.vn/van-ban/luat-so-26-2026-qh16-472122.htm). Trước 01/07/2027 rà [Luật An ninh dữ liệu 39/2026/QH16](https://chinhphu.vn/?classid=1&docid=220652&orggroupid=1&pageid=27160) và các sửa đổi theo Luật 27/2026/QH16 ghi tại [VBHN 180 về bảo vệ quyền lợi người tiêu dùng](https://vanban.chinhphu.vn/?docid=220710&pageid=27160). Áp dụng đúng ngày hiệu lực từng điều, không mặc định mọi nội dung hợp nhất đã có hiệu lực ngày rà soát.

@@ -26,6 +26,20 @@ function Academy() {
     </main>
   );
 }
+if (
+  import.meta.env.PROD &&
+  import.meta.env.MODE !== "academy" &&
+  window.isSecureContext &&
+  "serviceWorker" in navigator
+) {
+  window.addEventListener(
+    "load",
+    () => {
+      void navigator.serviceWorker.register("/sw.js", { updateViaCache: "none" }).catch(() => {});
+    },
+    { once: true },
+  );
+}
 const Root = import.meta.env.MODE === "academy" ? Academy : App;
 
 ReactDOM.createRoot(document.getElementById("root")!).render(

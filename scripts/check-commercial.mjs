@@ -15,7 +15,19 @@ const common = [
   "hosting",
 ];
 const topics =
-  profile === "academy" ? common : [...common, "feedLicenses", "dataServices", "stocks", "gold"];
+  profile === "academy"
+    ? common
+    : [
+        ...common,
+        "feedLicenses",
+        "dataServices",
+        "stocks",
+        "gold",
+        "pwaStorage",
+        "localImport",
+        "widget",
+        "practice",
+      ];
 const proof = process.env.SOVANG_REVIEW_FILE
   ? JSON.parse(readFileSync(process.env.SOVANG_REVIEW_FILE, "utf8"))
   : {};

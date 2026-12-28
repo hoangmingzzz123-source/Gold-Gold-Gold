@@ -3,7 +3,7 @@ import { validGoal, type Goal } from "./finance.ts";
 export const goalKey = "landosol-goal-v2";
 export const ttlKey = "gold-ttl";
 export const legacyKey = "landosol-settings";
-export const localKeys = [goalKey, ttlKey, legacyKey, "sv-vault-v1", "sv-study-v1"];
+export const localKeys = [goalKey, ttlKey, legacyKey, "sv-vault-v1", "sv-study-v1", "sv-pocket-v1"];
 type Local = Pick<Storage, "getItem" | "removeItem">;
 export function readLocal(storage: Local) {
   let goal: Goal | null = null;

@@ -1,0 +1,40 @@
+{
+  "id": "/",
+  "name": "Sổ Vàng",
+  "short_name": "Sổ Vàng",
+  "description": "Theo dõi giá, ghi sổ trên máy và luyện tập với vốn giả định.",
+  "lang": "vi",
+  "display": "standalone",
+  "theme_color": "#f6f3ff",
+  "background_color": "#f6f3ff",
+  "start_url": "/#hom-nay",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Mở sổ",
+      "url": "/#so"
+    },
+    {
+      "name": "Gợi ý",
+      "url": "/#goi-y"
+    },
+    {
+      "name": "Canh giá",
+      "url": "/#canh-gia"
+    }
+  ]
+}
