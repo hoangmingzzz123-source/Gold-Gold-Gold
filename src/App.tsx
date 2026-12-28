@@ -1,3 +1,4 @@
+import Welcome, { Appearance, useTheme } from "./Welcome";
 import { Portrait, Item } from "./Guide";
 import type { Seed } from "./Book";
 import Today, { routes } from "./Today";
@@ -26,6 +27,8 @@ const nav = [
   ["Gợi ý", 15],
 ] as const;
 export default function App() {
+  const theme = useTheme();
+  const [tour, guide] = useState(false);
   const [visit, enter] = useState<{ seed?: Seed; version: number }>(() => ({
     version: location.hash === "#so" ? 1 : 0,
   }));
@@ -53,7 +56,7 @@ export default function App() {
   const [remember, keep] = useState(!!stored?.goal);
   const [hasGoal, setHasGoal] = useState(!!stored?.goal);
   const [goal, update] = useState<Goal>(stored?.goal ?? initial);
-  const [ttl, limit] = useState(stored?.ttl ?? 30);
+  const [ttl, limit] = useState(Math.min(stored?.ttl ?? 30, 30));
   const [keepTTL, setKeepTTL] = useState(!!stored?.ttl);
   const [manual, setManual] = useState<Record<string, Quote | undefined>>({});
   const [pq, setPQ] = useState<Quote>();
@@ -88,7 +91,7 @@ export default function App() {
       if (e.key === ttlKey || e.key === null) {
         const data = currentLocal();
         setKeepTTL(!!data?.ttl);
-        limit(data?.ttl ?? 30);
+        limit(Math.min(data?.ttl ?? 30, 30));
         show((open) => (open === "config" ? "" : open));
       }
     };
@@ -105,9 +108,14 @@ export default function App() {
   useEffect(() => {
     if (!showBoard && !livePanel) return;
     let stop = false,
-      fetching = false;
+      fetching = false,
+      generation = 0;
     const disconnect = () => {
       if (!offline) {
+        generation++;
+        fetching = false;
+        wait(false);
+        load(false);
         fail(true);
         report(true);
         setPQ(undefined);
@@ -115,42 +123,49 @@ export default function App() {
     };
     const run = () => {
       if (fetching || document.hidden) return;
+      const request = ++generation;
+      const current = () => !stop && request === generation;
       fetching = true;
       wait(true);
       load(true);
-      official()
+      const main = official()
         .then((q) => {
-          if (!stop) {
+          if (current()) {
             setPQ(q);
             fail(false);
             tick(Date.now());
           }
         })
         .catch(() => {
-          if (!stop) fail(true);
+          if (current()) fail(true);
         })
         .finally(() => {
-          fetching = false;
-          if (!stop) wait(false);
+          if (current()) wait(false);
         });
       if (!showBoard) {
+        void main.finally(() => {
+          if (current()) fetching = false;
+        });
         load(false);
         return;
       }
-      (offline ? Promise.resolve().then(storedBoard) : getGold(ttl))
+      const other = (offline ? Promise.resolve().then(storedBoard) : getGold(ttl))
         .then((v) => {
-          if (!stop) {
+          if (current()) {
             setBoard(v);
             report(false);
             tick(Date.now());
           }
         })
         .catch(() => {
-          if (!stop) report(true);
+          if (current()) report(true);
         })
         .finally(() => {
-          if (!stop) load(false);
+          if (current()) load(false);
         });
+      void Promise.allSettled([main, other]).then(() => {
+        if (current()) fetching = false;
+      });
     };
     document.addEventListener("visibilitychange", run);
     window.addEventListener("online", run);
@@ -314,6 +329,14 @@ export default function App() {
           </div>
         </div>
       </header>
+      {!offline && (
+        <Welcome
+          active={(page === 4 || page === 7) && ["", "#hom-nay", "#goi-y"].includes(location.hash)}
+          forced={tour}
+          open={() => guide(true)}
+          close={() => guide(false)}
+        />
+      )}
       {visit.version > 0 && (
         <Suspense fallback={page === 6 ? <main className="shell">Đang mở sổ…</main> : null}>
           <Ledger
@@ -453,6 +476,14 @@ export default function App() {
                   />
                 )}
               </div>
+              {page === 1 && !offline && (
+                <div className="svLinks">
+                  <a href="#hana">Hana giải thích</a>
+                  <a href="#gop-deu">Góp đều</a>
+                  <a href="#lich-gop">Lịch tích lũy</a>
+                  <a href="#so">Sổ tài sản</a>
+                </div>
+              )}
               {page === 0 ? (
                 <>
                   <div className="dashboard">
@@ -476,8 +507,8 @@ export default function App() {
                     rows={rows}
                     ttl={ttl}
                     now={now}
-                    failed={boardError}
-                    pqFailed={error}
+                    failed={boardError || loading}
+                    pqFailed={error || pending}
                     choose={(v) => {
                       pick(v);
                       jump(0);
@@ -604,6 +635,15 @@ export default function App() {
           title={{ goal: "Chỉnh kế hoạch", manual: "Nhập giá thủ công", config: "Cài đặt" }[modal]}
           close={close}
         >
+          {modal === "config" && !offline && (
+            <Appearance
+              theme={theme}
+              open={() => {
+                close();
+                guide(true);
+              }}
+            />
+          )}
           {modal === "goal" ? (
             <GoalEditor
               goal={goal}

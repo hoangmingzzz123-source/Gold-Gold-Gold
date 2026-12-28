@@ -10,6 +10,8 @@ import {
   FileText,
   CalendarPlus,
 } from "lucide-react";
+import { BreakEven, History } from "./GoldExtras";
+import JoinBooks from "./JoinBooks";
 import ImportBook from "./ImportBook";
 import { Modal } from "./Dialogs";
 import Guide, { Item } from "./Guide";
@@ -698,13 +700,24 @@ export default function Ledger({
   useEffect(() => {
     if (busy) return;
     let timer: number;
+    let deadline = Date.now() + 300000;
+    function resume() {
+      if (vault && Date.now() >= deadline) lock();
+    }
     function arm() {
+      if (Date.now() >= deadline) {
+        lock();
+        return;
+      }
+      deadline = Date.now() + 300000;
       window.clearTimeout(timer);
       timer = window.setTimeout(lock, 300000);
     }
     const events = ["pointerdown", "keydown", "scroll", "touchstart"];
     if (vault) {
       arm();
+      document.addEventListener("visibilitychange", resume);
+      window.addEventListener("pageshow", resume);
       events.forEach((n) => window.addEventListener(n, arm));
     }
     function changed(e: StorageEvent) {
@@ -727,6 +740,8 @@ export default function Ledger({
     window.addEventListener("storage", changed);
     return () => {
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("pageshow", resume);
       events.forEach((n) => window.removeEventListener(n, arm));
       window.removeEventListener("storage", changed);
     };
@@ -893,7 +908,11 @@ export default function Ledger({
                 opened.book.lots.length +
                 " món và " +
                 (opened.book.deposits?.length ?? 0) +
-                " khoản tiết kiệm? Hãy tải bản sao trước nếu muốn giữ dữ liệu cũ.",
+                " khoản tiết kiệm, " +
+                opened.book.targets.length +
+                " mục tiêu và " +
+                opened.book.reviews.length +
+                " ghi chú? Hãy tải bản sao trước nếu muốn giữ dữ liệu cũ.",
             )
           )
             return;
@@ -954,6 +973,14 @@ export default function Ledger({
         <button className="borderBtn" onClick={() => download("So-Vang-" + today + ".json", raw)}>
           <Download /> Tải bản sao mã hóa
         </button>
+      )}
+      {vault && !mask ? (
+        <JoinBooks book={book} today={today} busy={busy} save={change} />
+      ) : (
+        <small>
+          Để gộp sổ từ máy khác, hãy bật lưu mã hóa và mở sổ trên máy này. Nếu là máy mới, dùng Khôi
+          phục từ tệp.
+        </small>
       )}
       <details>
         <summary>Khôi phục từ tệp</summary>
@@ -1108,6 +1135,9 @@ export default function Ledger({
                   </Guide>
                 ) : (
                   <>
+                    {book.lots.some((l) => l.asset === "gold") && (
+                      <History lots={book.lots} today={today} />
+                    )}
                     {held.length > 0 && (
                       <details>
                         <summary>Giá vốn bình quân theo từng loại</summary>
@@ -1191,6 +1221,7 @@ export default function Ledger({
                             {dateVN(l.date)} · {l.shop} · Mua {money(l.ask)}/
                             {l.asset === "gold" ? "chỉ" : "CP"} · Vốn {money(cost(l))}
                           </p>
+                          <BreakEven lot={l} fee={quote?.fee ?? 0} bid={quote?.bid} />
                           {l.note && <p>{l.note}</p>}
                           {!l.sale && l.watch && (
                             <div className="journey">

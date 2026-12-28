@@ -27,6 +27,9 @@ import {
   type Prefs,
 } from "./pocket";
 import { buyWatch, buyMessage, widgetParameter } from "./widget";
+import Coach, { hanaTip, Recurring } from "./Coach";
+import Reminders, { ReminderLine } from "./Reminders";
+import { dueDate } from "./insights";
 import ToolsPanel from "./ToolsPanel";
 import Rehearsal from "./Rehearsal";
 export const routes = [
@@ -37,6 +40,9 @@ export const routes = [
   "#thu-thach",
   "#dong-hanh",
   "#cai-dat",
+  "#hana",
+  "#gop-deu",
+  "#lich-gop",
 ];
 
 const names = ["Hana", "Bông", "Luna", "Airi", "Mika"];
@@ -49,9 +55,9 @@ const tips = [
 ];
 const tasks = ["#so", "#manga", "#may-tinh", "#thu-thach", "#luyen-tap"];
 const taskNames = ["Mở sổ", "Đọc truyện", "Tính thử", "Xem tiến độ", "Luyện tập"];
-function Face({ index }: { index: number }) {
+function Face({ index, pose = "market" }: { index: number; pose?: import("./Guide").Pose }) {
   return index === 0 ? (
-    <Portrait pose="market" />
+    <Portrait pose={pose} />
   ) : (
     <span
       className="pFace"
@@ -411,6 +417,17 @@ export default function Today({
   const status = rule ? inspect(live, rule, now, ttl) : null;
   const valid = verified(live, now, ttl);
   const plan = buyWatch(hasGoal ? goal : undefined, rule, ttl);
+  const coach = { goal: hasGoal ? goal : undefined, q: live, now, ttl };
+  const tip = hanaTip(coach);
+  const gap = valid ? live.sell - live.buy : undefined;
+  const due = prefs.monthDay ? dueDate(today, prefs.monthDay, prefs.reviewed) : null;
+  const alertDue = due && due <= today;
+  const gapHit = gap !== undefined && prefs.spread !== undefined && gap <= prefs.spread;
+  const [dismissed, dismiss] = useState<string[]>([]);
+  const extraKey = [
+    gapHit ? "spread" + today + ":" + prefs.spread : "",
+    alertDue ? "date" + today + ":" + due : "",
+  ].find((key) => key && !dismissed.includes(key));
   const signal = plan ? buyMessage(plan, live, now) : null;
   const h = habits[habit],
     pos = slot(start, today, habit);
@@ -435,8 +452,8 @@ export default function Today({
     }
   }
   useEffect(() => {
-    watch(!!rule);
-  }, [rule, watch]);
+    watch(!!rule || prefs.spread !== undefined);
+  }, [rule, prefs.spread, watch]);
   useEffect(() => {
     function sync(e: StorageEvent) {
       if (e.key !== null && e.key !== pocketKey) return;
@@ -475,7 +492,8 @@ export default function Today({
   const keepOption = (
     <label className="bkCheck">
       <input type="checkbox" checked={keep} onChange={(e) => apply(prefs, e.target.checked)} />
-      Lưu lựa chọn, thử thách và ngưỡng canh giá trên máy, không mã hóa. Bỏ chọn để xóa bản lưu.
+      Lưu lựa chọn, lịch góp, thử thách và ngưỡng canh giá trên máy, không mã hóa. Bỏ chọn để xóa
+      bản lưu.
     </label>
   );
   const banner = visible && rule && status?.hit && (
@@ -509,7 +527,30 @@ export default function Today({
   );
   return (
     <>
-      {banner}
+      {banner ||
+        (extraKey && !(page === 7 && pane === 9) && (
+          <div role="status" className="pToast">
+            <BellRing />
+            <div>
+              <b>
+                {extraKey.startsWith("spread")
+                  ? "Nhẫn Phú Quý · Chênh " + money(gap!) + "/chỉ"
+                  : "Đã đến kỳ xem lại kế hoạch"}
+              </b>
+              <small>
+                {extraKey.startsWith("spread")
+                  ? "Đạt ngưỡng chênh lệch riêng. Kiểm tra cả giá bán."
+                  : "Tháng " + today.slice(5, 7) + " · Xem lại khoản dành dụm khi thuận tiện."}
+              </small>
+              <a href="#lich-gop" onClick={() => dismiss([...dismissed, extraKey])}>
+                Xem lời nhắc
+              </a>
+            </div>
+            <button aria-label="Đóng lời nhắc" onClick={() => dismiss([...dismissed, extraKey])}>
+              <X />
+            </button>
+          </div>
+        ))}
       <main className={page === 7 ? "shell realm pocket" : "shell pocket"} hidden={page !== 7}>
         <div className="between wrap pTop">
           {pane ? (
@@ -637,18 +678,27 @@ export default function Today({
                 location.hash = "dong-hanh";
               }}
             >
-              <Face index={friend} />
+              <Face index={friend} pose={tip.pose} />
             </button>
             <div>
               <a href="#dong-hanh">
                 <b>{names[friend]}</b> · Đổi bạn
               </a>
-              <p>{tips[friend]}</p>
-              <a className="link" href={tasks[friend]}>
-                {taskNames[friend]} →
+              <p>{friend ? tips[friend] : tip.text}</p>
+              <a className="link" href={friend ? tasks[friend] : "#hana"}>
+                {friend ? taskNames[friend] : "Hana giải thích"} →
               </a>
             </div>
           </div>
+          <ReminderLine today={today} p={prefs} gap={gap} />
+          <a href="#gop-deu" className="pRow">
+            <Item id={4} />
+            <span>
+              <b>Góp đều mua vàng</b>
+              <small>Thử kế hoạch theo tuần hoặc tháng</small>
+            </span>
+            <ChevronRight />
+          </a>
           <a href="#thu-thach" className="pRow">
             <Item id={15} />
             <span>
@@ -664,8 +714,8 @@ export default function Today({
             <button onClick={() => jump(4)} className="solid">
               Xem gợi ý <ArrowUpRight />
             </button>
-            <a href="#so" className="borderBtn">
-              Nhập CSV
+            <a href={friend ? "#hana" : "#so"} className="borderBtn">
+              {friend ? "Hana giải thích" : "Nhập CSV"}
             </a>
           </div>
         </div>
@@ -698,6 +748,9 @@ export default function Today({
           </div>
           <div hidden={pane !== 3}>
             <ToolsPanel />
+            <a className="borderBtn" href="#gop-deu">
+              Mô phỏng góp đều mua vàng
+            </a>
           </div>
           {pane === 4 && (
             <>
@@ -723,7 +776,7 @@ export default function Today({
                 </select>
               </label>
               <div className="pPal">
-                <Face index={friend} />
+                <Face index={friend} pose={tip.pose} />
                 <div>
                   <b>
                     {earned} · {days.length}/{h.n} mốc
@@ -799,7 +852,10 @@ export default function Today({
             </>
           )}
           {pane === 6 && <Install plan={plan} edit={edit} />}
-          {[1, 4, 5].includes(pane) && keepOption}
+          {pane === 7 && page === 7 && <Coach {...coach} edit={edit} reload={reload} />}
+          {pane === 8 && <Recurring today={today} />}
+          {pane === 9 && <Reminders p={prefs} today={today} gap={gap} apply={apply} />}
+          {[1, 4, 5, 9].includes(pane) && keepOption}
         </div>
         <div className="pFoot">
           <ShieldCheck />

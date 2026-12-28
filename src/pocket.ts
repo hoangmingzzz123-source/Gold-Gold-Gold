@@ -11,6 +11,9 @@ export type AlertRule = {
 export type Prefs = {
   friend: number;
   rule?: AlertRule;
+  monthDay?: number;
+  reviewed?: string;
+  spread?: number;
   habit: number;
   days: string[];
   start: string;
@@ -55,6 +58,13 @@ export function readPrefs(raw: string | null, today: string): Prefs {
     if (
       !p ||
       !whole(p.friend, 0, 4) ||
+      (p.monthDay !== undefined && !whole(p.monthDay, 1, 28)) ||
+      (p.spread !== undefined && !whole(p.spread, 0, 999999999)) ||
+      (p.reviewed !== undefined &&
+        (!p.monthDay ||
+          typeof p.reviewed !== "string" ||
+          !isDay(p.reviewed + "-01") ||
+          p.reviewed > today.slice(0, 7))) ||
       !whole(p.habit, 0, habits.length - 1) ||
       !isDay(p.start) ||
       p.start > today ||

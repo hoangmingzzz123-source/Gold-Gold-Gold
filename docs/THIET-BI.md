@@ -9,7 +9,14 @@ Bản phát triển ngày 28/12/2026. Thử bằng dữ liệu giả. Tính năn
 3. Mở biểu tượng khi có mạng. Vào **Hôm nay → Cài đặt & widget** để kiểm tra bộ nhớ đệm. Nếu máy mở trang Gợi ý, nhấn Hôm nay. Có thể mở trực tiếp đường dẫn `/#hom-nay` ở đúng tên miền.
 4. Để dùng khi mất mạng, giữ dữ liệu trang. Máy tính, bài luyện tập mẫu và sổ cơ bản dùng được khi có đủ tệp giao diện. Trình duyệt có thể thu hồi bộ nhớ. Giá trực tuyến, lịch sử, nội dung từ API và xác thực Plus cần kết nối. Đóng các cửa sổ của bản cũ rồi mở lại khi có cập nhật.
 
+### Chuyển và gộp sổ
+
 **Trước khi đổi máy, đổi tên miền hoặc cài lên màn hình chính**, vào Sổ của tôi → Bảo mật. Bật lưu mã hóa, tải bản sao và giữ mật khẩu riêng. Khôi phục từ tệp ở nơi mới và kiểm tra số lượng lô, số dư, mục tiêu, nhật ký trước khi bỏ bản cũ. Bản cài và trình duyệt có thể không cùng kho dữ liệu. Hãy dùng tệp trên thiết bị, tránh thư mục đồng bộ đám mây nếu cần giữ hoàn toàn tại máy. Không đưa mật khẩu lên GitHub hoặc gửi cho hỗ trợ.
+
+- **Máy mới**. Chọn Khôi phục từ tệp. Thao tác này thay sổ hiện có sau khi xác nhận.
+- **Hai máy đã có sổ**. Tải bản sao mã hóa ở cả hai máy, giữ riêng bản gốc. Trên máy nhận, mở sổ đã mã hóa, bỏ ẩn sổ, vào Bảo mật → Đồng bộ từ thiết bị khác. Chọn bản sao của máy gửi, nhập mật khẩu của tệp và bấm So sánh hai sổ.
+- Dòng giống nhau được bỏ qua. Mục cùng mã khác nội dung và mục khác mã trùng tên, ngày với sổ đang mở mặc định bỏ chọn. Chọn mục cùng mã sẽ thay cả bản ghi, gồm ghi chú, giá và phí. Xem mốc thay đổi trước khi gộp. Kiểm tra cả mục tiêu liên kết. Các mục vắng trong tệp không tự bị xóa. Mục từng xóa trên máy nhận có thể xuất hiện lại nếu chọn thêm từ tệp.
+- Tải bản sao mới và dùng mật khẩu **máy nhận** để mở bản gộp. Muốn cập nhật máy thứ hai, chuyển tệp ngược lại rồi so sánh. Không tự đồng bộ qua mạng, không chuyển cài đặt, lịch, quyền Plus hoặc kế hoạch ngoài sổ. Xóa tệp thừa và lịch đã nhập riêng nếu cần.
 
 ## Widget màn hình chính iOS
 

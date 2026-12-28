@@ -1,3 +1,4 @@
+import Comparison from "./GoldExtras";
 import Guide, { Item } from "./Guide";
 import { useState } from "react";
 import { ArrowUpRight, ChevronDown, ChevronRight } from "lucide-react";
@@ -139,6 +140,7 @@ export function Board({
           ))}
         </div>
       </div>
+      <Comparison {...{ rows, now, ttl, failed, pqFailed, choose }} />
       <Guide pose="market">
         <b>Bạn định mua hay bán?</b>
         <p>

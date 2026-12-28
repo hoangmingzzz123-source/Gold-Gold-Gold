@@ -128,13 +128,13 @@ export function Config({
         <input
           type="number"
           min="1"
-          max="1440"
+          max="30"
           required
           value={time || ""}
           onChange={(e) => set(+e.target.value)}
         />
       </label>
-      <small>Mặc định 30 phút. Gợi ý luôn yêu cầu giá trong ngày theo giờ Việt Nam.</small>
+      <small>Chọn 1–30 phút. Gợi ý chỉ dùng giá trong ngày theo giờ Việt Nam.</small>
       <label className="check">
         <input type="checkbox" checked={persist} onChange={(e) => keep(e.target.checked)} />
         Lưu hạn giá trên trình duyệt này

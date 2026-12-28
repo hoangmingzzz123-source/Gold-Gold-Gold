@@ -9,12 +9,16 @@
     <link rel="apple-touch-icon" sizes="167x167" href="/icon-167.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icon-180.png" />
     <link rel="manifest" href="/so-vang.webmanifest" />
+    <style>
+      .launch{display:grid;justify-items:center;align-content:center;gap:16px;position:fixed;inset:0;background:radial-gradient(circle at 50% 40%,#564085,#211a40);color:#ffe6ae;font:700 24px system-ui}
+      .launch img{border-radius:25%;box-shadow:0 0 0 2px #ffdf8c,0 8px 30px #1d122d70}
+    </style>
     <title><!-- figma:title --></title>
     <!-- figma:head-end -->
   </head>
   <body>
     <!-- figma:body-start -->
-    <div id="root"></div>
+    <div id="root"><div class="launch" role="status"><img src="/icon-180.png" alt="" width="88" height="88"/><strong>Sổ Vàng</strong><noscript>Hãy bật JavaScript để mở ứng dụng.</noscript></div></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- figma:body-end -->
   </body>

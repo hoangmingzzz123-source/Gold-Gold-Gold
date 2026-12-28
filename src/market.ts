@@ -84,6 +84,7 @@ export function parseGold(data: unknown, source: string, fetchedAt = Date.now())
       ? data.data.map((row) => [record(row) ? row.type_code : null, row])
       : [];
   const quotes = new Map<string, GoldQuote>();
+  const conflicts = new Set<string>();
   for (const [id, row] of entries) {
     if (typeof id !== "string" || !Object.hasOwn(products, id) || !record(row)) continue;
     if ((legacy || row.currency !== undefined) && row.currency !== "VND") continue;
@@ -106,7 +107,12 @@ export function parseGold(data: unknown, source: string, fetchedAt = Date.now())
     } catch {
       continue;
     }
-    if ((quotes.get(id)?.asOf ?? 0) >= asOf) continue;
+    const old = quotes.get(id);
+    if (old && old.asOf >= asOf) {
+      if (old.asOf === asOf && (old.buy !== row.buy || old.sell !== row.sell)) conflicts.add(id);
+      continue;
+    }
+    conflicts.delete(id);
     const [name, group] = products[id];
     quotes.set(id, {
       boardTime: row.update_time == null && row.timestamp == null,
@@ -118,7 +124,9 @@ export function parseGold(data: unknown, source: string, fetchedAt = Date.now())
       sell: row.sell,
     });
   }
-  const rows = Object.keys(products).flatMap((id) => quotes.get(id) ?? []);
+  const rows = Object.keys(products).flatMap((id) =>
+    conflicts.has(id) ? [] : (quotes.get(id) ?? []),
+  );
   if (!rows.length) throw Error("Empty gold feed");
   return { rows, source, fetchedAt, asOf: Math.max(...rows.map((row) => row.asOf)) };
 }

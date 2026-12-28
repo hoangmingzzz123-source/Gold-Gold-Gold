@@ -98,6 +98,8 @@ export function parseSeries(input: unknown, id: string, today: string) {
       !pair(p.buy, p.sell) ||
       p.buy < 1e7 ||
       p.sell >= 1e10 ||
+      p.buy % 10 !== 0 ||
+      p.sell % 10 !== 0 ||
       (p.currency && p.currency !== "VND")
     )
       continue;

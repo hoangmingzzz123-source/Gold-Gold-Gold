@@ -13,7 +13,7 @@ const names = {
   "ho-tro": "Hỗ trợ",
 };
 type Page = keyof typeof names;
-const version = "1.4 · 28/12/2026";
+const version = "1.6 · 28/12/2026";
 function page() {
   const key = window.location.hash.slice(1);
   return Object.hasOwn(names, key) ? (key as Page) : null;
@@ -217,6 +217,18 @@ function Privacy() {
           </section>
           <section>
             <h3>Tiện ích trên thiết bị</h3>
+            <p>
+              Khi gộp sổ, ứng dụng mở tệp trên máy, chỉ ghi các mục bạn xác nhận và giữ mật khẩu của
+              sổ hiện tại. Việc chuyển tệp giữa hai máy do bạn thực hiện. Khi chọn ứng dụng lưu trữ
+              hoặc lịch có đồng bộ đám mây, dữ liệu có thể rời thiết bị theo cài đặt của dịch vụ đó.
+              Tệp lịch góp chỉ có lịch hẹn chung, không kèm số tiền.
+            </p>
+            <p>
+              Hana dùng quy tắc và dữ liệu giá, không gửi sổ đến dịch vụ AI. Ngày nhắc hàng tháng,
+              kỳ đã xem và ngưỡng chênh riêng lưu cùng tùy chọn canh giá khi bạn bật ghi nhớ. Giao
+              diện sáng hoặc tối và trạng thái hướng dẫn lần đầu được lưu trên trình duyệt khi bạn
+              chọn. Có thể xóa ở phần dữ liệu trên máy.
+            </p>
             <p>
               Tệp CSV, TSV, lô tài sản, số dư tiết kiệm, ngưỡng, bài tính và quyết định luyện tập
               được xử lý trên máy. Không liên kết tài khoản ngân hàng hoặc công ty chứng khoán.

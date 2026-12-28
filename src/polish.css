@@ -1,0 +1,585 @@
+@layer components {
+  .svPanel,
+  .svStats > div {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #f8f6ff;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .svPanel summary {
+    font-weight: 800;
+    color: var(--pine);
+    cursor: pointer;
+    padding-block: 4px;
+  }
+  .svPanel summary + div {
+    margin-top: 12px;
+  }
+  .svStats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .svStats b {
+    display: block;
+    color: var(--pine);
+    font-size: clamp(15px, 2.5vw, 21px);
+    line-height: 1.4;
+  }
+  .svLine,
+  .svFlow {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+  }
+  .svLine {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 9px;
+    text-align: left;
+    width: 100%;
+    font-weight: 800;
+  }
+  .svLine span:last-child {
+    text-align: right;
+  }
+  .svLine small,
+  .svFlow small,
+  .svCheck small {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .svLine:last-child,
+  .svFlow:last-child {
+    border: 0;
+  }
+  .svFlow meter {
+    width: 100%;
+    height: 13px;
+    display: block;
+    accent-color: #7652c9;
+  }
+  .svFlow meter::-webkit-meter-optimum-value {
+    background: #8864dc;
+  }
+  .svFlow meter:last-child::-webkit-meter-optimum-value {
+    background: #26a599;
+  }
+  .svChoices {
+    max-height: 36dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .svCheck {
+    display: flex;
+    align-items: start;
+    gap: 9px;
+    cursor: pointer;
+    border-bottom: 1px solid var(--line);
+    padding-block: 10px;
+  }
+  .svCheck input[type="checkbox"] {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    min-height: 0;
+    margin-top: 4px;
+  }
+  .svLinks,
+  .svThemes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .svThemes button,
+  .svLinks a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 7px 14px;
+    border-radius: 15px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--pine);
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .svThemes button {
+    flex: 1;
+    padding-inline: 6px;
+    font-size: 14px;
+  }
+  .svThemes [aria-pressed="true"] {
+    background: #624ba4;
+    color: white;
+  }
+  .svIntro {
+    color: #523477;
+    background: #f5eeff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 0 10px;
+  }
+  .svIntro button {
+    min-height: 41px;
+    font-size: 13px;
+  }
+  .svIntro button + button {
+    display: grid;
+    place-items: center;
+    width: 36px;
+  }
+  .svTour {
+    text-align: center;
+    align-items: center;
+  }
+  .svTour .portrait {
+    width: 125px;
+  }
+  .svTour h3 {
+    font-size: 21px;
+  }
+  .pToast small {
+    display: block;
+  }
+  .pocketCard a.borderBtn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+  }
+  .pocketCard .twoWays button,
+  .svPanel .segment button {
+    white-space: normal;
+  }
+  @media (max-width: 680px) {
+    .svPanel,
+    .svStats > div {
+      padding: 11px;
+      font-size: 14px;
+    }
+    .svStats {
+      gap: 7px;
+    }
+    .svLinks {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .svLinks a {
+      text-align: center;
+      font-size: 13px;
+      padding: 7px;
+    }
+    .svLine {
+      font-size: 13px;
+    }
+    .svLine small {
+      font-size: 12px;
+    }
+    .svThemes button {
+      font-size: 12px;
+    }
+    .svPanel .segment {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .pGrid .pActions {
+      grid-row: 5;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .svTour .portrait,
+    .pPal .portrait[data-pose] {
+      animation: popItem 0.38s ease-out;
+    }
+    .svPanel[open] > div,
+    .svStats,
+    .svTour,
+    .pToast > div,
+    .pSignal {
+      animation: reveal 0.25s ease-out;
+    }
+    .svLinks a:hover,
+    .svThemes button:hover {
+      transform: translateY(-2px);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  @media screen {
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      background: #131326;
+      color: #f5f3ff;
+    }
+    html[data-theme="dark"] :is(body, .quick, main, dialog, .policy, .realm, .journal) {
+      --ink: #f3f2ff;
+      --muted: #c6c2e1;
+      --line: #484567;
+      --pine: #cebaff;
+      --violet: #d5c4ff;
+      --navy: #f3ecff;
+      --gold: #ffda89;
+      --bg: #16162b;
+      color: var(--ink);
+    }
+    html[data-theme="dark"] body {
+      background: #16162b;
+    }
+    html[data-theme="dark"] body:has(.realm) {
+      background:
+        linear-gradient(180deg, #111631ad, #18172cec 490px, #141329),
+        url(/sky.webp) center top/100% auto no-repeat;
+    }
+    html[data-theme="dark"] .quick:before {
+      background: linear-gradient(140deg, #11123299, #201641e6);
+    }
+    html[data-theme="dark"]
+      :is(
+        header,
+        .bar nav,
+        .svIntro,
+        .scrollCard,
+        .card:not(.hero),
+        .pPal,
+        .pMenu a,
+        .pRow,
+        .pToast,
+        .pBack,
+        .pInstall,
+        dialog,
+        .bkItem,
+        .bkTabs,
+        .lesson,
+        .prose,
+        .bubble,
+        .pFriends button,
+        .policy,
+        .pocketCard,
+        .plusInfo,
+        .plusOffer,
+        .plusBuy,
+        .study,
+        .labAnswers button,
+        .importBox,
+        .svLinks a,
+        .svThemes button,
+        .svPanel,
+        .svStats > div,
+        .guideChat,
+        .labResults > *,
+        .labInputs,
+        .symbols button,
+        .assetPick button,
+        .stepper,
+        .direction,
+        .direction button,
+        .pDots span,
+        .pMedal,
+        .estimate,
+        .segment,
+        .borderBtn,
+        .iconBtn,
+        .subAct,
+        .explain,
+        .empty,
+        .safeNote,
+        .auditInner,
+        .verdict,
+        .chartInfo,
+        .chartForecast,
+        .outlook,
+        .tooltip,
+        .giftRow,
+        .journey,
+        .tip,
+        .calcTotal,
+        .pNote,
+        .alert,
+        .banner,
+        .bkTabs button,
+        .modelDetails .modelBody,
+        .modelBody .formula,
+        .modelBody .estimatePair > div,
+        .bkItem .between > b,
+        .labCase,
+        .policyMenu a
+      ) {
+      background-color: #272641;
+      background-image: none;
+      color: #f5f1ff;
+      border-color: #4e496b;
+      box-shadow: inset 0 0 0 1px #ada2e41a;
+    }
+    html[data-theme="dark"]
+      :is(
+        .svPanel,
+        .svStats > div,
+        .pMedal,
+        .estimate,
+        .pNote,
+        .journey,
+        .bkItem,
+        .labResults > *,
+        .bubble,
+        .segment,
+        .svIntro,
+        .tip,
+        .alert
+      ) {
+      background: #322f50;
+    }
+    html[data-theme="dark"]
+      :is(
+        input:not([type="checkbox"]):not([type="radio"]),
+        select,
+        textarea,
+        option,
+        .stepper button,
+        .twoWays button,
+        .pocketCard input,
+        .bkItem input
+      ) {
+      background-color: #19182f;
+      color: #fff;
+      border-color: #625d83;
+    }
+    html[data-theme="dark"] input::placeholder,
+    html[data-theme="dark"] textarea::placeholder {
+      color: #aaa6c6;
+    }
+    html[data-theme="dark"]
+      :is(
+        .brand,
+        .bar nav button,
+        .pTop,
+        .quickFields label,
+        .quantity > label,
+        .scrollCard h1,
+        .policyLinks,
+        .stepper input,
+        .quick .amountEdit,
+        .quickResult,
+        .realm .title,
+        .realm .card:not(.hero) h2,
+        .realm .card:not(.hero) h3,
+        .pPal p,
+        .pRow b,
+        .pToast b,
+        .pTop h1,
+        dialog h2,
+        .priceRow,
+        .bkItem h3,
+        .svTour h3,
+        .lesson,
+        .giftToggle,
+        .tradeLabel,
+        .calcTotal strong,
+        .tip p,
+        .verdict,
+        .estimate b,
+        .study p,
+        .policy p,
+        .policy h3,
+        .policy li,
+        .svIntro button,
+        .pocketCard p,
+        .journal p,
+        .pocket label,
+        .stack label
+      ) {
+      color: #f4efff;
+    }
+    html[data-theme="dark"]
+      :is(
+        .pRow small,
+        .pTop small,
+        .pToast small,
+        .pFoot,
+        .pFoot span,
+        .policyLinks,
+        .quick small,
+        .bkItem small,
+        .quick .safeNote,
+        .tableHead,
+        .priceRow small,
+        .tradeLabel,
+        .quoteTime,
+        .caption,
+        .pFriends small,
+        .guideChat p,
+        .realm .prose,
+        .bkTabs button,
+        .policy small,
+        .bar .iconBtn,
+        .importBox small,
+        .pocket small,
+        .labResults small,
+        .chartInfo,
+        .modelBody small,
+        .modelBody p,
+        .calcTotal small,
+        .segment button:not([aria-pressed="true"]),
+        .legend
+      ) {
+      color: #cec9e3;
+    }
+    html[data-theme="dark"]
+      :is(
+        a:not(.solid, .bkBanner, .pMenu a, .pRow, .plusBtn),
+        .link,
+        summary,
+        .svPanel summary,
+        .pPal a,
+        .pRow svg,
+        .chart h3,
+        .svStats b,
+        .pToast button,
+        .priceRow b,
+        .pMedal svg,
+        .priceRow svg,
+        .pTop svg,
+        .stepper button,
+        .quantity b
+      ) {
+      color: #d5bfff;
+    }
+    html[data-theme="dark"]
+      :is(.positive, .green, .good, .priceRow b:first-of-type, .direction button:first-child) {
+      color: #8ef3cc;
+    }
+    html[data-theme="dark"] :is(.negative, .danger, .direction button:last-child) {
+      color: #ffb2b1;
+    }
+    html[data-theme="dark"]
+      :is(
+        .bar nav button[aria-current],
+        button[aria-pressed="true"],
+        .bkTabs button[aria-pressed="true"],
+        .segment button[aria-pressed="true"],
+        .priceRow[aria-pressed="true"],
+        .lesson[aria-expanded="true"],
+        .assetPick button[aria-pressed="true"],
+        .pFriends button[aria-pressed="true"],
+        .direction button[aria-pressed="true"],
+        .twoWays button[aria-pressed="true"]
+      ) {
+      background: #5e4c97;
+      color: #fff;
+      box-shadow: inset 0 0 0 1px #a68fe9;
+    }
+    html[data-theme="dark"]
+      :is(
+        .priceRow:hover,
+        .bar nav button:hover,
+        .borderBtn:hover,
+        .subAct:hover,
+        .iconBtn:hover,
+        .segment button:hover,
+        .lesson:hover
+      ) {
+      background: #464167;
+      color: #fff;
+    }
+    html[data-theme="dark"] .scrollCard {
+      box-shadow:
+        0 0 0 2px #dbad70,
+        0 16px 32px #10112680;
+    }
+    html[data-theme="dark"] .scrollCard::before {
+      border-color: #766497;
+    }
+    html[data-theme="dark"] .hero {
+      color: white;
+      background-color: #272641;
+    }
+    html[data-theme="dark"] .pSignal small {
+      color: white;
+    }
+    html[data-theme="dark"] .bar .plusBtn {
+      color: #713e0b;
+    }
+    html[data-theme="dark"] dialog::backdrop {
+      background: #090820aa;
+    }
+  }
+}
+@layer components {
+  @media screen {
+    html[data-theme="dark"] .realm .title {
+      background-image:
+        linear-gradient(100deg, #1b1933 10%, #272341f5 46%, #16142abb 65%, transparent 88%),
+        var(--backdrop);
+      border-color: #8475a3;
+    }
+    html[data-theme="dark"] .realm .title h1 {
+      text-shadow: 0 2px 2px #14132a;
+    }
+    html[data-theme="dark"] .realm .card.hero {
+      background: linear-gradient(115deg, #2d2744, #302337);
+      border-color: #977e60;
+      box-shadow: 0 3px 0 #6a4d36;
+    }
+    html[data-theme="dark"] .realm .hero .marketArt {
+      filter: brightness(0.66);
+    }
+    html[data-theme="dark"] .realm .hero :is(.heroFoot, .selectProduct) {
+      background: #19182fe6;
+    }
+    html[data-theme="dark"] .realm .hero :is(.subPrices div, .time, .heroFoot) {
+      color: #e0d8ec;
+    }
+    html[data-theme="dark"] .realm .hero .mainPrice strong {
+      color: #ffe0a3;
+    }
+    html[data-theme="dark"] .realm .hero .badge.good {
+      background: #17473f;
+    }
+    html[data-theme="dark"] .realm .board button.priceRow {
+      border-color: #4e496b;
+    }
+    html[data-theme="dark"]
+      .realm
+      .board
+      button.priceRow:nth-child(odd):not([aria-pressed="true"]) {
+      background-color: #302e4d;
+    }
+    html[data-theme="dark"] .realm .board button.priceRow:hover {
+      background-color: #464167;
+    }
+    html[data-theme="dark"] .realm .board .priceRow b:nth-child(3) {
+      color: #ffdc95;
+    }
+    html[data-theme="dark"] .quiz > b {
+      color: #362751;
+    }
+    html[data-theme="dark"] .lesson[aria-expanded="true"] small {
+      color: white;
+    }
+    html[data-theme="dark"] .guideChat .bubble::before {
+      background: #322f50;
+      border-color: #4e496b;
+    }
+    html[data-theme="dark"] :is(.comicMeta b, .guideChat .bubble b) {
+      color: #dacaff;
+    }
+  }
+}
